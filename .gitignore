@@ -7,16 +7,40 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies
+node_modules/
+
+# Build outputs (frontend)
+dist/
+dist-ssr/
+out/
+build/
+
+# Tauri / Rust build output
+src-tauri/target/
+target/
+
+# Rust (optional for apps, usually DO NOT commit)
+Cargo.lock
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Local files
 *.local
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# Windows files
 *.suo
 *.ntvs*
 *.njsproj
