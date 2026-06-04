@@ -1,0 +1,27 @@
+// This file defines the WorkoutSet type, which represents a single set of an exercise in a workout.
+// Required fields include title, startTime, endTime, exerciseTitle, setIndex and setType.
+
+// If you were to add more fields to the CSV, you would need to update this type, the csvRow interface, and the validation logic in csvValidationService.ts accordingly.
+// And most importantly, zod's workoutSetSchema to ensure the new fields are properly validated.
+
+export type SetType = 'normal' | 'warmup' | 'dropset' | 'failure' | 'other';
+
+export default interface WorkoutSet {
+    title: string;
+    startTime: string;
+    endTime: string;
+
+    exerciseTitle: string;
+    setIndex: number;
+    setType: SetType;
+
+    description?: string;
+    supersetId?: string;
+    exerciseNotes?: string;
+
+    weightKg?: number;
+    reps?: number;
+    distanceKm?: number;
+    durationSeconds?: number;
+    rpe?: number;
+}
