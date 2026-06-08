@@ -1,35 +1,57 @@
-create table if not exists "settings" (
-  id integer primary key autoincrement,
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS "settings" (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   key text not null unique,
   value text,
   metadata text
 );
 
-create table if not exists "sets" (
-    id integer primary key autoincrement,
-    
-    title TEXT,
-    start_time TEXT,
-    end_time TEXT,
-    description TEXT,
+CREATE TABLE IF NOT EXISTS "muscles" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
 
-    exercise_title TEXT,
+CREATE TABLE IF NOT EXISTS "exercises" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    name TEXT NOT NULL UNIQUE,
+    alias TEXT UNIQUE, -- ITALIAN TRANSLATION
+    equipment TEXT,
+    video TEXT,
+    thumbnail TEXT
+);
+
+CREATE TABLE IF NOT EXISTS "exercise_muscles" (
+    exercise_id INTEGER NOT NULL,
+    muscle_id INTEGER NOT NULL,
+    role TEXT NOT NULL CHECK(role IN ('primary', 'secondary')), -- Restricts to these two types
+    PRIMARY KEY (exercise_id, muscle_id),
+    FOREIGN KEY (exercise_id) REFERENCES exercises (id) ON DELETE CASCADE,
+    FOREIGN KEY (muscle_id) REFERENCES muscles (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS "sets" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    
+    title TEXT NOT NULL,
+    start_time TEXT NOT NULL,
+    end_time TEXT NOT NULL,
+
+    exercise_title TEXT NOT NULL,
+    reference_exercise_id INTEGER NOT NULL,
+    set_index INTEGER NOT NULL,
+    set_type TEXT NOT NULL, -- should be one of: "normal", "warmup", "dropset", "failure"
+
+    description TEXT,
     superset_id INTEGER,  -- 0 indexed, so first superset is 0, second is 1, etc. NULL if not part of a superset
     exercise_notes TEXT,
 
-    set_index INTEGER,
-    set_type TEXT, -- should be one of: "normal", "warmup", "dropset", "failure"
 
     weight_kg REAL,
     reps INTEGER,
-    distance_km TEXT,
+    distance_km REAL,
     duration_seconds INTEGER,
-
-    rpe REAL
-);
-
-create table if not exists "migrations" (
-    version integer primary key,
-    applied_at datetime default current_timestamp,
-    metadata text
+    rpe REAL,
+    FOREIGN KEY (reference_exercise_id) REFERENCES exercises (id) ON DELETE NO ACTION ON UPDATE CASCADE
 );

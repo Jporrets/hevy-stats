@@ -1,6 +1,5 @@
 //
 import { z } from "zod";
-import WorkoutSet from "../types/workoutSet";
 import csvRow from "../types/csvRowSchema";
 
 const setTypeSchema = z.enum([
@@ -11,7 +10,8 @@ const setTypeSchema = z.enum([
   'other',
 ]);
 
-const workoutSetSchema = z.object({
+// This schema reflects what is expected to find inside csv file exactly
+const parsedCsvSchema = z.object({
   title: z.string().min(1),
 
   startTime: z.string().min(1),
@@ -33,13 +33,14 @@ const workoutSetSchema = z.object({
   durationSeconds: z.number().int().optional(),
   rpe: z.number().optional(),
 });
+export type ParsedCsvSet = z.infer<typeof parsedCsvSchema>; // We infer a typescript type based on that schema
 
-export default function validateRow(row: csvRow): WorkoutSet {
+export default function validateRow(row: csvRow): ParsedCsvSet {
   const transformed = {
     title: row.title,
 
-    startTime: row.start_time,
-    endTime: row.end_time,
+    startTime: parseItalianDateTime(row.start_time),
+    endTime: parseItalianDateTime(row.end_time),
 
     exerciseTitle: row.exercise_title,
 
@@ -58,7 +59,7 @@ export default function validateRow(row: csvRow): WorkoutSet {
     rpe: optionalNumber(row.rpe),
   };
 
-  return workoutSetSchema.parse(transformed);
+  return parsedCsvSchema.parse(transformed);
 }
 
 function optionalString(value?: string): string | undefined {
@@ -87,4 +88,34 @@ function requiredNumber(value: string): number {
   }
 
   return num;
+}
+
+export function parseItalianDateTime(value: string): string {
+  // Example input: // "29 mag 2026, 17:46"
+  const IT_MONTHS: Record<string, string> = {
+    gen: "01",
+    feb: "02",
+    mar: "03",
+    apr: "04",
+    mag: "05",
+    giu: "06",
+    lug: "07",
+    ago: "08",
+    set: "09",
+    ott: "10",
+    nov: "11",
+    dic: "12",
+  };
+  const match = value.trim().match(
+    /(\d{1,2})\s+([a-zà]+)\s+(\d{4}),\s+(\d{2}):(\d{2})/i
+  );
+
+  if (!match) throw new Error(`Invalid dateTime: ${value}`);
+
+  const [, day, monthRaw, year, hour, minute] = match;
+
+  const month = IT_MONTHS[monthRaw.toLowerCase().slice(0, 3)];
+  if (!month) throw new Error(`Invalid dateTime: ${value}`);
+
+  return `${year}-${month}-${day.padStart(2, "0")} ${hour}:${minute}:00`;
 }

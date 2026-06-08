@@ -10,6 +10,6 @@ ON sets(title);
 CREATE INDEX IF NOT EXISTS idx_sets_start_time
 ON sets(start_time);
 
--- Fast filtering by exercise
-CREATE INDEX IF NOT EXISTS idx_sets_exercise
-ON sets(exercise_title);
+-- Fast filtering by exercise and time (also covers standalone exercise filtering)
+CREATE INDEX IF NOT EXISTS idx_sets_exercise_id_time
+ON sets(reference_exercise_id, start_time);
