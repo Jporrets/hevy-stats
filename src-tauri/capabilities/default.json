@@ -12,6 +12,7 @@
     "sql:allow-execute",
     "sql:allow-select",
     "fs:default",
+    "fs:allow-stat",
     {
       "identifier": "fs:allow-read-text-file",
       "allow": [{ "path": "**" }]

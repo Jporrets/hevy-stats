@@ -92,6 +92,7 @@ function requiredNumber(value: string): number {
 
 export function parseItalianDateTime(value: string): string {
   // Example input: // "29 mag 2026, 17:46"
+  // Example output: "2026-05-29 17:46:00"
   const IT_MONTHS: Record<string, string> = {
     gen: "01",
     feb: "02",

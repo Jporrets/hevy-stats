@@ -1,4 +1,5 @@
-// This file defines the WorkoutSet type, which represents a single set of an exercise in a workout.
+// This file defines the WorkoutSet type, which represents a single set of an exercise in a workout to insert in the dB from csv.
+// In fact, it rapresents the middleground between csv and dB.
 // Required fields include title, startTime, endTime, exerciseTitle, setIndex, setType and referenceExerciseId.
 
 // If you were to add more fields to the CSV, you would need to update this type, the csvRow interface, and the validation logic in csvValidationService.ts accordingly.

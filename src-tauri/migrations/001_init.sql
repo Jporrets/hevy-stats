@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
     exercise_title TEXT NOT NULL,
     reference_exercise_id INTEGER NOT NULL,
     set_index INTEGER NOT NULL,
-    set_type TEXT NOT NULL, -- should be one of: "normal", "warmup", "dropset", "failure"
+    set_type TEXT NOT NULL, -- should be one of: "normal", "warmup", "dropset", "failure", possibly "other" check what UI and validationdoes anyways
 
     description TEXT,
     superset_id INTEGER,  -- 0 indexed, so first superset is 0, second is 1, etc. NULL if not part of a superset
