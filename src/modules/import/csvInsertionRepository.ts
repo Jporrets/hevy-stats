@@ -1,6 +1,6 @@
-import getDb from '../database/db';
-import { NormalizedImport } from '../services/csvNormalizationService';
-import { NewExercise, NewSet } from '../types/dbTypes';
+import getDb from '../../database/db';
+import { NormalizedImport } from '../../modules/import/csvNormalizationService';
+import { NewExercise, NewSet } from '../../types/dbTypes';
 
 /**
 * Inserts workout set data from parsed and normalized CSV data into the SQLite database in batched form.

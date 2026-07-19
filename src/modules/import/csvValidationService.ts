@@ -1,6 +1,6 @@
 //
 import { z } from "zod";
-import csvRow from "../types/csvRowSchema";
+import csvRow from "../../types/csvRowSchema";
 
 const setTypeSchema = z.enum([
   'normal',
