@@ -1,5 +1,6 @@
 // This file is the orchestrator of the CSV import pipeline.
 // It also handles parsing.
+
 import Papa from "papaparse";
 import validateRow from "./csvValidationService";
 import { ParsedCsvSet } from "./csvValidationService";
@@ -7,8 +8,8 @@ import {
   insertCsvData,
   getExerciseId,
 } from "../repositories/csvInsertionRepository";
-import WorkoutSet from "../types/workoutSet";
 import csvRow from "../types/csvRowSchema";
+import normalizeCsvData from "./csvNormalizationService";
 import { readTextFile, stat } from "@tauri-apps/plugin-fs";
 
 /**
@@ -23,21 +24,11 @@ export async function importCsv(
   exerciseIdMap: Record<string, number>,
 ): Promise<void> {
   try {
-    // Enrich data with exercise ids
-    const enrichedData: WorkoutSet[] = csvData.map((row) => {
-      const refId = exerciseIdMap[row.exerciseTitle];
-      if (!refId) {
-        // Safety check in case the UI missed something
-        throw new Error(`Critical: Missing mapping for ${row.exerciseTitle}`);
-      }
-      return {
-        ...row,
-        referenceExerciseId: refId, // Fixed: Changed from referenceId to referenceExerciseId
-      };
-    });
-    console.log("Mapping complete! \n\nBeginning insertions!");
+    // Call the normalization function, which will handle enriching the CSV data with database exercise IDs and structuring it for insertion.
+    const normalizedData = normalizeCsvData(csvData, exerciseIdMap);
+    console.log('Data successfully normalized. Proceeding to insertion stage.');
 
-    await insertCsvData(enrichedData);
+    await insertCsvData(normalizedData);
     console.log("CSV data imported successfully!");
     return;
   } catch (error) {

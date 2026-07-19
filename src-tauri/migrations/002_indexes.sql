@@ -1,15 +1,19 @@
--- Fast filtering by exercise and time
-CREATE INDEX IF NOT EXISTS idx_sets_exercise_time
-ON sets(exercise_title, start_time);
+-- Speeds up queries that find all exercises associated with a specific muscle.
+-- The composite primary key already indexes exercise_id first, but not muscle_id.
+CREATE INDEX IF NOT EXISTS idx_exercise_muscles_muscle_id
+ON exercise_muscles(muscle_id);
 
--- Fast filtering by workout name
-CREATE INDEX IF NOT EXISTS idx_sets_title
-ON sets(title);
+-- Speeds up exercise history and progression queries, such as finding every
+-- workout in which a specific exercise was performed.
+CREATE INDEX IF NOT EXISTS idx_workout_exercises_exercise_id
+ON workout_exercises(exercise_id);
 
--- Fast time range queries
-CREATE INDEX IF NOT EXISTS idx_sets_start_time
-ON sets(start_time);
+-- Speeds up joins and lookups that retrieve all sets belonging to a specific
+-- exercise occurrence within a workout.
+CREATE INDEX IF NOT EXISTS idx_sets_workout_exercise_id
+ON sets(workout_exercise_id);
 
--- Fast filtering by exercise and time (also covers standalone exercise filtering)
-CREATE INDEX IF NOT EXISTS idx_sets_exercise_id_time
-ON sets(reference_exercise_id, start_time);
+-- Speeds up chronological workout queries, date-range filtering, and sorting
+-- workouts by their start time.
+CREATE INDEX IF NOT EXISTS idx_workouts_start_time
+ON workouts(start_time);

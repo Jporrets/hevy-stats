@@ -1,22 +1,18 @@
 import getDb from '../database/db';
-import WorkoutSet from '../types/workoutSet';
-import { NewExercise } from '../types/dbTypes';
+import { NormalizedImport } from '../services/csvNormalizationService';
+import { NewExercise, NewSet } from '../types/dbTypes';
 
 /**
-* Inserts workout set data from a parsed CSV into the SQLite database in batched form.
+* Inserts workout set data from parsed and normalized CSV data into the SQLite database in batched form.
 *
-* This function performs a full replacement of the `sets` table:
-* - Begins a transaction to ensure atomicity (all-or-nothing behavior)
-* - Deletes all existing rows in the `sets` table
-* - Inserts new rows in batches for performance reasons
+* This function performs a full replacement of the `workouts`, `workout_exercises`, and `sets` table:
+* - Begins a transaction to ensure atomicity.
+* - Inserts new set rows in batches for performance reasons.
 *
-* Each batch is inserted using a single multi-row INSERT statement with parameterized values
-* to reduce the number of database round-trips.
-*
-* @param csvData - Array of workout sets parsed and normalized from CSV input
+* @param normalizedData - NormalizedImport object that contains workouts sets and workout_exercises that are normalized from CSV input
 * @throws Throws an error if any insert fails; triggers rollback of the transaction
 */
-export async function insertCsvData(csvData: WorkoutSet[]) {
+export async function insertCsvData(normalizedData: NormalizedImport) {
     const db = await getDb();
 
     // Begin transaction to ensure atomicity
@@ -24,42 +20,119 @@ export async function insertCsvData(csvData: WorkoutSet[]) {
     // Insert new data from CSV in batches
     try {
         // Attempt to clear existing data
-        await db.execute('DELETE FROM sets');
+        await db.execute('DELETE FROM workouts'); // This will delete cascade workout_exercises and sets
 
-        const BATCH_SIZE = 40;
+        const pendingSets: NewSet[] = [];
 
-        for (let i = 0; i < csvData.length; i += BATCH_SIZE) {
-            const batch = csvData.slice(i, i + BATCH_SIZE);
+        for (const workout of normalizedData.workouts) {
 
-            const placeholders = batch.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
-            const values = batch.flatMap((set: WorkoutSet) => [
-                set.title,
-                set.startTime,
-                set.endTime,
-                set.exerciseTitle,
-                set.referenceExerciseId,
-                set.setIndex,
-                set.setType,
-                set.description ?? null,
-                set.supersetId ?? null,
-                set.exerciseNotes ?? null,
-                set.weightKg ?? null,
-                set.reps ?? null,
-                set.distanceKm ?? null,
-                set.durationSeconds ?? null,
-                set.rpe ?? null
-            ]);
-            console.log(`Batch ${i / BATCH_SIZE}`);
-            console.log(batch);
+            const result = await db.execute(
+                `
+                    INSERT INTO workouts (
+                        title,
+                        start_time,
+                        end_time,
+                        description
+                    )
+                    VALUES ($1, $2, $3, $4)
+                `,
+                [
+                    workout.title,
+                    workout.startTime,
+                    workout.endTime,
+                    workout.description ?? null,
+                ],
+            );
+            const workoutId = result.lastInsertId
+            if (!workoutId) throw new Error('Error fetching workoutId in insertCsvData');
+
+            for (const exercise of workout.exercises) {
+                const res = await db.execute(
+                    `
+                        INSERT INTO workout_exercises (
+                            workout_id,
+                            exercise_id,
+                            position_within_workout,
+                            source_title,
+                            exercise_notes,
+                            superset_id
+                        )
+                        VALUES ($1, $2, $3, $4, $5, $6)
+                    `,
+                    [
+                        workoutId,
+                        exercise.exerciseId,
+                        exercise.positionWithinWorkout,
+                        exercise.sourceTitle,
+                        exercise.exerciseNotes ?? null,
+                        exercise.supersetId ?? null,
+                    ],
+                );
+
+                const exerciseWorkoutId = res.lastInsertId
+                if (!exerciseWorkoutId) throw new Error('Error fetching exerciseWorkoutId in insertCsvData');
+
+                // Pending sets: this is used to perform batch insertion. It will speed up writing process.
+                for (const set of exercise.sets) {
+                    pendingSets.push({
+                        workoutExerciseId: exerciseWorkoutId,
+                        ...set
+                    });
+                }
+
+            }
+
+        }
+
+        // Execute batch insertion for all collected sets
+        // SQLite has a maximum parameter limit per query (often 999).
+        // Since we have 8 columns, a chunk size of 100 gives 800 parameters, which safely avoids the limit.
+        const CHUNK_SIZE = 100;
+
+        for (let i = 0; i < pendingSets.length; i += CHUNK_SIZE) {
+            const chunk = pendingSets.slice(i, i + CHUNK_SIZE);
+
+            // Build the multi-row value placeholders dynamically: e.g., ($1, $2, ... $8), ($9, $10, ... $16)
+            const placeholders = chunk.map((_, index) => {
+                const offset = index * 8;
+                return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7}, $${offset + 8})`;
+            }).join(', ');
+
+            // Map object properties explicitly into a flat positional array for the query execution
+            const flatParams: any[] = [];
+            for (const item of chunk) {
+                flatParams.push(
+                    item.workoutExerciseId,
+                    item.setIndex,
+                    item.setType,
+                    item.weightKg ?? null,
+                    item.reps ?? null,
+                    item.distanceKm ?? null,
+                    item.durationSeconds ?? null,
+                    item.rpe ?? null
+                );
+            }
 
             await db.execute(
                 `
-                INSERT INTO sets
-                (title, start_time, end_time, exercise_title, reference_exercise_id, set_index, set_type, description, superset_id, exercise_notes, weight_kg, reps, distance_km, duration_seconds, rpe)
-                VALUES ${placeholders}
-                `, values
+                    INSERT INTO sets (
+                        workout_exercise_id,
+                        set_index,
+                        set_type,
+                        weight_kg,
+                        reps,
+                        distance_km,
+                        duration_seconds,
+                        rpe
+                    )
+                    VALUES ${placeholders}
+                `,
+                flatParams
             );
         }
+
+
+        // 
 
         await db.execute('COMMIT');
     } catch (error) {
