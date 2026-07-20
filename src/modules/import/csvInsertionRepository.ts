@@ -193,7 +193,6 @@ export async function updateExerciseAlias(id: number, newAlias: string) {
     const db = await getDb();
     const query = "UPDATE exercises SET alias = $1 WHERE id = $2 AND alias IS NULL"
     await db.execute(query, [newAlias, id])
-    // FUNC NEEDS TESTING AND CONFIRMATION
 }
 
 /**
