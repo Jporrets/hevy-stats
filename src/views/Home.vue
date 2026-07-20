@@ -24,9 +24,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { invoke } from "@tauri-apps/api/core";
-import { retrieveSummaryData } from "../repositories/genericDataRepository.ts";
+// import { invoke } from "@tauri-apps/api/core";
+import useAppToast from "../services/toastService.ts";
 
 import { Select, SelectButton } from "primevue";
 
@@ -40,11 +39,9 @@ import ColumnChart from "../components/ColumnChart.vue";
 
 
 //
+const { showCustomToast } = useAppToast();
 async function TEST() {
-  const startDateTime = "2026-05-04 00:00:00"; // Start of 4th May
-  const endDateTime = "2026-05-10 23:59:59"; // End of 10th May
-  let res = await retrieveSummaryData(startDateTime, endDateTime)
-  console.log(`Total training duration: ${res?.totalTrainingDuration} || Total volume: ${res?.totalTrainingVolume} || Set count: ${res?.setCount}`)
+  showCustomToast('t1', 'det', 'info');
 }
 </script>
 

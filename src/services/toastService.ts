@@ -5,9 +5,9 @@ export default function useAppToast() {
 
   function showCustomToast(label: string, detail = '', severity = 'success') {
     toast.add({
-      severity,
+      severity: severity,
       summary: label,
-      detail,
+      detail: detail,
       life: 3000
     });
   }
