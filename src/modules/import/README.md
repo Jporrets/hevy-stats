@@ -26,13 +26,13 @@ flowchart LR
 
 ## Source responsibilities
 
-| File | Public functions | Responsibility |
-| --- | --- | --- |
-| `csvImportService.ts` | `getCsvRawData`, `mapCsvExercises`, `importCsv` | Orchestrates file reading, parsing, title resolution, normalization, and insertion. `parseCsv` is private. |
-| `csvValidationService.ts` | `validateRow`, `parseItalianDateTime` | Converts raw strings into application values and applies the Zod row contract. |
-| `csvNormalizationService.ts` | `normalizeCsvData` | Turns flat set rows into nested workouts, exercise occurrences, and sets. |
-| `csvInsertionRepository.ts` | `insertCsvData`, `getExerciseId` | Resolves titles against SQLite and persists normalized data. It also has alias/custom-exercise helpers used by the UI. |
-| `../../types/csvRowSchema.ts` | `csvRow` | TypeScript shape expected from the raw CSV. |
+| File                                | Public functions                                | Responsibility                                                                                                         |
+| ----------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `csvImportService.ts`               | `getCsvRawData`, `mapCsvExercises`, `importCsv` | Orchestrates file reading, parsing, title resolution, normalization, and insertion. `parseCsv` is private.             |
+| `csvValidationService.ts`           | `validateRow`, `parseItalianDateTime`           | Converts raw strings into application values and applies the Zod row contract.                                         |
+| `csvNormalizationService.ts`        | `normalizeCsvData`                              | Turns flat set rows into nested workouts, exercise occurrences, and sets.                                              |
+| `csvInsertionRepository.ts`         | `insertCsvData`, `getExerciseId`                | Resolves titles against SQLite and persists normalized data. It also has alias/custom-exercise helpers used by the UI. |
+| `../modules/import/csvRowSchema.ts` | `csvRow`                                        | TypeScript shape expected from the raw CSV.                                                                            |
 
 ## CSV nature and parsing
 
@@ -59,16 +59,16 @@ No delimiter, encoding, streaming mode, or dynamic typing is configured. Papa Pa
 
 `validateRow(row)` is the boundary between CSV strings and domain values. It transforms the raw `csvRow`, then calls `parsedCsvSchema.parse()` (Zod). The schema is the final runtime authority.
 
-| CSV field | Converted value | Rule / meaning |
-| --- | --- | --- |
-| `title` | `string` | Required, non-empty. |
-| `start_time`, `end_time` | `YYYY-MM-DD HH:mm:00` | Required Italian abbreviated-month datetime, via `parseItalianDateTime()`. |
-| `exercise_title` | `string` | Required, non-empty; later the exercise-map key. |
-| `set_index` | `number` | Required finite number, then integer `>= 0`. |
-| `set_type` | string union | Exactly `normal`, `warmup`, `dropset`, `failure`, or `other`. |
-| `description`, `superset_id`, `exercise_notes` | `string \| undefined` | Empty/whitespace-only cells become `undefined`. |
-| `weight_kg`, `distance_km`, `rpe` | `number \| undefined` | Empty becomes `undefined`; finite numbers are retained. |
-| `reps`, `duration_seconds` | `number \| undefined` | Same conversion, then Zod requires integers. |
+| CSV field                                      | Converted value       | Rule / meaning                                                             |
+| ---------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| `title`                                        | `string`              | Required, non-empty.                                                       |
+| `start_time`, `end_time`                       | `YYYY-MM-DD HH:mm:00` | Required Italian abbreviated-month datetime, via `parseItalianDateTime()`. |
+| `exercise_title`                               | `string`              | Required, non-empty; later the exercise-map key.                           |
+| `set_index`                                    | `number`              | Required finite number, then integer `>= 0`.                               |
+| `set_type`                                     | string union          | Exactly `normal`, `warmup`, `dropset`, `failure`, or `other`.              |
+| `description`, `superset_id`, `exercise_notes` | `string \| undefined` | Empty/whitespace-only cells become `undefined`.                            |
+| `weight_kg`, `distance_km`, `rpe`              | `number \| undefined` | Empty becomes `undefined`; finite numbers are retained.                    |
+| `reps`, `duration_seconds`                     | `number \| undefined` | Same conversion, then Zod requires integers.                               |
 
 `optionalNumber()` currently turns a non-empty, non-numeric optional cell into `undefined`, rather than reporting an error. Thus malformed optional measurements can become database `NULL`. `requiredNumber()` does throw for invalid `set_index`.
 
@@ -116,7 +116,9 @@ flowchart TD
 ```
 
 ```ts
-interface NormalizedImport { workouts: NormalizedWorkout[] }
+interface NormalizedImport {
+  workouts: NormalizedWorkout[];
+}
 // NormalizedWorkout = NewWorkout + { exercises: NormalizedWorkoutExercise[] }
 // NormalizedWorkoutExercise = NewWorkoutExercise without workoutId + { sets: NormalizedSet[] }
 // NormalizedSet = NewSet without workoutExerciseId
@@ -160,25 +162,25 @@ Workouts and exercise occurrences are inserted individually to obtain generated 
 
 ## Known issues and slow paths
 
-| Area | Current implementation | Effect |
-| --- | --- | --- |
-| Normalization | For every distinct workout, `csvData.filter(...)` scans the full input again. | The explicit hot path: with `N` rows and `W` workouts, it is roughly `O(N × W)` and allocates a temporary array per workout. |
-| Exercise mapping | `mapCsvExercises()` awaits each unique-title lookup serially; each may run alias and name queries. | Many unique titles cause many sequential SQLite round trips. |
-| Memory | File text, Papa Parse output, validated rows, normalized objects, and all pending sets coexist. | High peak memory; no streaming. |
-| Write pattern | Only sets are batched; workouts and exercise occurrences are individual inserts. | Imports with many exercise occurrences can still be slow. |
-| Replacement scope | Every import deletes all workout history before inserting. | This is not append/merge behavior. |
-| Alias transaction boundary | The UI updates aliases before calling `importCsv()`. | A failed import can leave alias/custom-exercise changes while workout data rolls back. |
-| Optional numerics | Invalid optional numeric text becomes `undefined`/`NULL`. | Data-quality problems may be silent. |
-| Input ordering | Grouping depends on contiguous rows; result is only reversed, not sorted. | Interleaved/reordered rows can create unexpected exercise occurrences or order. |
-| Header drift | `csvRow` is compile-time only and Zod strips unknown keys. | Missing headers fail indirectly; extra columns are ignored. |
-| Dates | Italian abbreviations only; no real calendar validation. | Other formats fail and impossible dates are not explicitly rejected. |
-| Map completeness | `normalizeCsvData()` requires a truthy ID for every title. | Calling `importCsv()` with an incomplete map throws before deletion. |
+| Area                       | Current implementation                                                                             | Effect                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Normalization              | For every distinct workout, `csvData.filter(...)` scans the full input again.                      | The explicit hot path: with `N` rows and `W` workouts, it is roughly `O(N × W)` and allocates a temporary array per workout. |
+| Exercise mapping           | `mapCsvExercises()` awaits each unique-title lookup serially; each may run alias and name queries. | Many unique titles cause many sequential SQLite round trips.                                                                 |
+| Memory                     | File text, Papa Parse output, validated rows, normalized objects, and all pending sets coexist.    | High peak memory; no streaming.                                                                                              |
+| Write pattern              | Only sets are batched; workouts and exercise occurrences are individual inserts.                   | Imports with many exercise occurrences can still be slow.                                                                    |
+| Replacement scope          | Every import deletes all workout history before inserting.                                         | This is not append/merge behavior.                                                                                           |
+| Alias transaction boundary | The UI updates aliases before calling `importCsv()`.                                               | A failed import can leave alias/custom-exercise changes while workout data rolls back.                                       |
+| Optional numerics          | Invalid optional numeric text becomes `undefined`/`NULL`.                                          | Data-quality problems may be silent.                                                                                         |
+| Input ordering             | Grouping depends on contiguous rows; result is only reversed, not sorted.                          | Interleaved/reordered rows can create unexpected exercise occurrences or order.                                              |
+| Header drift               | `csvRow` is compile-time only and Zod strips unknown keys.                                         | Missing headers fail indirectly; extra columns are ignored.                                                                  |
+| Dates                      | Italian abbreviations only; no real calendar validation.                                           | Other formats fail and impossible dates are not explicitly rejected.                                                         |
+| Map completeness           | `normalizeCsvData()` requires a truthy ID for every title.                                         | Calling `importCsv()` with an incomplete map throws before deletion.                                                         |
 
 ## Safe maintenance checklist
 
 When adding a CSV field, update these together:
 
-1. `csvRow` in `../../types/csvRowSchema.ts`.
+1. `csvRow` in `../modules/import/csvRowSchema.ts`.
 2. Transformation and Zod schema in `csvValidationService.ts`.
 3. `ParsedCsvSet` consumers and the normalization output.
 4. Relevant `NewWorkout`, `NewWorkoutExercise`, or `NewSet` types and SQLite schema/migration.

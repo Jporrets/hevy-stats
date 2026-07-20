@@ -8,7 +8,7 @@ import {
   insertCsvData,
   getExerciseId,
 } from "../../modules/import/csvInsertionRepository";
-import csvRow from "../../types/csvRowSchema";
+import csvRow from "./csvRowSchema";
 import normalizeCsvData from "./csvNormalizationService";
 import { readTextFile, stat } from "@tauri-apps/plugin-fs";
 
