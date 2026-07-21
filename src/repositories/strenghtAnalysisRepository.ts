@@ -1,0 +1,320 @@
+// This repository is responsible for estimated 1-rep max analysis
+import getDb from '../database/db'
+import { SetType } from '../types/dbTypes';
+
+// NOTES 
+// Some service will eventually use these functions to run actual analysis on them. It surely will run today's data against yesterday's.
+// Historical analysis surely needs every function to filter by date.
+// Other types of analysis will need to run PR calculations per workout, or over a period.
+// Therefore, these function need to be interpreted as a starting point to test the maths.
+
+// ----------------- PR SYSTEM -----------------
+
+/**
+ * This function runs an estimation of 1-rep max strenght for the given exercise.
+ * The e1rm is estimated indirectly using repetition testing on submax loads. Studies demonstrate that the estimation is somewhat reasonable.
+ * 
+ * The estimation is based on three common transformations: Epley (epl), Brzycki (Brz), and Lombardi (lbd).
+ * These transformation are amongst the most common. They begin to differ when repetitions surpass 10.
+ * Formulas are:
+ * - e1RMepley = w(1 + r/30)
+ * - e1RMbrzycki = w*36/(37 - r)
+ * - e1RMlombardi = w*(r^0.1)
+ * - e1RMrpe = w * (1 + (r + RIR)/30) with RIR = 10 - RPE
+ * 
+ * The sql query looks for sets filtering by a given exercise. Moreover:
+ * - weight > 0 and non null
+ * - reps between 1 and 9 (inclusive)
+ * - only "normal" and "failure" set_types are considered
+ * - in the case of a tie: 1/ weight wins 2/ if weight is the same latest wins 3/ highest id wins.
+ * 
+ * @param exerciseId
+ * @returns Object containing best estimates for every transformation, they default to 0 for if set are not found.
+ */
+export async function e1rm(exerciseId: number) {
+    const db = await getDb();
+
+    const e1RMquery = `
+            WITH ranked_sets AS (
+                SELECT
+                    s.id AS set_id,
+                    s.weight_kg,
+                    s.reps,
+                    s.rpe,
+                    s.set_type,
+                    w.start_time,
+
+                    ROW_NUMBER() OVER (
+                        PARTITION BY s.reps
+                        ORDER BY
+                            s.weight_kg DESC,
+                            w.start_time DESC,
+                            s.id DESC
+                    ) AS performance_rank
+
+                FROM sets AS s
+
+                JOIN workout_exercises AS we
+                    ON we.id = s.workout_exercise_id
+
+                JOIN workouts AS w
+                    ON w.id = we.workout_id
+
+                WHERE
+                    we.exercise_id = $1
+                    AND s.weight_kg IS NOT NULL
+                    AND s.weight_kg > 0
+                    AND s.reps BETWEEN 1 AND 9
+                    AND s.set_type IN ('normal', 'failure')
+            )
+
+            SELECT
+                set_id,
+                reps,
+                weight_kg,
+                rpe,
+                set_type,
+                start_time
+
+            FROM ranked_sets
+
+            WHERE performance_rank = 1
+
+            ORDER BY reps;
+    `;
+
+    try {
+        const res: { set_id: number, reps: number, weight_kg: number, rpe: number, set_type: SetType, start_time: string }[] = await db.select(e1RMquery, [exerciseId]);
+
+        let e1RMepley: number = 0;
+        let e1RMbrzycki: number = 0;
+        let e1RMlombardi: number = 0;
+        let e1RMrpe: number = 0;
+
+        for (const set of res) {
+            const tempEpley = set.weight_kg * (1 + set.reps / 30);
+            const tempBrzycki = set.weight_kg * 36 / (37 - set.reps);
+            const tempLombardi = set.weight_kg * Math.pow(set.reps, 0.1);
+            if (set.rpe) {
+                const tempRpe = set.weight_kg * (1 + (set.reps + 10 - set.rpe) / 30);
+                e1RMrpe = Math.max(e1RMrpe, tempRpe);
+            }
+
+            e1RMepley = Math.max(e1RMepley, tempEpley);
+            e1RMbrzycki = Math.max(e1RMbrzycki, tempBrzycki);
+            e1RMlombardi = Math.max(e1RMlombardi, tempLombardi);
+        }
+
+        return { e1RMepley, e1RMbrzycki, e1RMlombardi, e1RMrpe }
+
+    } catch (error) {
+        throw new Error('Error while estimating e1RM' + error)
+    }
+
+} // Should this fail if not enough data is found?
+
+/**
+ * Returns the heaviest recorded set for each repetition count of an exercise.
+ * If multiple sets have the same weight for a given rep count, the most recent
+ * one (by workout start time) is returned.
+ *
+ * @param exerciseId The ID of the exercise.
+ * @returns A list containing one personal-record set for each repetition count,
+ * sorted by ascending repetition count.
+ */
+export async function bestSetForReps(exerciseId: number) {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            ranked.reps,
+            ranked.weight_kg,
+            ranked.rpe,
+            ranked.set_type,
+            ranked.workout_title,
+            ranked.start_time
+        FROM (
+            SELECT
+                s.reps,
+                s.weight_kg,
+                s.rpe,
+                s.set_type,
+                w.id AS workout_id,
+                w.title AS workout_title,
+                w.start_time,
+                ROW_NUMBER() OVER (
+                    PARTITION BY s.reps
+                    ORDER BY
+                        s.weight_kg DESC,
+                        w.start_time DESC
+                ) AS rn
+            FROM sets s
+            JOIN workout_exercises we
+                ON we.id = s.workout_exercise_id
+            JOIN workouts w
+                ON w.id = we.workout_id
+            WHERE
+                we.exercise_id = $1
+                AND s.reps IS NOT NULL
+                AND s.weight_kg IS NOT NULL
+        ) ranked
+        WHERE ranked.rn = 1
+        ORDER BY ranked.reps;
+    `;
+
+    try {
+        const res: { reps: number, weight_kg: number, rpe: number, set_type: SetType, workout_title: string, start_time: string }[] = await db.select(query, [exerciseId])
+        return res;
+    } catch (error) {
+        throw new Error('Error in bestSetForReps' + error);
+    }
+}
+
+/**
+ * Calculates the total volume load performed across all exercises within a
+ * time period.
+ *
+ * Volume load is computed as:
+ * `Σ(weight_kg × reps)`
+ *
+ * @param start_date Inclusive lower bound of the workout start time.
+ * @param end_date Exclusive upper bound of the workout start time.
+ * @param countWarmups Whether warm-up sets should be included. Defaults to `true`.
+ * @returns The total volume load for the specified period. Returns `0` if no
+ * qualifying sets exist.
+ */
+export async function volumeLoadTimePeriod(start_date: string, end_date: string, countWarmups: boolean = true) {
+    const db = await getDb();
+
+    const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
+
+    const query = `
+        SELECT COALESCE(SUM(s.weight_kg * s.reps), 0) AS total_volume_load
+        FROM sets s
+        JOIN workout_exercises we ON s.workout_exercise_id = we.id
+        JOIN workouts w ON we.workout_id = w.id
+        WHERE w.start_time >= $1
+            AND w.start_time < $2
+            ${warmupFilter};
+    `;
+
+    try {
+        const res: { total_volume_load: number }[] = await db.select(query, [start_date, end_date]);
+        return res[0].total_volume_load;
+    } catch (error) {
+        throw new Error('Error in volumeLoadTimePeriod func' + error);
+    }
+} // CHECK OUTPUTS -> slightly differs possibly cus of that -> // ADD bodyweight handler
+
+/**
+ * Calculates the total volume load for a specific exercise within a time period.
+ *
+ * Volume load is computed as:
+ * `Σ(weight_kg × reps)`
+ *
+ * @param exerciseId The ID of the exercise.
+ * @param start_date Inclusive lower bound of the workout start time.
+ * @param end_date Exclusive upper bound of the workout start time.
+ * @param countWarmups Whether warm-up sets should be included. Defaults to `true`.
+ * @returns The total volume load for the specified exercise during the given
+ * period. Returns `0` if no qualifying sets exist.
+ */
+export async function volumeLoadExercise(exerciseId: number, start_date: string, end_date: string, countWarmups: boolean = true) {
+    const db = await getDb();
+
+    const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
+
+    const query = `
+        SELECT COALESCE(SUM(s.weight_kg * s.reps), 0) AS total_volume_load
+        FROM sets s
+        JOIN workout_exercises we ON s.workout_exercise_id = we.id
+        JOIN workouts w ON we.workout_id = w.id
+        WHERE w.start_time >= $1
+            AND w.start_time < $2
+            AND we.exercise_id = $3
+            ${warmupFilter};
+    `;
+
+    try {
+        const res: { total_volume_load: number }[] = await db.select(query, [start_date, end_date, exerciseId]);
+        return res[0].total_volume_load;
+    } catch (error) {
+        throw new Error('Error in volumeLoadTimePeriod func' + error);
+    }
+} // CHECK OUTPUTS -> seems somewhat accurate // ADD bodyweight handler
+
+// ----------------- ********* ------------------
+
+// ----------------- DENSITY ------------------ Dont like motivations as to why it's currenlty needed
+export async function weeklyMuscleDensity(muscleId: number) {
+    const db = await getDb();
+
+    const query = ``;
+}
+
+// ----------------- ******* ------------------
+
+// ----------------- MUSCLE-SPECIFIC ANALYSIS ------------------
+
+/**
+ * Computes the total weighted training volume attributed to a muscle over a
+ * specified date range.
+ *
+ * For each set, volume is calculated as `weight_kg × reps`. The volume is then
+ * attributed to the specified muscle using the following multipliers:
+ * - Primary muscle: 1.0×
+ * - Secondary muscle: 0.5×
+ *
+ * Only workouts whose `start_time` falls within the given date range are
+ * included.
+ *
+ * @param muscleId - The ID of the muscle to compute exposure for.
+ * @param start_date - Inclusive lower bound for workout start time (ISO-8601 string).
+ * @param end_date - Exclusive upper bound for workout start time (ISO-8601 string).
+ * @returns An object containing the muscle ID, name, and total weighted volume,
+ * or `undefined` if no matching records are found.
+ * @throws {Error} If the database query fails.
+ */
+export async function muscleVolumeExposure(muscleId: number, start_date: string, end_date: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            m.id,
+            m.name,
+            COALESCE(
+                SUM(
+                    COALESCE(s.weight_kg, 0) *
+                    COALESCE(s.reps, 0) *
+                    CASE em.role
+                        WHEN 'primary' THEN 1.0
+                        WHEN 'secondary' THEN 0.5
+                    END
+                ),
+                0
+            ) AS muscle_volume
+        FROM workouts w
+        JOIN workout_exercises we
+            ON we.workout_id = w.id
+        JOIN sets s
+            ON s.workout_exercise_id = we.id
+        JOIN exercise_muscles em
+            ON em.exercise_id = we.exercise_id
+        JOIN muscles m
+            ON m.id = em.muscle_id
+        WHERE em.muscle_id = $1
+            AND w.start_time >= $2
+            AND w.start_time < $3
+        GROUP BY m.id, m.name;
+    `;
+
+    try {
+        const res: { id: number, name: string, muscle_volume: number }[] = await db.select(query, [muscleId, start_date, end_date]);
+        return res[0];
+    } catch (error) {
+        throw new Error('Error in muscleVolumeExposure' + error);
+    }
+} // CHECK OUTPUTS
+
+// // ----------------- HOW MANY TIMES HAVE I WORKED MUSCLE TIMEPERIOD ------------------
+// ?? is a have / have not worked out or HOW MUCH have i worked it out?

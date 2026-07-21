@@ -1,3 +1,4 @@
+-- Whenever changing this file or running migrations, remember to update the relevant types in frontend.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS "settings" (
@@ -94,31 +95,3 @@ CREATE TABLE IF NOT EXISTS "sets" (
     CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
     CHECK (rpe IS NULL OR rpe BETWEEN 0 AND 10)
 );
-
---OLD
-CREATE TABLE IF NOT EXISTS "sets" (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    
-    title TEXT NOT NULL,
-    start_time TEXT NOT NULL,
-    end_time TEXT NOT NULL,
-
-    exercise_title TEXT NOT NULL,
-    reference_exercise_id INTEGER NOT NULL,
-    set_index INTEGER NOT NULL,
-    set_type TEXT NOT NULL, -- should be one of: "normal", "warmup", "dropset", "failure", possibly "other" check what UI and validationdoes anyways
-
-    description TEXT,
-    superset_id INTEGER,  -- 0 indexed, so first superset is 0, second is 1, etc. NULL if not part of a superset
-    exercise_notes TEXT,
-
-
-    weight_kg REAL,
-    reps INTEGER,
-    distance_km REAL,
-    duration_seconds INTEGER,
-    rpe REAL,
-
-    FOREIGN KEY (reference_exercise_id) REFERENCES exercises (id) ON DELETE NO ACTION ON UPDATE CASCADE
-);
--- Whenever changing this file or running migrations, remember to update the relevant types in frontend.
