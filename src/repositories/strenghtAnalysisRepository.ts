@@ -1,4 +1,4 @@
-// This repository is responsible for estimated 1-rep max analysis
+// This repository is responsible for estimated 1-rep max analysis, more generally strengh progession specific analysis
 import getDb from '../database/db'
 import { SetType } from '../types/dbTypes';
 
@@ -317,4 +317,4 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
 } // CHECK OUTPUTS
 
 // // ----------------- HOW MANY TIMES HAVE I WORKED MUSCLE TIMEPERIOD ------------------
-// ?? is a have / have not worked out or HOW MUCH have i worked it out?
+// ?? is a have / have not worked out or HOW MUCH have i worked it out? ->>>>>>>>>>>>>>> overlaps with workoutanalysisrepository
