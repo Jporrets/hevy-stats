@@ -2,66 +2,134 @@
 // Generic data includes: ...
 import getDb from "../database/db"
 
-export async function retrieveSummaryData(startDateTime: string, endDateTime: string) {
+
+/**
+ * Returns aggregate training statistics for workouts started within a given
+ * time period.
+ *
+ * The queried interval is start-inclusive and end-exclusive:
+ * `startDate <= workout.start_time < endDate`.
+ *
+ * The returned statistics include:
+ * - Total training duration in seconds.
+ * - Total number of recorded sets.
+ * - Total volume load, calculated as `weight_kg * reps`.
+ * - Average recorded RPE.
+ * - Total number of exercise occurrences.
+ * - Average number of sets per exercise occurrence.
+ *
+ * Sets without both `weight_kg` and `reps` do not contribute to volume load.
+ * Sets without an RPE value are excluded from the average RPE calculation.
+ *
+ * `total_exercises` counts exercise occurrences within workouts, not distinct
+ * exercise definitions. Performing the same exercise in multiple workouts
+ * therefore counts as multiple exercise occurrences.
+ *
+ * @param startDate - Inclusive period start timestamp in
+ * `YYYY-MM-DD HH:mm:ss` format.
+ * @param endDate - Exclusive period end timestamp in
+ * `YYYY-MM-DD HH:mm:ss` format.
+ * @returns Aggregate training statistics for the requested period.
+ * `average_rpe` is `null` when no set in the period has a recorded RPE.
+ * @throws {Error} If the database query fails.
+ */
+export async function genericDataForPeriod(start_date: string, end_date: string) {
     const db = await getDb();
 
-    // const workoutCountAndSetsQuery = `
-    //     WITH workouts AS (
-    //         SELECT
-    //             title,
-    //             date(start_time) AS workout_date
-    //         FROM sets
-    //         WHERE date(start_time) BETWEEN $1 AND $2
-    //         GROUP BY title, date(start_time)
-    //     )
-    //     SELECT
-    //         (SELECT COUNT(*) FROM workouts) AS workout_count,
-    //         (SELECT COUNT(*) FROM sets WHERE date(start_time) BETWEEN $1 AND $2) AS total_sets;
-    // `;
+    const query = `
+        WITH filtered_workouts AS (
+            SELECT
+                id,
+                start_time,
+                end_time
+            FROM workouts
+            WHERE start_time >= $1
+            AND start_time < $2
+        ),
 
-    // const trainingDurationQuery = `
-    //     SELECT
-    //         AVG(workout_duration) AS avg_duration_seconds,
-    //         SUM(workout_duration) AS total_duration_seconds
-    //     FROM (
-    //         SELECT
-    //             MAX(strftime('%s', end_time))
-    //             - MIN(strftime('%s', start_time)) AS workout_duration
-    //         FROM sets
-    //         WHERE date(start_time) BETWEEN $1 AND $2
-    //         GROUP BY title, date(start_time)
-    //     ) AS workouts;
-    // `;
+        period_exercises AS (
+            SELECT
+                we.id,
+                we.exercise_id,
+                we.workout_id
+            FROM workout_exercises AS we
+            JOIN filtered_workouts AS fw
+                ON fw.id = we.workout_id
+        ),
 
-    // const trainingVolumeQuery = `
-    // SELECT
-    //         AVG(workout_volume) AS avg_workout_volume,
-    //         SUM(workout_volume) AS total_workout_volume
-    //     FROM (
-    //         SELECT
-    //             SUM(COALESCE(weight_kg, 0) * COALESCE(reps, 0)) AS workout_volume
-    //         FROM sets
-    //         WHERE date(start_time) BETWEEN $1 AND $2
-    //         GROUP BY title, date(start_time)
-    //     ) AS workouts;
-    // `;
+        period_sets AS (
+            SELECT
+                s.id,
+                s.workout_exercise_id,
+                s.weight_kg,
+                s.reps,
+                s.rpe
+            FROM sets AS s
+            JOIN period_exercises AS pe
+                ON pe.id = s.workout_exercise_id
+        )
 
-    // const workoutCountAndSets: { workout_count: number, total_sets: number }[] = await db.select(workoutCountAndSetsQuery, [startDateTime, endDateTime]);
-    // const trainingDuration: { avg_duration_seconds: number, total_duration_seconds: number }[] = await db.select(trainingDurationQuery, [startDateTime, endDateTime]);
-    // const trainingVolume: { avg_workout_volume: number, total_workout_volume: number }[] = await db.select(trainingVolumeQuery, [startDateTime, endDateTime]);
+        SELECT
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CAST(strftime('%s', end_time) AS INTEGER)
+                        -
+                        CAST(strftime('%s', start_time) AS INTEGER)
+                    )
+                    FROM filtered_workouts
+                ),
+                0
+            ) AS total_training_seconds,
 
+            (
+                SELECT COUNT(*)
+                FROM period_sets
+            ) AS total_sets,
 
-    // if (workoutCountAndSets.length > 0) {
-    //     return {
-    //         workoutCount: workoutCountAndSets[0].workout_count,
-    //         setCount: workoutCountAndSets[0].total_sets,
-    //         averageTrainingDuration: trainingDuration[0]?.avg_duration_seconds ?? 0,
-    //         totalTrainingDuration: trainingDuration[0]?.total_duration_seconds ?? 0,
-    //         averageTrainingVolume: trainingVolume[0]?.avg_workout_volume ?? 0,
-    //         totalTrainingVolume: trainingVolume[0]?.total_workout_volume ?? 0
-    //     };
+            COALESCE(
+                (
+                    SELECT SUM(weight_kg * reps)
+                    FROM period_sets
+                    WHERE weight_kg IS NOT NULL
+                    AND reps IS NOT NULL
+                ),
+                0
+            ) AS total_volume_load,
 
-    // } else {
-    //     return null
-    // }
-} // Func is outdated. does not work with current dB implementation.
+            (
+                SELECT AVG(rpe)
+                FROM period_sets
+                WHERE rpe IS NOT NULL
+            ) AS average_rpe,
+
+            (
+                SELECT COUNT(*)
+                FROM period_exercises
+            ) AS total_exercises,
+
+            COALESCE(
+                (
+                    SELECT
+                        CAST(COUNT(*) AS REAL)
+                        /
+                        NULLIF(
+                            COUNT(DISTINCT workout_exercise_id),
+                            0
+                        )
+                    FROM period_sets
+                ),
+                0
+            ) AS average_sets_per_exercise;
+    `;
+
+    try {
+        const res: {
+            total_training_seconds: number, total_sets: number, total_volume_load: number, average_rpe: number, total_exercises: 94, average_sets_per_exercise: number
+        }[] = await db.select(query, [start_date, end_date]);
+        return res[0];
+    } catch (error) {
+        throw new Error('Error in genericDataForPeriod function' + error);
+    }
+
+} // CHECK OUTPUT CORRECTNESS.

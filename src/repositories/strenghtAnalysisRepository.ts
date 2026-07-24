@@ -316,5 +316,57 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
     }
 } // CHECK OUTPUTS
 
+/**
+ * Calculates the weighted set exposure for a muscle within a given time period.
+ *
+ * Each set contributes to the total exposure according to the muscle's role
+ * in the associated exercise:
+ * - Primary muscle: 1.0 set
+ * - Secondary muscle: 0.5 sets
+ *
+ * The time interval is start-inclusive and end-exclusive:
+ * `startDate <= workout.start_time < endDate`.
+ *
+ * @param muscleId - ID of the muscle whose set exposure should be calculated.
+ * @param startDate - Inclusive period start timestamp in `YYYY-MM-DD HH:mm:ss` format.
+ * @param endDate - Exclusive period end timestamp in `YYYY-MM-DD HH:mm:ss` format.
+ * @returns The muscle ID, raw number of matching sets, and weighted set exposure.
+ * Returns `undefined` when no matching sets are found.
+ * @throws {Error} If the database query fails.
+ */
+export async function muscleSetExposure(muscleId: number, start_date: string, end_date: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            em.muscle_id,
+            COUNT(s.id) AS raw_set_count,
+            SUM(
+                CASE em.role
+                    WHEN 'primary' THEN 1.0
+                    WHEN 'secondary' THEN 0.5
+                END
+            ) AS total_set_exposure
+        FROM sets AS s
+        JOIN workout_exercises AS we
+            ON we.id = s.workout_exercise_id
+        JOIN workouts AS w
+            ON w.id = we.workout_id
+        JOIN exercise_muscles AS em
+            ON em.exercise_id = we.exercise_id
+        WHERE em.muscle_id = $1
+        AND w.start_time >= $2
+        AND w.start_time <  $3
+        GROUP BY em.muscle_id;
+    `;
+
+    try {
+        const res: { muscle_id: number, raw_set_count: number, total_set_exposure: number }[] = await db.select(query, [muscleId, start_date, end_date]);
+        return res[0];
+    } catch (error) {
+        throw new Error('Error muscleTotalSets function' + error);
+    }
+}
+
 // // ----------------- HOW MANY TIMES HAVE I WORKED MUSCLE TIMEPERIOD ------------------
 // ?? is a have / have not worked out or HOW MUCH have i worked it out? ->>>>>>>>>>>>>>> overlaps with workoutanalysisrepository
