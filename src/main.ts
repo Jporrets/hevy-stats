@@ -6,6 +6,8 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura'
 import ToastService from "primevue/toastservice";
 
+import VChart from 'vue-echarts';
+
 import "./styles/variables.css"
 import "primeicons/primeicons.css"
 
@@ -19,5 +21,7 @@ app.use(PrimeVue, {
   }
 })
 app.use(ToastService);
+
+app.component('v-chart', VChart)
 
 app.mount('#app')

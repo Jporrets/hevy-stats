@@ -122,14 +122,21 @@ export async function workoutGenericData(workoutId: number) {
 // ----------------- ROUTINE ANALYSIS ------------------
 // We identify routines by workout titles only.
 
-export async function lastTrained(routine_title: string) {
+/**
+ * Returns the end time of the most recent workout performed for a routine.
+ *
+ * @param routine_title - The title of the routine to search for.
+ * @returns The `end_time` of the latest matching workout.
+ * @throws {Error} If the database query fails.
+ */
+export async function routineLastTrained(routine_title: string) {
     const db = await getDb();
 
     const query = `
         SELECT end_time
         FROM workouts
         WHERE title = $1
-        ORDER BY end_date DESC
+        ORDER BY end_time DESC
         LIMIT 1;
     `;
 
@@ -138,5 +145,187 @@ export async function lastTrained(routine_title: string) {
         return res[0].end_time;
     } catch (error) {
         throw new Error('Error in lastTrained' + error);
+    }
+}
+
+/**
+ * Retrieves historical workout statistics for all sessions of a given routine.
+ *
+ * Each returned record includes:
+ * - Workout start and end times
+ * - Workout duration (seconds)
+ * - Total volume load (weight × reps)
+ * - Total number of sets
+ * - Average RPE
+ * - Number of exercises performed
+ * - Average sets per exercise
+ *
+ * Results are ordered chronologically by workout start time.
+ *
+ * @param routine_title - The title of the routine whose history should be retrieved.
+ * @returns An array of workout history records with aggregated statistics.
+ * @throws {Error} If the database query fails.
+ */
+export async function routineGenericHistory(routine_title: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            w.id,
+            w.title,
+            w.start_time,
+            w.end_time,
+
+            -- Duration in seconds
+            CAST(strftime('%s', w.end_time) AS INTEGER) -
+            CAST(strftime('%s', w.start_time) AS INTEGER) AS duration_seconds,
+
+            -- Total volume load
+            COALESCE(SUM(
+                CASE
+                    WHEN s.weight_kg IS NOT NULL
+                    AND s.reps IS NOT NULL
+                    THEN s.weight_kg * s.reps
+                    ELSE 0
+                END
+            ), 0) AS volume_load,
+
+            -- Total sets
+            COUNT(s.id) AS total_sets,
+
+            -- Average RPE
+            AVG(s.rpe) AS average_rpe,
+
+            -- Number of exercises
+            COUNT(DISTINCT we.id) AS total_exercises,
+
+            -- Average sets per exercise
+            CASE
+                WHEN COUNT(DISTINCT we.id) = 0 THEN 0
+                ELSE CAST(COUNT(s.id) AS REAL) / COUNT(DISTINCT we.id)
+            END AS average_sets_per_exercise
+
+        FROM workouts w
+        LEFT JOIN workout_exercises we
+            ON we.workout_id = w.id
+        LEFT JOIN sets s
+            ON s.workout_exercise_id = we.id
+
+        WHERE w.title = $1
+
+        GROUP BY
+            w.id,
+            w.title,
+            w.start_time,
+            w.end_time
+
+        ORDER BY w.start_time;
+    `;
+
+    try {
+        const res: {
+            id: number, title: string, start_time: string, end_time: string, duration_seconds: number, volume_load: number, total_sets: number, average_rpe: number, total_exercises: number, average_sets_per_exercise: number
+        } = await db.select(query, [routine_title]);
+        return res
+    } catch (error) {
+        throw new Error('Error in lastTrained function' + error);
+    }
+}
+
+/**
+ * Calculates the training density distribution for a routine across days of the week
+ * and broad time periods of the day.
+ *
+ * The output is designed for a heatmap visualization showing when a user typically
+ * performs a given routine. Instead of using exact hours, workouts are grouped into
+ * four broader periods (morning, afternoon, evening, night) because training habits
+ * are better represented by general time windows rather than minute-level precision.
+ *
+ * Each routine occurrence (a workout sharing the same title) contributes one count
+ * to exactly one cell in the 7x4 grid:
+ *
+ * - day_of_week:
+ *   0 = Monday ... 6 = Sunday
+ *
+ * - time_period:
+ *   0 = Morning   (05:00-11:59)
+ *   1 = Afternoon (12:00-16:59)
+ *   2 = Evening   (17:00-20:59)
+ *   3 = Night     (21:00-04:59)
+ *
+ * The query always returns all possible combinations (28 rows), including cells
+ * with zero workouts. This guarantees a stable data shape for the frontend and
+ * avoids requiring the UI to infer or fill missing days/time periods.
+ *
+ * @param routine_title - The workout title identifying the routine to analyze.
+ *
+ * @returns A 7x4 heatmap dataset containing the number of times the routine was
+ * performed for each day of the week and time period.
+ *
+ * @example
+ * [
+ *   { day_of_week: 0, time_period: 0, workout_count: 5 },
+ *   { day_of_week: 0, time_period: 1, workout_count: 0 },
+ *   ...
+ * ]
+ */
+export async function routineHourlyDensity(routine_title: string) {
+    const db = await getDb();
+
+    const query = `
+        WITH RECURSIVE
+            days(day_of_week) AS (
+                VALUES (0),(1),(2),(3),(4),(5),(6)
+            ),
+            time_periods(time_period) AS (
+                VALUES (0),(1),(2),(3)
+            ),
+            heatmap AS (
+                SELECT
+                    (CAST(strftime('%w', start_time) AS INTEGER) + 6) % 7 AS day_of_week,
+
+                    CASE
+                        WHEN CAST(strftime('%H', start_time) AS INTEGER) BETWEEN 5 AND 11
+                            THEN 0 -- morning
+                        WHEN CAST(strftime('%H', start_time) AS INTEGER) BETWEEN 12 AND 16
+                            THEN 1 -- afternoon
+                        WHEN CAST(strftime('%H', start_time) AS INTEGER) BETWEEN 17 AND 20
+                            THEN 2 -- evening
+                        ELSE 3 -- night
+                    END AS time_period,
+
+                    COUNT(*) AS workout_count
+
+                FROM workouts
+
+                WHERE title = $1
+
+                GROUP BY
+                    day_of_week,
+                    time_period
+            )
+
+            SELECT
+                d.day_of_week,
+                t.time_period,
+                COALESCE(h.workout_count, 0) AS workout_count
+
+            FROM days d
+            CROSS JOIN time_periods t
+
+            LEFT JOIN heatmap h
+                ON h.day_of_week = d.day_of_week
+                AND h.time_period = t.time_period
+
+            ORDER BY
+                d.day_of_week,
+                t.time_period;
+    `;
+
+    try {
+        const res: { day_of_the_week: number, time_period: number, workout_count: number }[] = await db.select(query, [routine_title]);
+        return res
+    } catch (error) {
+        throw new Error('Error in routineHourlyDensity function' + error);
     }
 }

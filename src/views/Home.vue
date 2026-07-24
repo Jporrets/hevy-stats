@@ -14,6 +14,11 @@
       <PrCard />
     </div>
 
+    <div>
+      <CalendarHeatmapECH />
+      <p>CIA</p>
+    </div>
+
     <ColumnChart />
     <button @click="TEST">TEST</button>
     <router-link to="/importdata">
@@ -27,6 +32,8 @@
 // import { invoke } from "@tauri-apps/api/core";
 import useAppToast from "../services/toastService.ts";
 
+import { routineGenericHistory, routineHourlyDensity, routineLastTrained } from "../repositories/workoutAnalysisRepository.ts";
+
 import { Select, SelectButton } from "primevue";
 
 import DashboardHeader from "../components/DashboardHeader.vue";
@@ -34,6 +41,7 @@ import CardLine from "../components/CardLine.vue";
 import LineChart from "../components/LineChart.vue";
 import PrCard from "../components/PrCard.vue";
 import ColumnChart from "../components/ColumnChart.vue";
+import CalendarHeatmapECH from "../components/CalendarHeatmapECH.vue";
 
 // Variables for page control
 
@@ -41,7 +49,12 @@ import ColumnChart from "../components/ColumnChart.vue";
 //
 const { showCustomToast } = useAppToast();
 async function TEST() {
-  showCustomToast('t1', 'det', 'info');
+  const res = await routineLastTrained("Push 2")
+  console.log(res)
+  const r = await routineGenericHistory("Push 2")
+  console.log(Object.values(r))
+  const r2 = await routineHourlyDensity("Push 2")
+  console.log(Object.values(r2))
 }
 </script>
 
