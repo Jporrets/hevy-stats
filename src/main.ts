@@ -3,7 +3,6 @@ import App from "./App.vue";
 import { router } from './router/index.ts'
 
 import PrimeVue from 'primevue/config';
-import Aura from '@primeuix/themes/aura'
 import ToastService from "primevue/toastservice";
 
 import VChart from 'vue-echarts';
@@ -11,6 +10,7 @@ import VChart from 'vue-echarts';
 import "./styles/variables.css"
 import "primeicons/primeicons.css"
 import "./styles/tailwindConfig.css"
+import { MyPreset } from "./theme/theme.ts";
 
 // Force dark mode
 document.documentElement.classList.add("dark");
@@ -21,7 +21,7 @@ app.use(router)
 
 app.use(PrimeVue, {
   theme: {
-    preset: Aura,
+    preset: MyPreset,
     options: {
       darkModeSelector: '.dark',
     }
