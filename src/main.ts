@@ -24,7 +24,6 @@ app.use(PrimeVue, {
     preset: Aura,
     options: {
       darkModeSelector: '.dark',
-
     }
   }
 })
