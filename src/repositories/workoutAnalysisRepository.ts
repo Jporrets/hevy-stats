@@ -1,7 +1,7 @@
 // This repository is responsible for statistics concerning workout / routine specific analysis.
 import getDb from '../database/db'
 
-// ----------------- ********* ------------------
+// ----------------- WORKOUT ANALYSIS ------------------
 
 /**
  * Computes aggregate statistics for a single workout.
@@ -117,7 +117,64 @@ export async function workoutGenericData(workoutId: number) {
     }
 }
 
-// ----------------- ********* ------------------
+/**
+ * Calculates the average and median number of days between consecutive workouts
+ * whose `start_time` falls within the given date range.
+ *
+ * The interval is computed between adjacent workouts after filtering by the
+ * provided period. If fewer than two workouts exist in the range, both values
+ * will be `null`.
+ *
+ * @param start_date - Inclusive lower bound for `start_time` (e.g. `"2025-01-01 00:00:00"`).
+ * @param end_date - Exclusive upper bound for `start_time` (e.g. `"2026-01-01 00:00:00"`).
+ * @returns An object containing the average and median number of days between
+ * consecutive workouts.
+ * @throws {Error} If the database query fails.
+ */
+export async function workoutIntervalStats(start_date: string, end_date: string) {
+    const db = await getDb();
+
+    const query = `
+        WITH filtered_workouts AS (
+            SELECT start_time
+            FROM workouts
+            WHERE start_time >= $1
+            AND start_time < $2
+        ),
+        gaps AS (
+            SELECT
+                (
+                    CAST(strftime('%s', start_time) AS INTEGER) -
+                    CAST(strftime('%s', LAG(start_time) OVER (ORDER BY start_time)) AS INTEGER)
+                ) / 86400 AS days_between
+            FROM filtered_workouts
+        ),
+        ordered AS (
+            SELECT
+                days_between,
+                ROW_NUMBER() OVER (ORDER BY days_between) AS rn,
+                COUNT(*) OVER () AS cnt
+            FROM gaps
+            WHERE days_between IS NOT NULL
+        )
+        SELECT
+            (SELECT AVG(days_between) FROM ordered) AS average_days_between_workouts,
+            (
+                SELECT AVG(days_between)
+                FROM ordered
+                WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)
+            ) AS median_days_between_workouts;
+    `;
+
+    try {
+        const res: { average_days_between_workouts: number | null, median_days_between_workouts: number | null }[] = await db.select(query, [start_date, end_date]);
+        return res[0];
+    } catch (error) {
+        throw new Error('Error in workoutIntervalStats function' + error);
+    }
+} // CHECK OUTPUT CORRECTNESS
+
+// ----------------- **************** ------------------
 
 // ----------------- ROUTINE ANALYSIS ------------------
 // We identify routines by workout titles only.
@@ -329,3 +386,73 @@ export async function routineHourlyDensity(routine_title: string) {
         throw new Error('Error in routineHourlyDensity function' + error);
     }
 }
+
+/**
+ * Calculates the average and median number of days between consecutive workouts
+ * belonging to a specific workout routine whose `start_time` falls within the
+ * given date range.
+ *
+ * The interval is computed between adjacent workouts with the specified `title`
+ * after filtering by both the workout routine and the provided period. If fewer
+ * than two matching workouts exist in the range, both values will be `null`.
+ *
+ * @param title - The workout routine title to filter by.
+ * @param start_date - Inclusive lower bound for `start_time` (e.g. `"2025-01-01 00:00:00"`).
+ * @param end_date - Exclusive upper bound for `start_time` (e.g. `"2026-01-01 00:00:00"`).
+ * @returns An object containing the average and median number of days between
+ * consecutive workouts for the specified routine.
+ * @throws {Error} If the database query fails.
+ */
+export async function workoutRoutineIntervalStats(
+    title: string,
+    start_date: string,
+    end_date: string
+) {
+    const db = await getDb();
+
+    const query = `
+        WITH filtered_workouts AS (
+            SELECT start_time
+            FROM workouts
+            WHERE title = $1
+              AND start_time >= $2
+              AND start_time < $3
+        ),
+        gaps AS (
+            SELECT
+                (
+                    CAST(strftime('%s', start_time) AS INTEGER) -
+                    CAST(strftime('%s', LAG(start_time) OVER (ORDER BY start_time)) AS INTEGER)
+                ) / 86400.0 AS days_between
+            FROM filtered_workouts
+        ),
+        ordered AS (
+            SELECT
+                days_between,
+                ROW_NUMBER() OVER (ORDER BY days_between) AS rn,
+                COUNT(*) OVER () AS cnt
+            FROM gaps
+            WHERE days_between IS NOT NULL
+        )
+        SELECT
+            (SELECT AVG(days_between) FROM ordered) AS average_days_between_workouts,
+            (
+                SELECT AVG(days_between)
+                FROM ordered
+                WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)
+            ) AS median_days_between_workouts;
+    `;
+
+    try {
+        const res: {
+            average_days_between_workouts: number | null;
+            median_days_between_workouts: number | null;
+        }[] = await db.select(query, [title, start_date, end_date]);
+
+        return res[0];
+    } catch (error) {
+        throw new Error("Error in workoutRoutineIntervalStats function: " + error);
+    }
+} // CHECK OUTPUT CORRECTNESS
+
+// ----------------- **************** ------------------

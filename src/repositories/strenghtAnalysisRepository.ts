@@ -1,4 +1,4 @@
-// This repository is responsible for estimated 1-rep max analysis, more generally strengh progession specific analysis
+// This repository is responsible for estimated 1-rep max analysis, more generally strengh progession specific analysis on specific exercises or muscles.
 import getDb from '../database/db'
 import { SetType } from '../types/dbTypes';
 
