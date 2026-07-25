@@ -180,6 +180,71 @@ export async function workoutIntervalStats(start_date: string, end_date: string)
 // We identify routines by workout titles only.
 
 /**
+ * Retrieves summary information for a workout routine identified by its title.
+ *
+ * The returned overview includes:
+ * - The total number of times the routine has been performed.
+ * - The date/time of the most recent performance.
+ * - A comma-separated string of "main" exercises, defined as exercises that
+ *   appear in at least 80% of all performances of the routine. The exercises
+ *   are ordered by their typical position within the workout.
+ *
+ * @param routine_title - The title of the workout routine.
+ * @returns A promise resolving to the routine overview, or `undefined` if no
+ * routine with the given title exists.
+ *
+ * @throws {Error} If the database query fails.
+ */
+export async function routineOverview(routine_title: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            COUNT(*) AS times_performed,
+            MAX(start_time) AS last_performed,
+            (
+                WITH routine_stats AS (
+                    SELECT COUNT(*) AS total_workouts
+                    FROM workouts
+                    WHERE title = w.title
+                )
+                SELECT GROUP_CONCAT(name, ', ')
+                FROM (
+                    SELECT
+                        e.name,
+                        MIN(we.position_within_workout) AS pos
+                    FROM workouts w2
+                    JOIN workout_exercises we
+                        ON we.workout_id = w2.id
+                    JOIN exercises e
+                        ON e.id = we.exercise_id
+                    WHERE w2.title = w.title
+                    GROUP BY e.id
+                    HAVING COUNT(DISTINCT w2.id) >= (
+                        SELECT total_workouts * 0.8
+                        FROM routine_stats
+                    )
+                    ORDER BY pos
+                )
+            ) AS main_exercises
+        FROM workouts w
+        WHERE w.title = $1
+        GROUP BY w.title;
+    `;
+
+    try {
+        const res: { times_performed: number, last_performed: string, main_exercises: string }[] = await db.select(query, [routine_title]);
+        if (res.length > 0) {
+            return res[0];
+        } else {
+            return undefined
+        }
+    } catch (error) {
+        throw new Error('Error in routineOverview function' + error);
+    }
+} // CHECK
+
+/**
  * Returns the end time of the most recent workout performed for a routine.
  *
  * @param routine_title - The title of the routine to search for.

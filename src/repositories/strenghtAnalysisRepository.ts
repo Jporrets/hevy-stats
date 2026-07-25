@@ -246,11 +246,11 @@ export async function volumeLoadExercise(exerciseId: number, start_date: string,
 // ----------------- ********* ------------------
 
 // ----------------- DENSITY ------------------ Dont like motivations as to why it's currenlty needed
-export async function weeklyMuscleDensity(muscleId: number) {
-    const db = await getDb();
+// export async function weeklyMuscleDensity(muscleId: number) {
+//     const db = await getDb();
 
-    const query = ``;
-}
+//     const query = ``;
+// }
 
 // ----------------- ******* ------------------
 
@@ -367,6 +367,54 @@ export async function muscleSetExposure(muscleId: number, start_date: string, en
         throw new Error('Error muscleTotalSets function' + error);
     }
 }
+
+/**
+ * Returns the number of workouts in which a muscle was directly trained
+ * within the specified date range.
+ *
+ * A workout contributes to the count if:
+ * - It falls within the `[start_date, end_date)` interval.
+ * - It contains at least one exercise where the specified muscle is a
+ *   **primary** target.
+ * - That exercise has at least one recorded set.
+ *
+ * Multiple qualifying exercises within the same workout are counted only once.
+ *
+ * @param muscleId - The ID of the muscle to evaluate.
+ * @param start_date - Inclusive start of the date range (ISO 8601 string).
+ * @param end_date - Exclusive end of the date range (ISO 8601 string).
+ * @returns An object containing the number of qualifying workouts:
+ * `{ times_worked: number }`.
+ * @throws {Error} If the database query fails.
+ */
+export async function muscleFrequencyExposure(muscleId: number, start_date: string, end_date: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT COUNT(DISTINCT w.id) AS times_worked
+        FROM workouts w
+        JOIN workout_exercises we
+            ON we.workout_id = w.id
+        JOIN exercise_muscles em
+            ON em.exercise_id = we.exercise_id
+        WHERE em.muscle_id = $1
+        AND em.role = 'primary'
+        AND w.start_time >= $2
+        AND w.start_time < $3
+        AND EXISTS (
+            SELECT 1
+            FROM sets s
+            WHERE s.workout_exercise_id = we.id
+        );
+    `;
+
+    try {
+        const res: { times_worked: number }[] = await db.select(query, [muscleId, start_date, end_date]);
+        return res[0];
+    } catch (error) {
+        throw new Error('Error in muscleFrequencyExposure function' + error);
+    }
+} // CHECK
 
 // // ----------------- HOW MANY TIMES HAVE I WORKED MUSCLE TIMEPERIOD ------------------
 // ?? is a have / have not worked out or HOW MUCH have i worked it out? ->>>>>>>>>>>>>>> overlaps with workoutanalysisrepository
