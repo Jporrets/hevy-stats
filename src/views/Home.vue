@@ -4,6 +4,8 @@
     <DashboardHeader />
     <CardLine />
 
+    <VolumeProgressionByRoutine />
+
     <div>
       <Select optionLabel="name" placeholder="Select a City" class="w-full md:w-56"></Select>
       <SelectButton :options="[1, 2]"></SelectButton>
@@ -42,6 +44,7 @@ import LineChart from "../components/LineChart.vue";
 import PrCard from "../components/PrCard.vue";
 import ColumnChart from "../components/ColumnChart.vue";
 import CalendarHeatmapECH from "../components/CalendarHeatmapECH.vue";
+import VolumeProgressionByRoutine from "../components/VolumeProgressionByRoutine.vue";
 
 // Variables for page control
 
