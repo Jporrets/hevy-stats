@@ -5,6 +5,7 @@
     <CardLine />
 
     <!-- <VolumeProgressionByRoutine /> -->
+    <MuscleFreqRadar />
 
     <div>
       <Select optionLabel="name" placeholder="Select a City" class="w-full md:w-56"></Select>
@@ -45,6 +46,7 @@ import PrCard from "../components/PrCard.vue";
 import ColumnChart from "../components/ColumnChart.vue";
 import CalendarHeatmapECH from "../components/CalendarHeatmapECH.vue";
 import VolumeProgressionByRoutine from "../components/VolumeProgressionByRoutine.vue";
+import MuscleFreqRadar from "../components/MuscleFreqRadar.vue";
 
 // Variables for page control
 
