@@ -4,7 +4,7 @@
     <DashboardHeader />
     <CardLine />
 
-    <VolumeProgressionByRoutine />
+    <!-- <VolumeProgressionByRoutine /> -->
 
     <div>
       <Select optionLabel="name" placeholder="Select a City" class="w-full md:w-56"></Select>
