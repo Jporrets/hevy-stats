@@ -170,6 +170,97 @@ export async function bestSetForReps(exerciseId: number) {
     }
 }
 
+export async function prsUntil(upperBoundDate: string) {
+    const db = await getDb();
+
+    const query = `
+        WITH eligible_sets AS (
+            SELECT
+                s.id AS internal_set_id,
+                s.weight_kg,
+                s.weight_kg * s.reps AS volume,
+
+                we.exercise_id,
+                we.workout_id,
+                we.position_within_workout,
+
+                w.start_time AS achieved_at
+            FROM sets AS s
+            JOIN workout_exercises AS we
+                ON we.id = s.workout_exercise_id
+            JOIN workouts AS w
+                ON w.id = we.workout_id
+            WHERE
+                ($1 IS NULL OR w.start_time < $1)
+                AND s.weight_kg IS NOT NULL
+                AND s.weight_kg > 0
+                AND s.reps IS NOT NULL
+                AND s.reps > 0
+        ),
+
+        pr_candidates AS (
+            SELECT
+                exercise_id,
+                'weight' AS pr_type,
+                weight_kg AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+
+            UNION ALL
+
+            SELECT
+                exercise_id,
+                'volume' AS pr_type,
+                volume AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+        ),
+
+        ranked_prs AS (
+            SELECT
+                *,
+                ROW_NUMBER() OVER (
+                    PARTITION BY exercise_id, pr_type
+                    ORDER BY
+                        pr_value DESC,
+                        achieved_at ASC,
+                        workout_id ASC,
+                        position_within_workout ASC,
+                        internal_set_id ASC
+                ) AS pr_rank
+            FROM pr_candidates
+        )
+
+        SELECT
+            exercise_id,
+            pr_type,
+            pr_value,
+            achieved_at
+        FROM ranked_prs
+        WHERE pr_rank = 1
+        ORDER BY
+            achieved_at ASC,
+            exercise_id ASC,
+            CASE pr_type
+                WHEN 'weight' THEN 1
+                WHEN 'volume' THEN 2
+            END;
+    `;
+
+    try {
+        const res: { exercise_id: number, pr_type: "weight" | "volume", pr_value: number, achieved_at: string }[] = await db.select(query, [upperBoundDate]);
+        return res
+    } catch (error) {
+
+    }
+} // ADD bodyweight handler // duration handler (not weight case)
+
 /**
  * Calculates the total volume load performed across all exercises within a
  * time period.
