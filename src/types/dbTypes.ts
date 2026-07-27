@@ -21,7 +21,7 @@ export interface Exercise {
     id: number,
     name: string,
     alias?: string,
-    equipment: string, // We currenlty do not enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field
+    equipment: EquipmentType, // We currenlty DO enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field //RM comment if everything works
     video?: string,
     thumbnail?: string
 }

@@ -5,6 +5,8 @@ Uses prime Vue for components
 
 ## NEW TODO
 
+Body measurements input.
+
 Handling of bodyweight exercises.
 
 Avvisa utnte che il csv di esporto deve essere in italiano.

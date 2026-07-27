@@ -1695,7 +1695,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Treadmill', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21971201-Run-on-Treadmill-(female)_Cardio.mp4', '/assets/thumbnails/Treadmill.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Treadmill'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Dip', 'Dip Tricipiti', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08141201-Triceps-Dip_Upper-Arms.mp4', '/assets/thumbnails/Triceps Dip.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Dip', 'Dip Tricipiti', 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08141201-Triceps-Dip_Upper-Arms.mp4', '/assets/thumbnails/Triceps Dip.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Dip'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Dip'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Dip'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
