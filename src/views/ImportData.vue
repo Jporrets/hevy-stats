@@ -585,7 +585,10 @@ const customExerciseEquipment = ref<EquipmentType | null>(null);
 
 const newExerciseEquipmentLabels: Record<EquipmentType, string> = {
     Barbell: 'Bilanciere',
+    Bodyweight: 'Corpo libero',
+    Cable: 'Cavi',
     Dumbbell: 'Manubri',
+    Gymnastics: 'Ginnastica',
     Kettlebell: 'Kettlebell',
     Machine: 'Macchina',
     Other: 'Altro',

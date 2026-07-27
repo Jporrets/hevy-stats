@@ -277,7 +277,7 @@ export async function insertCustomExercise(
         await db.execute(exerciseQuery, [
             customExercise.name,
             customExercise.alias ?? null,
-            customExercise.equipment ?? null,
+            customExercise.equipment,
             customExercise.video ?? null,
             customExercise.thumbnail ?? null
         ]);

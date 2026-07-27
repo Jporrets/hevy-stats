@@ -1,13 +1,13 @@
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('21s Bicep Curl', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00311201-Barbell-Curl_Upper-Arms.mp4', '/assets/thumbnails/21s Bicep Curl.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = '21s Bicep Curl'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ab Scissors', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/62141201-Lying-Scissors-Cross-(male)_Hips_.mp4', '/assets/thumbnails/Ab Scissors.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ab Scissors', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/62141201-Lying-Scissors-Cross-(male)_Hips_.mp4', '/assets/thumbnails/Ab Scissors.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ab Scissors'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ab Wheel', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08571201-Wheel-Rollout_Waist.mp4', '/assets/thumbnails/Ab Wheel.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ab Wheel'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Aerobics', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Aerobics', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Aerobics'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Air Bike', NULL, 'Machine', NULL, '/assets/thumbnails/Air Bike.jpg');
@@ -23,7 +23,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Around The World'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Around The World'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Assisted Pistol Squats', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23751201-Single-Leg-Squat-with-Support-(female)_Thighs_.mp4', '/assets/thumbnails/Assisted Pistol Squats.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Assisted Pistol Squats', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23751201-Single-Leg-Squat-with-Support-(female)_Thighs_.mp4', '/assets/thumbnails/Assisted Pistol Squats.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Assisted Pistol Squats'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Assisted Pistol Squats'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Assisted Pistol Squats'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -54,7 +54,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Behind the Back Bicep Wrist Curl (Barbell)', 'Curl di Polsi Dietro la Schiena (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/63651201-EZ-Barbell-Standing-Back-Wrist-Curl_Forearms_.mp4', '/assets/thumbnails/Behind the Back Bicep Wrist Curl (Barbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Behind the Back Bicep Wrist Curl (Barbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Behind the Back Curl (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/48381201-Cable-Unilateral-Bicep-Curl_Upper-Arms_.mp4', '/assets/thumbnails/Behind the Back Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Behind the Back Curl (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/48381201-Cable-Unilateral-Bicep-Curl_Upper-Arms_.mp4', '/assets/thumbnails/Behind the Back Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Behind the Back Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Belt Squat (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29501201-Lever-Belt-Squat_Thighs_.mp4', '/assets/thumbnails/Belt Squat (Machine).jpg');
@@ -72,7 +72,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Barbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Barbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bench Press (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01511201-Cable-Bench-Press_Chest.mp4', '/assets/thumbnails/Bench Press (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bench Press (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01511201-Cable-Bench-Press_Chest.mp4', '/assets/thumbnails/Bench Press (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Cable)'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -118,7 +118,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicep Curl (Barbell)', 'Curl Bicipiti (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00311201-Barbell-Curl_Upper-Arms.mp4', '/assets/thumbnails/Bicep Curl (Barbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bicep Curl (Barbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicep Curl (Cable)', 'Curl Bicipiti (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01561201-Cable-Curl_Upper-Arms.mp4', '/assets/thumbnails/Bicep Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicep Curl (Cable)', 'Curl Bicipiti (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01561201-Cable-Curl_Upper-Arms.mp4', '/assets/thumbnails/Bicep Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bicep Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicep Curl (Dumbbell)', 'Curl Bicipiti (Manubrio)', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02941201-Dumbbell-Biceps-Curl_Upper-Arms.mp4', '/assets/thumbnails/Bicep Curl (Dumbbell).jpg');
@@ -130,13 +130,13 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicep Curl (Suspension)', NULL, 'Suspension', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10701201-Suspender-Arm-Curl-(female)_Upper-Arms_.mp4', '/assets/thumbnails/Bicep Curl (Suspension).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bicep Curl (Suspension)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicycle Crunch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00031201-air-bike-m_waist.mp4', '/assets/thumbnails/Bicycle Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicycle Crunch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00031201-air-bike-m_waist.mp4', '/assets/thumbnails/Bicycle Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bicycle Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicycle Crunch Raised Legs', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01471201-Bycicle-Twisting-Crunch_Waist.mp4', '/assets/thumbnails/Bicycle Crunch Raised Legs.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bicycle Crunch Raised Legs', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01471201-Bycicle-Twisting-Crunch_Waist.mp4', '/assets/thumbnails/Bicycle Crunch Raised Legs.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bicycle Crunch Raised Legs'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bird Dog', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/51821201-Bird-Dog-(VERSION-2)-(female)_Back_.mp4', '/assets/thumbnails/Bird Dog.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bird Dog', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/51821201-Bird-Dog-(VERSION-2)-(female)_Back_.mp4', '/assets/thumbnails/Bird Dog.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bird Dog'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bird Dog'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bird Dog'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
@@ -152,7 +152,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Box Squat (Barbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Box Squat (Barbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Boxing', NULL, NULL, NULL, '/assets/thumbnails/Boxing.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Boxing', NULL, 'Other', NULL, '/assets/thumbnails/Boxing.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Boxing'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Bulgarian Split Squat', 'Affondo Bulgaro', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/22901201-Dumbbell-Bulgarian-Split-Squat-(female)_Thighs.mp4', '/assets/thumbnails/Bulgarian Split Squat.jpg');
@@ -160,36 +160,36 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bulgarian Split Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Bulgarian Split Squat'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Burpee', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11601201-Burpee_Cardio.mp4', '/assets/thumbnails/Burpee.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Burpee', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11601201-Burpee_Cardio.mp4', '/assets/thumbnails/Burpee.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Burpee'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Burpee Over the Bar', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101811201-Burpee-Over-the-Bar-(male)_Plyometrics_.mp4', '/assets/thumbnails/Burpee Over the Bar.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Burpee Over the Bar', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101811201-Burpee-Over-the-Bar-(male)_Plyometrics_.mp4', '/assets/thumbnails/Burpee Over the Bar.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Burpee Over the Bar'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Butterfly (Pec Deck)', 'Farfalla (Pec Deck)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10301201-Lever-Pec-Deck-Fly_Chest.mp4', '/assets/thumbnails/Butterfly (Pec Deck).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Butterfly (Pec Deck)'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Core Palloff Press', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12021201-Cable-horizontal-Pallof-Press_waist.mp4', '/assets/thumbnails/Cable Core Palloff Press.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Core Palloff Press', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12021201-Cable-horizontal-Pallof-Press_waist.mp4', '/assets/thumbnails/Cable Core Palloff Press.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Palloff Press'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Palloff Press'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Palloff Press'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Palloff Press'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Crunch', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01751201-Cable-Kneeling-Crunch_Waist.mp4', '/assets/thumbnails/Cable Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Crunch', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01751201-Cable-Kneeling-Crunch_Waist.mp4', '/assets/thumbnails/Cable Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Fly Crossovers', 'Croci ai Cavi', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12691201-Cable-Standing-Up-Straight-Crossovers_Chest.mp4', '/assets/thumbnails/Cable Fly Crossovers.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Fly Crossovers', 'Croci ai Cavi', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12691201-Cable-Standing-Up-Straight-Crossovers_Chest.mp4', '/assets/thumbnails/Cable Fly Crossovers.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Fly Crossovers'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Pull Through', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12061201-Cable-pull-through_hips.mp4', '/assets/thumbnails/Cable Pull Through.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Pull Through', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12061201-Cable-pull-through_hips.mp4', '/assets/thumbnails/Cable Pull Through.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Pull Through'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Pull Through'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Pull Through'), (SELECT id FROM muscles WHERE name = 'Parte bassa della schiena'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Twist (Down to up)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12071201-Cable-twist-(down-up)_waist.mp4', '/assets/thumbnails/Cable Twist (Down to up).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Twist (Down to up)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12071201-Cable-twist-(down-up)_waist.mp4', '/assets/thumbnails/Cable Twist (Down to up).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Twist (Down to up)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Twist (Up to down)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08621201-Cable-twist-(up-down)_Waist.mp4', '/assets/thumbnails/Cable Twist (Up to down).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cable Twist (Up to down)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08621201-Cable-twist-(up-down)_Waist.mp4', '/assets/thumbnails/Cable Twist (Up to down).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Twist (Up to down)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Calf Extension (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23151201-Lever-Rotary-Calf_Calves.mp4', '/assets/thumbnails/Calf Extension (Machine).jpg');
@@ -249,7 +249,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Chest 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chest Supported Y Raise (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chest Supported Y Raise (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Chin Up', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/13261201-Chin-Up_Back.mp4', '/assets/thumbnails/Chin Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Chin Up', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/13261201-Chin-Up_Back.mp4', '/assets/thumbnails/Chin Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
@@ -261,16 +261,16 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Assisted)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Assisted)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Chin Up (Weighted)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/41811201-Weighted-Hang-Chin-Up_Back_.mp4', '/assets/thumbnails/Chin Up (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Chin Up (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/41811201-Weighted-Hang-Chin-Up_Back_.mp4', '/assets/thumbnails/Chin Up (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Chin Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Clamshell', NULL, 'Resistance Band', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98491201-Side-Plank-Clamshell-(male)_Hips_.mp4', '/assets/thumbnails/Clamshell.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Clamshell', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98491201-Side-Plank-Clamshell-(male)_Hips_.mp4', '/assets/thumbnails/Clamshell.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Clamshell'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Clap Push Ups', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12731201-Clap-Push-Up_Plyometrics_Chest.mp4', '/assets/thumbnails/Clap Push Ups.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Clap Push Ups', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12731201-Clap-Push-Up_Plyometrics_Chest.mp4', '/assets/thumbnails/Clap Push Ups.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Clap Push Ups'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Clap Push Ups'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Clap Push Ups'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
@@ -287,7 +287,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Clean Pull', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/15171201-Barbell-Clean-Pull_Weightlifts_.mp4', '/assets/thumbnails/Clean Pull.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Clean Pull'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Climbing', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Climbing', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Climbing'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Concentration Curl', 'Concentration Curl', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02971201-Dumbbell-Concentration-Curl_Upper-Arms.mp4', '/assets/thumbnails/Concentration Curl.jpg');
@@ -297,13 +297,13 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cross 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cross Body Hammer Curl'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cross Body Hammer Curl'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Crunch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02741201-Crunch-Floor-m_waist.mp4', '/assets/thumbnails/Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Crunch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02741201-Crunch-Floor-m_waist.mp4', '/assets/thumbnails/Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Crunch (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05951201-Lever-Seated-Crunch-(chest-pad).mp4', '/assets/thumbnails/Crunch (Machine).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Crunch (Machine)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Crunch (Weighted)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/66031201-Weighted-Plate-Lying-Crunch-(male)_Waist_.mp4', '/assets/thumbnails/Crunch (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Crunch (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/66031201-Weighted-Plate-Lying-Crunch-(male)_Waist_.mp4', '/assets/thumbnails/Crunch (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Crunch (Weighted)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Curtsy Lunge (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08811201-Dumbbell-Curtsey-lunge-(female)_Thighs_.mp4', '/assets/thumbnails/Curtsy Lunge (Dumbbell).jpg');
@@ -312,13 +312,13 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Curtsy Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Curtsy Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Adduttori'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cycling', NULL, 'Machine', NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Cycling', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Cycling'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dead Bug', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/78391201-Dead-Bug-(VERSION-3)-(female)_Waist_.mp4', '/assets/thumbnails/Dead Bug.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dead Bug', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/78391201-Dead-Bug-(VERSION-3)-(female)_Waist_.mp4', '/assets/thumbnails/Dead Bug.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dead Bug'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dead Hang', NULL, NULL, NULL, '/assets/thumbnails/Dead Hang.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dead Hang', NULL, 'Gymnastics', NULL, '/assets/thumbnails/Dead Hang.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dead Hang'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dead Hang'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dead Hang'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
@@ -394,32 +394,32 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Chest Fly (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03021201-Dumbbell-Decline-Fly_Chest.mp4', '/assets/thumbnails/Decline Chest Fly (Dumbbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Chest Fly (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Crunch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02771201-Decline-Crunch_Waist.mp4', '/assets/thumbnails/Decline Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Crunch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02771201-Decline-Crunch_Waist.mp4', '/assets/thumbnails/Decline Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Crunch (Weighted)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21301201-Weighted-decline-crunch_Waist.mp4', '/assets/thumbnails/Decline Crunch (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Crunch (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21301201-Weighted-decline-crunch_Waist.mp4', '/assets/thumbnails/Decline Crunch (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Crunch (Weighted)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Push Up', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02791201-Decline-Push-Up_Chest.mp4', '/assets/thumbnails/Decline Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Decline Push Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02791201-Decline-Push-Up_Chest.mp4', '/assets/thumbnails/Decline Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Diamond Push Up', 'Piegamenti Diamante', NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02831201-Diamond-Push-up_Upper-Arms.mp4', '/assets/thumbnails/Diamond Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Diamond Push Up', 'Piegamenti Diamante', 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02831201-Diamond-Push-up_Upper-Arms.mp4', '/assets/thumbnails/Diamond Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Diamond Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Diamond Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Diamond Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Downward Dog', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/52511201-Downward-Facing-Dog-(female)_Stretching_.mp4', '/assets/thumbnails/Downward Dog.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Downward Dog', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/52511201-Downward-Facing-Dog-(female)_Stretching_.mp4', '/assets/thumbnails/Downward Dog.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Downward Dog'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Drag Curl', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00381201-Barbell-Drag-Curl_Upper-Arms.mp4', '/assets/thumbnails/Drag Curl.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Drag Curl'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dragon Flag', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/40581201-Leg-Raise-Dragon-Flag_Waist_.mp4', '/assets/thumbnails/Dragon Flag.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dragon Flag', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/40581201-Leg-Raise-Dragon-Flag_Waist_.mp4', '/assets/thumbnails/Dragon Flag.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dragon Flag'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dragonfly', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/40581201-Leg-Raise-Dragon-Flag_Waist_.mp4', '/assets/thumbnails/Dragonfly.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dragonfly', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/40581201-Leg-Raise-Dragon-Flag_Waist_.mp4', '/assets/thumbnails/Dragonfly.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dragonfly'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Dumbbell Row', 'Rematore Manubrio', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02921201-Dumbbell-Bent-over-Row_Back.mp4', '/assets/thumbnails/Dumbbell Row.jpg');
@@ -441,7 +441,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dumbbell Step Up'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Dumbbell Step Up'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Elbow to Knee', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23121201-Lying-Elbow-to-Knee_Waist.mp4', '/assets/thumbnails/Elbow to Knee.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Elbow to Knee', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23121201-Lying-Elbow-to-Knee_Waist.mp4', '/assets/thumbnails/Elbow to Knee.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Elbow to Knee'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Elliptical Trainer', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21921201-Elliptical-Machine-Walk_Cardio.mp4', '/assets/thumbnails/Elliptical Trainer.jpg');
@@ -450,7 +450,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('EZ Bar Biceps Curl', 'Curl Bicipiti con EZ Bar', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04471201-EZ-Barbell-Curl_Upper-Arms.mp4', '/assets/thumbnails/EZ Bar Biceps Curl.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'EZ Bar Biceps Curl'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Face Pull', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/77441201-Cable-Standing-Supinated-Face-Pull-(with-rope)_Sho.mp4', '/assets/thumbnails/Face Pull.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Face Pull', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/77441201-Cable-Standing-Supinated-Face-Pull-(with-rope)_Sho.mp4', '/assets/thumbnails/Face Pull.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Face Pull'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Face Pull'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 
@@ -462,7 +462,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Feet Up Bench Press (Barbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Feet Up Bench Press (Barbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Fire Hydrants', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14751201-Bent-Leg-Side-Kick-(kneeling)-(female)_Hips-FIX_.mp4', '/assets/thumbnails/Fire Hydrants.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Fire Hydrants', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14751201-Bent-Leg-Side-Kick-(kneeling)-(female)_Hips-FIX_.mp4', '/assets/thumbnails/Fire Hydrants.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Fire Hydrants'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Floor Press (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/37241201-Barbell-Floor-Chest-Press_Chest_.mp4', '/assets/thumbnails/Floor Press (Barbell).jpg');
@@ -475,14 +475,14 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Press (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Press (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Floor Triceps Dip', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08151201-Triceps-Dips-Floor_Upper-Arms.mp4', '/assets/thumbnails/Floor Triceps Dip.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Floor Triceps Dip', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08151201-Triceps-Dips-Floor_Upper-Arms.mp4', '/assets/thumbnails/Floor Triceps Dip.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Triceps Dip'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Triceps Dip'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Flutter Kicks', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12441201-Flutter-Kicks-(version-3)_Hips.mp4', '/assets/thumbnails/Flutter Kicks.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Flutter Kicks', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/12441201-Flutter-Kicks-(version-3)_Hips.mp4', '/assets/thumbnails/Flutter Kicks.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Flutter Kicks'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Frog Jumps', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101651201-Frog-Jump_Plyometrics_.mp4', '/assets/thumbnails/Frog Jumps.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Frog Jumps', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101651201-Frog-Jump_Plyometrics_.mp4', '/assets/thumbnails/Frog Jumps.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Frog Jumps'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Frog Jumps'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Frog Jumps'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
@@ -492,10 +492,10 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Frog P
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Frog Pumps (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Frog Pumps (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Lever Hold', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/72511201-Hanging-Front-Lever-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Front Lever Hold.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Lever Hold', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/72511201-Hanging-Front-Lever-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Front Lever Hold.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Front Lever Hold'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Lever Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/72511201-Hanging-Front-Lever-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Front Lever Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Lever Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/72511201-Hanging-Front-Lever-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Front Lever Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Front Lever Raise'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Raise (Band)', NULL, 'Resistance Band', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/09781201-Band-front-raise_Shoulders_.mp4', '/assets/thumbnails/Front Raise (Band).jpg');
@@ -504,7 +504,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Raise (Barbell)', 'Alzata Frontale (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00411101-Barbell-Front-Raise_Shoulders.mp4', '/assets/thumbnails/Front Raise (Barbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Front Raise (Barbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Raise (Cable)', 'Alzata Frontale (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01621201-Cable-Front-Raise_Shoulders.mp4', '/assets/thumbnails/Front Raise (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Raise (Cable)', 'Alzata Frontale (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01621201-Cable-Front-Raise_Shoulders.mp4', '/assets/thumbnails/Front Raise (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Front Raise (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Front Raise (Dumbbell)', 'Alzata Frontale (Manubrio)', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03101201-Dumbbell-Front-Raise_Shoulders.mp4', '/assets/thumbnails/Front Raise (Dumbbell).jpg');
@@ -523,7 +523,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Full Squat'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Full Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Glute Bridge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101801201-Hamstring-Bridge-(VERSION-2)-(female)_Hips_.mp4', '/assets/thumbnails/Glute Bridge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Glute Bridge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101801201-Hamstring-Bridge-(VERSION-2)-(female)_Hips_.mp4', '/assets/thumbnails/Glute Bridge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
@@ -536,7 +536,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Glute 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Kickback (Machine)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Kickback (Machine)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Glute Kickback on Floor', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14741201-Bent-Leg-Kickback-(kneeling)_Hips.mp4', '/assets/thumbnails/Glute Kickback on Floor.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Glute Kickback on Floor', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14741201-Bent-Leg-Kickback-(kneeling)_Hips.mp4', '/assets/thumbnails/Glute Kickback on Floor.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Kickback on Floor'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Glute Kickback on Floor'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
@@ -572,7 +572,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hammer
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Band)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Band)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hammer Curl (Cable)', 'Bicipiti Martello (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01661201-Cable-Hammer-Curl_Forearm.mp4', '/assets/thumbnails/Hammer Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hammer Curl (Cable)', 'Bicipiti Martello (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01661201-Cable-Hammer-Curl_Forearm.mp4', '/assets/thumbnails/Hammer Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
@@ -580,10 +580,10 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hammer
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hammer Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Handstand Hold', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/33021201-Handstand_Upper-arms_.mp4', '/assets/thumbnails/Handstand Hold.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Handstand Hold', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/33021201-Handstand_Upper-arms_.mp4', '/assets/thumbnails/Handstand Hold.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Handstand Hold'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Handstand Push Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04711201-Handstand-Push-Up_Shoulders_.mp4', '/assets/thumbnails/Handstand Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Handstand Push Up', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04711201-Handstand-Push-Up_Shoulders_.mp4', '/assets/thumbnails/Handstand Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Handstand Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Handstand Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Handstand Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -594,15 +594,15 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hang Snatch', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/15231201-Barbell-Hang-Snatch-Below-the-Knees_Weightlifts_.mp4', '/assets/thumbnails/Hang Snatch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hang Snatch'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hanging Knee Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98191201-Hanging-Knee-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Hanging Knee Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hanging Knee Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98191201-Hanging-Knee-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Hanging Knee Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hanging Knee Raise'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hanging Knee Raise'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hanging Leg Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17641201-Hanging-Leg-Hip-Raise_Waist.mp4', '/assets/thumbnails/Hanging Leg Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hanging Leg Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17641201-Hanging-Leg-Hip-Raise_Waist.mp4', '/assets/thumbnails/Hanging Leg Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hanging Leg Raise'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hanging Leg Raise'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Heel Taps', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00061201-Alternate-Heel-Touchers_waist.mp4', '/assets/thumbnails/Heel Taps.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Heel Taps', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00061201-Alternate-Heel-Touchers_waist.mp4', '/assets/thumbnails/Heel Taps.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Heel Taps'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hex Press (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/36811201-Dumbbell-Squeeze-Bench-Press_Chest-FIX_.mp4', '/assets/thumbnails/Hex Press (Dumbbell).jpg');
@@ -610,16 +610,16 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hex Press (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hex Press (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('High Knee Skips', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30911201-High-Knee-Skips-(male)_Cardio-FIX_.mp4', '/assets/thumbnails/High Knee Skips.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('High Knee Skips', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30911201-High-Knee-Skips-(male)_Cardio-FIX_.mp4', '/assets/thumbnails/High Knee Skips.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'High Knee Skips'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('High Knees', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30911201-High-Knee-Skips-(male)_Cardio-FIX_.mp4', '/assets/thumbnails/High Knees.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('High Knees', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30911201-High-Knee-Skips-(male)_Cardio-FIX_.mp4', '/assets/thumbnails/High Knees.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'High Knees'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('HIIT', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('HIIT', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'HIIT'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hiking', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hiking', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hiking'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hip Abduction (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05971201-Lever-Seated-Hip-Abduction_Hips.mp4', '/assets/thumbnails/Hip Abduction (Machine).jpg');
@@ -628,7 +628,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hip Adduction (Machine)', 'Adduzione Anche (Macchina)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05981201-Lever-Seated-Hip-Adduction_Thighs.mp4', '/assets/thumbnails/Hip Adduction (Machine).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Adduction (Machine)'), (SELECT id FROM muscles WHERE name = 'Adduttori'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hip Thrust', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/80151201-Glute-Bridge-from-Bench-(male)_Hips_.mp4', '/assets/thumbnails/Hip Thrust.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hip Thrust', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/80151201-Glute-Bridge-from-Bench-(male)_Hips_.mp4', '/assets/thumbnails/Hip Thrust.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
@@ -651,7 +651,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Thrust (Smith Machine)'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hip Thrust (Smith Machine)'), (SELECT id FROM muscles WHERE name = 'Adduttori'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hollow Rock', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/56491201-Hollow-Rock-(male)_Waist_.mp4', '/assets/thumbnails/Hollow Rock.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Hollow Rock', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/56491201-Hollow-Rock-(male)_Waist_.mp4', '/assets/thumbnails/Hollow Rock.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Hollow Rock'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Incline Bench Press (Barbell)', 'Panca Inclinata (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00471201-Barbell-Incline-Bench-Press_Chest.mp4', '/assets/thumbnails/Incline Bench Press (Barbell).jpg');
@@ -677,7 +677,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Incline Chest Press (Machine)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Incline Chest Press (Machine)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Incline Push Ups', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/37851201-Incline-Push-Up-(on-box).mp4', '/assets/thumbnails/Incline Push Ups.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Incline Push Ups', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/37851201-Incline-Push-Up-(on-box).mp4', '/assets/thumbnails/Incline Push Ups.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Incline Push Ups'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Incline Push Ups'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Incline Push Ups'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -714,7 +714,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jack Knife (Suspension)', NULL, 'Suspension', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10821201-Suspender-Jack-knife-(female)_Waist_.mp4', '/assets/thumbnails/Jack Knife (Suspension).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jack Knife (Suspension)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jackknife Sit Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/38841201-Jack-knife-Sit-up-(female)_Waist_.mp4', '/assets/thumbnails/Jackknife Sit Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jackknife Sit Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/38841201-Jack-knife-Sit-up-(female)_Waist_.mp4', '/assets/thumbnails/Jackknife Sit Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jackknife Sit Up'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('JM Press (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00521201-Barbell-JM-Bench-Press_Upper-Arms-FIX_.mp4', '/assets/thumbnails/JM Press (Barbell).jpg');
@@ -728,16 +728,16 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jump Shrug', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/49641201-Jump-Shrug_Thighs_.mp4', '/assets/thumbnails/Jump Shrug.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jump Shrug'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jump Squat', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05141201-Jump-Squat_Thighs.mp4', '/assets/thumbnails/Jump Squat.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jump Squat', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05141201-Jump-Squat_Thighs.mp4', '/assets/thumbnails/Jump Squat.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jump Squat'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jump Squat'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jump Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jump Squat'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jumping Jack', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30941201-Jumping-Jack-(male)_Cardio.mp4', '/assets/thumbnails/Jumping Jack.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jumping Jack', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/30941201-Jumping-Jack-(male)_Cardio.mp4', '/assets/thumbnails/Jumping Jack.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jumping Jack'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jumping Lunge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11661201-Jump-Split-m_Plyometrics.mp4', '/assets/thumbnails/Jumping Lunge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Jumping Lunge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11661201-Jump-Split-m_Plyometrics.mp4', '/assets/thumbnails/Jumping Lunge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jumping Lunge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jumping Lunge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Jumping Lunge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -791,18 +791,18 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Knee Raise Parallel Bars', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21261201-Captains-chair-leg-raise_Hips.mp4', '/assets/thumbnails/Knee Raise Parallel Bars.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Knee Raise Parallel Bars'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Kneeling Pulldown (band)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/43581201-Band-Knelling-Lat-Pulldown_Back_.mp4', '/assets/thumbnails/Kneeling Pulldown (band).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Kneeling Pulldown (band)', NULL, 'Resistance Band', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/43581201-Band-Knelling-Lat-Pulldown_Back_.mp4', '/assets/thumbnails/Kneeling Pulldown (band).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Pulldown (band)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Pulldown (band)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Pulldown (band)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Pulldown (band)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Kneeling Push Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/32111201-Kneeling-Push-up-(male)_Chest.mp4', '/assets/thumbnails/Kneeling Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Kneeling Push Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/32111201-Kneeling-Push-up-(male)_Chest.mp4', '/assets/thumbnails/Kneeling Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Kneeling Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('L-Sit Hold', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14021201-L-sit_Waist.mp4', '/assets/thumbnails/L-Sit Hold.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('L-Sit Hold', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14021201-L-sit_Waist.mp4', '/assets/thumbnails/L-Sit Hold.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'L-Sit Hold'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'L-Sit Hold'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
@@ -852,17 +852,17 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Latera
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Band Walks'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Band Walks'), (SELECT id FROM muscles WHERE name = 'Abduttori'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Box Jump', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05641201-Lateral-Box-Jump-(female)_Plyometrics-FIX_.mp4', '/assets/thumbnails/Lateral Box Jump.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Box Jump', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05641201-Lateral-Box-Jump-(female)_Plyometrics-FIX_.mp4', '/assets/thumbnails/Lateral Box Jump.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Box Jump'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Box Jump'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Box Jump'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Box Jump'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Leg Raises', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/86421201-Standing-Single-Side-Leg-Raise-Chair-Supported-(fe.mp4', '/assets/thumbnails/Lateral Leg Raises.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Leg Raises', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/86421201-Standing-Single-Side-Leg-Raise-Chair-Supported-(fe.mp4', '/assets/thumbnails/Lateral Leg Raises.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Leg Raises'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Leg Raises'), (SELECT id FROM muscles WHERE name = 'Abduttori'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Lunge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29721201-Side-Lunge_Thighs.mp4', '/assets/thumbnails/Lateral Lunge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Lunge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29721201-Side-Lunge_Thighs.mp4', '/assets/thumbnails/Lateral Lunge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Lunge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Lunge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Lunge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -871,7 +871,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Raise (Band)', NULL, 'Resistance Band', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/09071201-Band-Lateral-Raise-(female)_Shoulders_.mp4', '/assets/thumbnails/Lateral Raise (Band).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Raise (Band)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Raise (Cable)', 'Alzate Laterali (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01781201-Cable-Lateral-Raise_shoulder.mp4', '/assets/thumbnails/Lateral Raise (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Raise (Cable)', 'Alzate Laterali (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01781201-Cable-Lateral-Raise_shoulder.mp4', '/assets/thumbnails/Lateral Raise (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Raise (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Raise (Dumbbell)', 'Aperture Laterali (Manubrio)', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03341201-Dumbbell-Lateral-Raise_shoulder.mp4', '/assets/thumbnails/Lateral Raise (Dumbbell).jpg');
@@ -880,7 +880,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Raise (Machine)', 'Aperture Laterali (Macchina)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05841201-Lever-Lateral-Raise_shoulder.mp4', '/assets/thumbnails/Lateral Raise (Machine).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Raise (Machine)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Squat', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/69241201-Side-Step-Deep-Squat-(male)_Plyometrics_.mp4', '/assets/thumbnails/Lateral Squat.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lateral Squat', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/69241201-Side-Step-Deep-Squat-(male)_Plyometrics_.mp4', '/assets/thumbnails/Lateral Squat.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Squat'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Squat'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -902,7 +902,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Leg Raise Parallel Bars', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29631201-Captains-Chair-Straight-Leg-Raise_Waist-FIX_.mp4', '/assets/thumbnails/Leg Raise Parallel Bars.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Leg Raise Parallel Bars'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Low Cable Fly Crossovers', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01791201-Cable-Low-Fly_Chest.mp4', '/assets/thumbnails/Low Cable Fly Crossovers.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Low Cable Fly Crossovers', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01791201-Cable-Low-Fly_Chest.mp4', '/assets/thumbnails/Low Cable Fly Crossovers.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Low Cable Fly Crossovers'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Low Row (Suspension)', NULL, 'Suspension', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10921201-Suspender-Row-(female)_Back_.mp4', '/assets/thumbnails/Low Row (Suspension).jpg');
@@ -911,7 +911,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Low Row (Suspension)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Low Row (Suspension)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lunge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14601201-Walking-Lunge-Male_Hips.mp4', '/assets/thumbnails/Lunge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lunge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14601201-Walking-Lunge-Male_Hips.mp4', '/assets/thumbnails/Lunge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lunge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lunge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lunge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -926,23 +926,23 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Knee Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/81941201-Lying-Knee-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Lying Knee Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Knee Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/81941201-Lying-Knee-Raise-(male)_Waist_.mp4', '/assets/thumbnails/Lying Knee Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Knee Raise'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Leg Curl (Machine)', 'Leg Curl Sdraiato (Macchina)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05861201-Lever-Lying-Leg-Curl_Thighs.mp4', '/assets/thumbnails/Lying Leg Curl (Machine).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Leg Curl (Machine)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Leg Curl (Machine)'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Leg Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11631201-Lying-Leg-Raise_Waist.mp4', '/assets/thumbnails/Lying Leg Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Leg Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11631201-Lying-Leg-Raise_Waist.mp4', '/assets/thumbnails/Lying Leg Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Leg Raise'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Curls', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101661201-Lying-Neck-Flexion_Neck_.mp4', '/assets/thumbnails/Lying Neck Curls.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Curls', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101661201-Lying-Neck-Flexion_Neck_.mp4', '/assets/thumbnails/Lying Neck Curls.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Neck Curls'), (SELECT id FROM muscles WHERE name = 'Collo'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Curls (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10431201-Weighted-Lying-Neck-Flexion_neck.mp4', '/assets/thumbnails/Lying Neck Curls (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Neck Curls (Weighted)'), (SELECT id FROM muscles WHERE name = 'Collo'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Extension', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101671201-Lying-Neck-Extension_Neck_.mp4', '/assets/thumbnails/Lying Neck Extension.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Extension', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101671201-Lying-Neck-Extension_Neck_.mp4', '/assets/thumbnails/Lying Neck Extension.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Lying Neck Extension'), (SELECT id FROM muscles WHERE name = 'Collo'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Lying Neck Extension (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10421201-Weighted-Lying-Neck-Extension_Neck_.mp4', '/assets/thumbnails/Lying Neck Extension (Weighted).jpg');
@@ -954,31 +954,31 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Meadows Rows (Barbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Meadows Rows (Barbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Mountain Climber', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/75311201-Plank-Alternate-Knee-Tuck-(female)_Waist_.mp4', '/assets/thumbnails/Mountain Climber.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Mountain Climber', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/75311201-Plank-Alternate-Knee-Tuck-(female)_Waist_.mp4', '/assets/thumbnails/Mountain Climber.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Mountain Climber'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Muscle Up', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/51941201-Bodyweight-Muscle-Up-(VERSION-2)_Back_.mp4', '/assets/thumbnails/Muscle Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Muscle Up', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/51941201-Bodyweight-Muscle-Up-(VERSION-2)_Back_.mp4', '/assets/thumbnails/Muscle Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Muscle Up'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Negative Pull Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/47741201-Pull-up-(negative)-(female)_Back_.mp4', '/assets/thumbnails/Negative Pull Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Negative Pull Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/47741201-Pull-up-(negative)-(female)_Back_.mp4', '/assets/thumbnails/Negative Pull Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Negative Pull Up'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Negative Pull Up'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Negative Pull Up'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Negative Pull Up'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Nordic Hamstrings Curls', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/77461201-Nordic-Hamstring-Curl-(male)_Thighs_.mp4', '/assets/thumbnails/Nordic Hamstrings Curls.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Nordic Hamstrings Curls', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/77461201-Nordic-Hamstring-Curl-(male)_Thighs_.mp4', '/assets/thumbnails/Nordic Hamstrings Curls.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Nordic Hamstrings Curls'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Nordic Hamstrings Curls'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Oblique Crunch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06351201-Oblique-Crunches-Floor_Waist.mp4', '/assets/thumbnails/Oblique Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Oblique Crunch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06351201-Oblique-Crunches-Floor_Waist.mp4', '/assets/thumbnails/Oblique Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Oblique Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('One Arm Push Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/07251201-Single-Arm-Push-up_Chest.mp4', '/assets/thumbnails/One Arm Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('One Arm Push Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/07251201-Single-Arm-Push-up_Chest.mp4', '/assets/thumbnails/One Arm Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'One Arm Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'One Arm Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'One Arm Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Curl (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/16361201-Cable-Overhead-Curl_Upper-Arms.mp4', '/assets/thumbnails/Overhead Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Curl (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/16361201-Cable-Overhead-Curl_Upper-Arms.mp4', '/assets/thumbnails/Overhead Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Overhead Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Dumbbell Lunge', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50761201-Dumbbell-Overhead-Lunge_Thighs_.mp4', '/assets/thumbnails/Overhead Dumbbell Lunge.jpg');
@@ -1009,7 +1009,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Squat', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00691201-Barbell-Overhead-Squat_Thighs-FIX_.mp4', '/assets/thumbnails/Overhead Squat.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Overhead Squat'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Triceps Extension (Cable)', 'Estensione dei tricipiti sopra la testa (cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01941201-Cable-Overhead-Triceps-Extension-(rope-attachment)_Upper-Arms-FIX_.mp4', '/assets/thumbnails/Overhead Triceps Extension (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Overhead Triceps Extension (Cable)', 'Estensione dei tricipiti sopra la testa (cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01941201-Cable-Overhead-Triceps-Extension-(rope-attachment)_Upper-Arms-FIX_.mp4', '/assets/thumbnails/Overhead Triceps Extension (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Overhead Triceps Extension (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Partial Glute Bridge (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/54511201-Barbell-KAS-Glute-Bridge-(female)_Hips_.mp4', '/assets/thumbnails/Partial Glute Bridge (Barbell).jpg');
@@ -1033,27 +1033,27 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pendulum Squat (Machine)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pendulum Squat (Machine)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pike Pushup', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29211201-Pike-Push-up_Chest.mp4', '/assets/thumbnails/Pike Pushup.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pike Pushup', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29211201-Pike-Push-up_Chest.mp4', '/assets/thumbnails/Pike Pushup.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pike Pushup'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pike Pushup'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pike Pushup'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pilates', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pilates', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pilates'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pinwheel Curl (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/16571201-Dumbbell-Cross-Body-Hammer-Curl-(Version-2)_Upper-Arms-FIX.mp4', '/assets/thumbnails/Pinwheel Curl (Dumbbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pinwheel Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pinwheel Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pistol Squat', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17591201-Single-Leg-Squat-(pistol)-(male)_Thighs-FIX2_.mp4', '/assets/thumbnails/Pistol Squat.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pistol Squat', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17591201-Single-Leg-Squat-(pistol)-(male)_Thighs-FIX2_.mp4', '/assets/thumbnails/Pistol Squat.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pistol Squat'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pistol Squat'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pistol Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Plank', 'Plank', NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04631201-Front-Plank-m_waist.mp4', '/assets/thumbnails/Plank.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Plank', 'Plank', 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04631201-Front-Plank-m_waist.mp4', '/assets/thumbnails/Plank.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Plank'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Plank Pushup', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29781201-Elbow-Up-and-Down-Dynamic-Plank.mp4', '/assets/thumbnails/Plank Pushup.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Plank Pushup', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/29781201-Elbow-Up-and-Down-Dynamic-Plank.mp4', '/assets/thumbnails/Plank Pushup.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Plank Pushup'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Plank Pushup'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Plank Pushup'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -1094,7 +1094,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Press Under', NULL, 'Barbell', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Press Under'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pull Up', 'Trazione', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06521201-Pull-up_Back.mp4', '/assets/thumbnails/Pull Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pull Up', 'Trazione', 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06521201-Pull-up_Back.mp4', '/assets/thumbnails/Pull Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
@@ -1112,7 +1112,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up (Band)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up (Band)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pull Up (Weighted)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08411201-Weighted-Pull-Up_Back_.mp4', '/assets/thumbnails/Pull Up (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Pull Up (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08411201-Weighted-Pull-Up_Back_.mp4', '/assets/thumbnails/Pull Up (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Pull Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
@@ -1135,17 +1135,17 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Press'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Press'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up', 'Piegamenti', NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06621201-Push-up-m_Chest.mp4', '/assets/thumbnails/Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up', 'Piegamenti', 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06621201-Push-up-m_Chest.mp4', '/assets/thumbnails/Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up (Weighted)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11721201-Assisted-Weighted-Push-up_Chest.mp4', '/assets/thumbnails/Push Up (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11721201-Assisted-Weighted-Push-up_Chest.mp4', '/assets/thumbnails/Push Up (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up - Close Grip', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02591201-Close-Grip-Push-up_Upper-Arms.mp4', '/assets/thumbnails/Push Up - Close Grip.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Push Up - Close Grip', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02591201-Close-Grip-Push-up_Upper-Arms.mp4', '/assets/thumbnails/Push Up - Close Grip.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up - Close Grip'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up - Close Grip'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Push Up - Close Grip'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
@@ -1158,7 +1158,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rack Pull'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rack Pull'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rear Delt Reverse Fly (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02251201-Cable-Standing-Cross-over-High-Reverse-Fly_Shoulders_.mp4', '/assets/thumbnails/Rear Delt Reverse Fly (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rear Delt Reverse Fly (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02251201-Cable-Standing-Cross-over-High-Reverse-Fly_Shoulders_.mp4', '/assets/thumbnails/Rear Delt Reverse Fly (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rear Delt Reverse Fly (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rear Delt Reverse Fly (Cable)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 
@@ -1180,14 +1180,14 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Renegade Row (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Renegade Row (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Crunch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08721201-Reverse-Crunch-m_waist.mp4', '/assets/thumbnails/Reverse Crunch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Crunch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08721201-Reverse-Crunch-m_waist.mp4', '/assets/thumbnails/Reverse Crunch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Crunch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Curl (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00801201-Barbell-Reverse-Curl_Forearm.mp4', '/assets/thumbnails/Reverse Curl (Barbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Barbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Barbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Curl (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02061201-Cable-Reverse-Curl_Forearm.mp4', '/assets/thumbnails/Reverse Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Curl (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02061201-Cable-Reverse-Curl_Forearm.mp4', '/assets/thumbnails/Reverse Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
@@ -1195,7 +1195,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Revers
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Fly Single Arm (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98681201-Cable-45-degrees-Single-Arm-Reverse-Fly-(male)_Sho.mp4', '/assets/thumbnails/Reverse Fly Single Arm (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Fly Single Arm (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/98681201-Cable-45-degrees-Single-Arm-Reverse-Fly-(male)_Sho.mp4', '/assets/thumbnails/Reverse Fly Single Arm (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Fly Single Arm (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Fly Single Arm (Cable)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 
@@ -1213,7 +1213,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Hyperextension'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Hyperextension'), (SELECT id FROM muscles WHERE name = 'Parte bassa della schiena'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Lunge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/63881201-Bodyweight-Reverse-Lunge-(female)_Thighs_.mp4', '/assets/thumbnails/Reverse Lunge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Lunge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/63881201-Bodyweight-Reverse-Lunge-(female)_Thighs_.mp4', '/assets/thumbnails/Reverse Lunge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Lunge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Lunge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Lunge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -1228,22 +1228,22 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Lunge (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Plank', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08671201-Reverse-plank_Back.mp4', '/assets/thumbnails/Reverse Plank.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Reverse Plank', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08671201-Reverse-plank_Back.mp4', '/assets/thumbnails/Reverse Plank.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Plank'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Reverse Plank'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Dips', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06771201-Ring-Dip_Upper-Arms_.mp4', '/assets/thumbnails/Ring Dips.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Dips', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06771201-Ring-Dip_Upper-Arms_.mp4', '/assets/thumbnails/Ring Dips.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Dips'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Dips'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Dips'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Pull Up', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/55221201-Ring-Pull-Up_Back_.mp4', '/assets/thumbnails/Ring Pull Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Pull Up', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/55221201-Ring-Pull-Up_Back_.mp4', '/assets/thumbnails/Ring Pull Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Pull Up'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Pull Up'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Pull Up'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Pull Up'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Push Up', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08061201-Suspended-Push-Up_Chest_.mp4', '/assets/thumbnails/Ring Push Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Ring Push Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08061201-Suspended-Push-Up_Chest_.mp4', '/assets/thumbnails/Ring Push Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Push Up'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Push Up'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Ring Push Up'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -1262,27 +1262,27 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Romanian Deadlift (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Romanian Deadlift (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rope Cable Curl', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01651201-Cable-Hammer-Curl-(with-rope)-(male)_Forearms_.mp4', '/assets/thumbnails/Rope Cable Curl.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rope Cable Curl', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01651201-Cable-Hammer-Curl-(with-rope)-(male)_Forearms_.mp4', '/assets/thumbnails/Rope Cable Curl.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rope Cable Curl'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rope Cable Curl'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rope Straight Arm Pulldown', 'Pulldown Corda a Braccia Dritte', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02371201-Cable-Straight-Arm-Pulldown-(with-rope)_Back.mp4', '/assets/thumbnails/Rope Straight Arm Pulldown.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rope Straight Arm Pulldown', 'Pulldown Corda a Braccia Dritte', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02371201-Cable-Straight-Arm-Pulldown-(with-rope)_Back.mp4', '/assets/thumbnails/Rope Straight Arm Pulldown.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rope Straight Arm Pulldown'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rope Straight Arm Pulldown'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Rowing Machine', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/22701201-Rowing-Straight-Back-(with-rowing-machine)-(female)_Cardio.mp4', '/assets/thumbnails/Rowing Machine.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Rowing Machine'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Running', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21961201-Run-(female)_Cardio.mp4', '/assets/thumbnails/Running.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Running', NULL, 'Other', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/21961201-Run-(female)_Cardio.mp4', '/assets/thumbnails/Running.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Running'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Russian Twist (Bodyweight)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06871201-Russian-Twist_waist.mp4', '/assets/thumbnails/Russian Twist (Bodyweight).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Russian Twist (Bodyweight)', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06871201-Russian-Twist_waist.mp4', '/assets/thumbnails/Russian Twist (Bodyweight).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Russian Twist (Bodyweight)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Russian Twist (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23711201-Weighted-Russian-Twist_Waist.mp4', '/assets/thumbnails/Russian Twist (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Russian Twist (Weighted)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Scapular Pull Ups', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06881201-Scapular-Pull-Up_Back_.mp4', '/assets/thumbnails/Scapular Pull Ups.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Scapular Pull Ups', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06881201-Scapular-Pull-Up_Back_.mp4', '/assets/thumbnails/Scapular Pull Ups.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Scapular Pull Ups'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Scapular Pull Ups'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Scapular Pull Ups'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
@@ -1309,7 +1309,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Seated Calf Raise', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05941201-Lever-Seated-Calf-Raise-(plate-loaded).mp4', '/assets/thumbnails/Seated Calf Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Seated Calf Raise'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Seated Chest Flys (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/38691201-Cable-Seated-Chest-Fly_Chest_.mp4', '/assets/thumbnails/Seated Chest Flys (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Seated Chest Flys (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/38691201-Cable-Seated-Chest-Fly_Chest_.mp4', '/assets/thumbnails/Seated Chest Flys (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Seated Chest Flys (Cable)'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Seated Dip Machine', 'Dip Seduto Macchina', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14511201-Lever-Seated-Dip_Upper-Arms.mp4', '/assets/thumbnails/Seated Dip Machine.jpg');
@@ -1362,7 +1362,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Should
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shoulder Press (Machine Plates)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shoulder Press (Machine Plates)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shoulder Taps', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06991201-Shoulder-Tap-Push-up_Plyometrics.mp4', '/assets/thumbnails/Shoulder Taps.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shoulder Taps', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06991201-Shoulder-Tap-Push-up_Plyometrics.mp4', '/assets/thumbnails/Shoulder Taps.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shoulder Taps'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shoulder Taps'), (SELECT id FROM muscles WHERE name = 'Petto'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shoulder Taps'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
@@ -1371,7 +1371,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shrug 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Barbell)'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Barbell)'), (SELECT id FROM muscles WHERE name = 'Collo'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shrug (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02201201-Cable-Shrug_Back.mp4', '/assets/thumbnails/Shrug (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shrug (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02201201-Cable-Shrug_Back.mp4', '/assets/thumbnails/Shrug (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Cable)'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Cable)'), (SELECT id FROM muscles WHERE name = 'Collo'), 'secondary');
 
@@ -1387,7 +1387,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Shrug 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Smith Machine)'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Shrug (Smith Machine)'), (SELECT id FROM muscles WHERE name = 'Collo'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Bend', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00021201-45-Side-Bend_Waist.mp4', '/assets/thumbnails/Side Bend.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Bend', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00021201-45-Side-Bend_Waist.mp4', '/assets/thumbnails/Side Bend.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Side Bend'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Bend (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04071201-Dumbbell-Side-Bend_Waist.mp4', '/assets/thumbnails/Side Bend (Dumbbell).jpg');
@@ -1396,19 +1396,19 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Lying External Rotation', NULL, 'Dumbbell', NULL, '/assets/thumbnails/Side Lying External Rotation.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Side Lying External Rotation'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Plank', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/07151201-Side-Plank-m_Waist.mp4', '/assets/thumbnails/Side Plank.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Side Plank', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/07151201-Side-Plank-m_Waist.mp4', '/assets/thumbnails/Side Plank.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Side Plank'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Cable Crossover', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/62191201-Cable-Standing-Single-Arm-Fly_Chest_.mp4', '/assets/thumbnails/Single Arm Cable Crossover.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Cable Crossover', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/62191201-Cable-Standing-Single-Arm-Fly_Chest_.mp4', '/assets/thumbnails/Single Arm Cable Crossover.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Cable Crossover'), (SELECT id FROM muscles WHERE name = 'Petto'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Cable Row', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/75641201-Cable-Split-Stance-Single-Arm-Row-(male)_Back_.mp4', '/assets/thumbnails/Single Arm Cable Row.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Cable Row', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/75641201-Cable-Split-Stance-Single-Arm-Row-(male)_Back_.mp4', '/assets/thumbnails/Single Arm Cable Row.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Cable Row'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Cable Row'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Cable Row'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Cable Row'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Curl (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01901201-Cable-One-Arm-Curl_Upper-Arms.mp4', '/assets/thumbnails/Single Arm Curl (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Curl (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01901201-Cable-One-Arm-Curl_Upper-Arms.mp4', '/assets/thumbnails/Single Arm Curl (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Curl (Cable)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Landmine Press (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50941201-Landmine-Single-Arm-Press_Shoulders_.mp4', '/assets/thumbnails/Single Arm Landmine Press (Barbell).jpg');
@@ -1422,24 +1422,24 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Lat Pulldown'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Lat Pulldown'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Lateral Raise (Cable)', 'Single Arm Lateral Raise (Cable)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01921201-Cable-One-Arm-Lateral-Raise_Shoulders.mp4', '/assets/thumbnails/Single Arm Lateral Raise (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Lateral Raise (Cable)', 'Single Arm Lateral Raise (Cable)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01921201-Cable-One-Arm-Lateral-Raise_Shoulders.mp4', '/assets/thumbnails/Single Arm Lateral Raise (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Lateral Raise (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Tricep Extension (Dumbbell)', 'Estensione Tricipiti Braccio Singolo (Manubrio)', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03621201-Dumbbell-One-Arm-Triceps-Extension-(on-bench)_Upper-Arms.mp4', '/assets/thumbnails/Single Arm Tricep Extension (Dumbbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Tricep Extension (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Triceps Pushdown (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50331201-Cable-Single-Arm-Triceps-Pushdown-(rope-attachment.mp4', '/assets/thumbnails/Single Arm Triceps Pushdown (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Arm Triceps Pushdown (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50331201-Cable-Single-Arm-Triceps-Pushdown-(rope-attachment.mp4', '/assets/thumbnails/Single Arm Triceps Pushdown (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Arm Triceps Pushdown (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Extensions', 'Leg Extensions Gamba Singola', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/71081201-Lever-Seated-Leg-Extension-(VERSION-2)_Thighs_.mp4', '/assets/thumbnails/Single Leg Extensions.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Extensions'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Glute Bridge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/60001201-Single-Leg-Bridge-with-Outstretched-Leg-(left)-(ma.mp4', '/assets/thumbnails/Single Leg Glute Bridge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Glute Bridge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/60001201-Single-Leg-Bridge-with-Outstretched-Leg-(left)-(ma.mp4', '/assets/thumbnails/Single Leg Glute Bridge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Glute Bridge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Hip Thrust', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/20711201-Single-Leg%20_Hip-Thrusts_Hips_.mp4', '/assets/thumbnails/Single Leg Hip Thrust.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Hip Thrust', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/20711201-Single-Leg%20_Hip-Thrusts_Hips_.mp4', '/assets/thumbnails/Single Leg Hip Thrust.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Hip Thrust'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'secondary');
@@ -1466,7 +1466,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Romanian Deadlift (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Romanian Deadlift (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Parte bassa della schiena'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Standing Calf Raise', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50521201-Single-Leg-Calf-Raise-Off-Step_Calves_.mp4', '/assets/thumbnails/Single Leg Standing Calf Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Standing Calf Raise', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/50521201-Single-Leg-Calf-Raise-Off-Step_Calves_.mp4', '/assets/thumbnails/Single Leg Standing Calf Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Standing Calf Raise'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Standing Calf Raise (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/101691201-Barbell-Standing-Single-Leg-Calf-Raise_Calves_.mp4', '/assets/thumbnails/Single Leg Standing Calf Raise (Barbell).jpg');
@@ -1478,19 +1478,19 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Single Leg Standing Calf Raise (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/100761201-Lever-Standing-Single-Leg-Calf-Raise_Calves_.mp4', '/assets/thumbnails/Single Leg Standing Calf Raise (Machine).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Single Leg Standing Calf Raise (Machine)'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sissy Squat (Weighted)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08511201-Weighted-Sissy-Squat_Thighs.mp4', '/assets/thumbnails/Sissy Squat (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sissy Squat (Weighted)', NULL, 'Plate', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08511201-Weighted-Sissy-Squat_Thighs.mp4', '/assets/thumbnails/Sissy Squat (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sissy Squat (Weighted)'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sit Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00011201-3-4-Sit-up_Waist.mp4', '/assets/thumbnails/Sit Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sit Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00011201-3-4-Sit-up_Waist.mp4', '/assets/thumbnails/Sit Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sit Up'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sit Up (Weighted)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/47561201-Dumbbell-Sit-up_Waist_.mp4', '/assets/thumbnails/Sit Up (Weighted).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sit Up (Weighted)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/47561201-Dumbbell-Sit-up_Waist_.mp4', '/assets/thumbnails/Sit Up (Weighted).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sit Up (Weighted)'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Skating', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Skating', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Skating'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Skiing', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Skiing', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Skiing'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Skullcrusher (Barbell)', 'Skullcrusher (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00601201-Barbell-Lying-Triceps-Extension-Skull-Crusher_Upper-Arms.mp4', '/assets/thumbnails/Skullcrusher (Barbell).jpg');
@@ -1505,7 +1505,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Snatch', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/15331201-Barbell-Snatch_Weightlifts_.mp4', '/assets/thumbnails/Snatch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Snatch'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Snowboarding', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Snowboarding', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Snowboarding'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Spider Curl (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00721201-Barbell-Prone-Incline-Curl_Upper-Arms.mp4', '/assets/thumbnails/Spider Curl (Barbell).jpg');
@@ -1514,7 +1514,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Spider Curl (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03741201-Dumbbell-Prone-Incline-Curl_Upper-Arms.mp4', '/assets/thumbnails/Spider Curl (Dumbbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Spider Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Spiderman', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/48791201-Spiderman-Plank_Waist_.mp4', '/assets/thumbnails/Spiderman.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Spiderman', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/48791201-Spiderman-Plank_Waist_.mp4', '/assets/thumbnails/Spiderman.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Spiderman'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Spinning', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/22791201-Stationary-Bike-Run-(version-4)_Cardio.mp4', '/assets/thumbnails/Spinning.jpg');
@@ -1528,7 +1528,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Split Squat (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Split Squat (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sprints', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sprints', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sprints'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Squat (Band)', NULL, 'Resistance Band', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/57491201-Band-squat-(female)_Hips_.mp4', '/assets/thumbnails/Squat (Band).jpg');
@@ -1541,7 +1541,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Barbell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Barbell)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Squat (Bodyweight)', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11971201-Squat-m_Thighs.mp4', '/assets/thumbnails/Squat (Bodyweight).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Squat (Bodyweight)', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/11971201-Squat-m_Thighs.mp4', '/assets/thumbnails/Squat (Bodyweight).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Bodyweight)'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Bodyweight)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Bodyweight)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
@@ -1566,7 +1566,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Suspension)'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat (Suspension)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Squat Row', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17171201-Cable-Squat-Row-(with-rope-attachment)_Back_Thighs.mp4', '/assets/thumbnails/Squat Row.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Squat Row', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/17171201-Cable-Squat-Row-(with-rope-attachment)_Back_Thighs.mp4', '/assets/thumbnails/Squat Row.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Squat Row'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Stair Machine (Floors)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23111201-Walking-on-Stepmill_Cardio.mp4', '/assets/thumbnails/Stair Machine (Floors).jpg');
@@ -1575,11 +1575,11 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Stair Machine (Steps)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/23111201-Walking-on-Stepmill_Cardio.mp4', '/assets/thumbnails/Stair Machine (Steps).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Stair Machine (Steps)'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Standing Cable Glute Kickbacks', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/60401201-Cable-Donkey-Kickback-(male)_Hips_.mp4', '/assets/thumbnails/Standing Cable Glute Kickbacks.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Standing Cable Glute Kickbacks', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/60401201-Cable-Donkey-Kickback-(male)_Hips_.mp4', '/assets/thumbnails/Standing Cable Glute Kickbacks.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Standing Cable Glute Kickbacks'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Standing Cable Glute Kickbacks'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Standing Calf Raise', NULL, NULL, NULL, '/assets/thumbnails/Standing Calf Raise.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Standing Calf Raise', NULL, 'Gymnastics', NULL, '/assets/thumbnails/Standing Calf Raise.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Standing Calf Raise'), (SELECT id FROM muscles WHERE name = 'Polpacci'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Standing Calf Raise (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01081201-Barbell-Standing-Leg-Calf-Raise_Calves.mp4', '/assets/thumbnails/Standing Calf Raise (Barbell).jpg');
@@ -1607,13 +1607,13 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Step Up'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Step Up'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sternum Pull up (Gironda)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04661201-Sternum-Pull-up-(Gironda)_Back_.mp4', '/assets/thumbnails/Sternum Pull up (Gironda).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sternum Pull up (Gironda)', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04661201-Sternum-Pull-up-(Gironda)_Back_.mp4', '/assets/thumbnails/Sternum Pull up (Gironda).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sternum Pull up (Gironda)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sternum Pull up (Gironda)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sternum Pull up (Gironda)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sternum Pull up (Gironda)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Straight Arm Lat Pulldown (Cable)', 'Lat Pulldown Braccia Dritte (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02381201-Cable-Straight-Arm-Pulldown_Back.mp4', '/assets/thumbnails/Straight Arm Lat Pulldown (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Straight Arm Lat Pulldown (Cable)', 'Lat Pulldown Braccia Dritte (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02381201-Cable-Straight-Arm-Pulldown_Back.mp4', '/assets/thumbnails/Straight Arm Lat Pulldown (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Straight Arm Lat Pulldown (Cable)'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Straight Arm Lat Pulldown (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'secondary');
 
@@ -1625,7 +1625,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Straight Leg Deadlift'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Straight Leg Deadlift'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Stretching', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Stretching', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Stretching'), (SELECT id FROM muscles WHERE name = 'Altro'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sumo Deadlift', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01171201-Barbell-Sumo-Deadlift_Hips.mp4', '/assets/thumbnails/Sumo Deadlift.jpg');
@@ -1638,7 +1638,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Deadlift'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Deadlift'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sumo Squat', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10641201-Sumo-Squat-(male)_Thighs-FIX_.mp4', '/assets/thumbnails/Sumo Squat.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Sumo Squat', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/10641201-Sumo-Squat-(male)_Thighs-FIX_.mp4', '/assets/thumbnails/Sumo Squat.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Squat'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Squat'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Squat'), (SELECT id FROM muscles WHERE name = 'Adduttori'), 'secondary');
@@ -1662,12 +1662,12 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Squat (Kettlebell)'), (SELECT id FROM muscles WHERE name = 'Adduttori'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Sumo Squat (Kettlebell)'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Superman', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/68861201-Superman-Hold-(male)_Hips_.mp4', '/assets/thumbnails/Superman.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Superman', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/68861201-Superman-Hold-(male)_Hips_.mp4', '/assets/thumbnails/Superman.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Superman'), (SELECT id FROM muscles WHERE name = 'Parte bassa della schiena'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Superman'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Superman'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Swimming', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Swimming', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Swimming'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('T Bar Row', 'Rematore T Bar', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/06061201-Lever-T-bar-Row-(plate-loaded)_Back.mp4', '/assets/thumbnails/T Bar Row.jpg');
@@ -1682,10 +1682,10 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Thruster (Kettlebell)', NULL, 'Kettlebell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/05501201-Kettlebell-Thruster_Shoulders-FIX_.mp4', '/assets/thumbnails/Thruster (Kettlebell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Thruster (Kettlebell)'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Toe Touch', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/52751201-Lying-Toe-Touch_Waist_.mp4', '/assets/thumbnails/Toe Touch.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Toe Touch', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/52751201-Lying-Toe-Touch_Waist_.mp4', '/assets/thumbnails/Toe Touch.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Toe Touch'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Toes to Bar', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04741201-Hanging-Straight-Leg-Hip-Raise_Waist.mp4', '/assets/thumbnails/Toes to Bar.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Toes to Bar', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04741201-Hanging-Straight-Leg-Hip-Raise_Waist.mp4', '/assets/thumbnails/Toes to Bar.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Toes to Bar'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Toes to Bar'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
@@ -1713,7 +1713,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Extension (Barbell)', 'Estensione Tricipiti (Bilanciere)', 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/00921201-Barbell-Seated-Overhead-Triceps-Extension_Upper-Arms.mp4', '/assets/thumbnails/Triceps Extension (Barbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Extension (Barbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Extension (Cable)', 'Estensione Tricipiti (Cavo)', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01491201-Cable-Alternate-Triceps-Extension_Upper-Arms_.mp4', '/assets/thumbnails/Triceps Extension (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Extension (Cable)', 'Estensione Tricipiti (Cavo)', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01491201-Cable-Alternate-Triceps-Extension_Upper-Arms_.mp4', '/assets/thumbnails/Triceps Extension (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Extension (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Extension (Dumbbell)', 'Estensione Tricipiti (Manubrio)', 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/04301201-Dumbbell-Standing-Triceps-Extension_Upper-Arms.mp4', '/assets/thumbnails/Triceps Extension (Dumbbell).jpg');
@@ -1725,19 +1725,19 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Extension (Suspension)', NULL, 'Suspension', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/58761201-Suspension-Triceps-Extension-(male)_Upper-Arms_.mp4', '/assets/thumbnails/Triceps Extension (Suspension).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Extension (Suspension)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Kickback (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/45661201-Cable-Neutral-Grip-Kickback_Upper-arms_.mp4', '/assets/thumbnails/Triceps Kickback (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Kickback (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/45661201-Cable-Neutral-Grip-Kickback_Upper-arms_.mp4', '/assets/thumbnails/Triceps Kickback (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Kickback (Cable)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Kickback (Dumbbell)', NULL, 'Dumbbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/03331201-Dumbbell-Kickback_Upper-Arms.mp4', '/assets/thumbnails/Triceps Kickback (Dumbbell).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Kickback (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Pressdown', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/16051201-Cable-Triceps-Pushdown-(SZ-bar)_Upper-arms.mp4', '/assets/thumbnails/Triceps Pressdown.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Pressdown', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/16051201-Cable-Triceps-Pushdown-(SZ-bar)_Upper-arms.mp4', '/assets/thumbnails/Triceps Pressdown.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Pressdown'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Pushdown', 'Pushdown Tricipiti', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02011201-Cable-Pushdown_Upper-Arms.mp4', '/assets/thumbnails/Triceps Pushdown.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Pushdown', 'Pushdown Tricipiti', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02011201-Cable-Pushdown_Upper-Arms.mp4', '/assets/thumbnails/Triceps Pushdown.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Pushdown'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Rope Pushdown', 'Pushdown Tricipiti con Corda', 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/24381201-Cable-Pushdown-(with-rope-attachment)-(female)_Upper-Arms.mp4', '/assets/thumbnails/Triceps Rope Pushdown.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Triceps Rope Pushdown', 'Pushdown Tricipiti con Corda', 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/24381201-Cable-Pushdown-(with-rope-attachment)-(female)_Upper-Arms.mp4', '/assets/thumbnails/Triceps Rope Pushdown.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Rope Pushdown'), (SELECT id FROM muscles WHERE name = 'Tricipiti'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Upright Row (Barbell)', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/01211201-Barbell-Upright-Row_Shoulders.mp4', '/assets/thumbnails/Upright Row (Barbell).jpg');
@@ -1747,7 +1747,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Barbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Barbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Upright Row (Cable)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02461201-Cable-Upright-Row_shoulder.mp4', '/assets/thumbnails/Upright Row (Cable).jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Upright Row (Cable)', NULL, 'Cable', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/02461201-Cable-Upright-Row_shoulder.mp4', '/assets/thumbnails/Upright Row (Cable).jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Cable)'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Cable)'), (SELECT id FROM muscles WHERE name = 'Trapezi'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Cable)'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
@@ -1761,7 +1761,7 @@ INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id F
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Upright Row (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('V Up', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08251201-V-up_Waist.mp4', '/assets/thumbnails/V Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('V Up', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/08251201-V-up_Waist.mp4', '/assets/thumbnails/V Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'V Up'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Vertical Traction (Machine)', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/71791201-Lever-Cross-Lat-Pulldown-(VERSION-2)-(male)_Back_.mp4', '/assets/thumbnails/Vertical Traction (Machine).jpg');
@@ -1774,10 +1774,10 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Waiter
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Waiter Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Waiter Curl (Dumbbell)'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Walking', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Walking', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Walking'), (SELECT id FROM muscles WHERE name = 'Cardio'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Walking Lunge', NULL, NULL, 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14601201-Walking-Lunge-Male_Hips.mp4', '/assets/thumbnails/Walking Lunge.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Walking Lunge', NULL, 'Gymnastics', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14601201-Walking-Lunge-Male_Hips.mp4', '/assets/thumbnails/Walking Lunge.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Walking Lunge'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Walking Lunge'), (SELECT id FROM muscles WHERE name = 'Glutei'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Walking Lunge'), (SELECT id FROM muscles WHERE name = 'Tendine del ginocchio'), 'secondary');
@@ -1794,10 +1794,10 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Wall S
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wall Sit'), (SELECT id FROM muscles WHERE name = 'Quadricipiti'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wall Sit'), (SELECT id FROM muscles WHERE name = 'Addominali'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Warm Up', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Warm Up', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Warm Up'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Wide Pull Up', NULL, 'Machine', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14291201-Wide-Grip-Pull-Up_Back.mp4', '/assets/thumbnails/Wide Pull Up.jpg');
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Wide Pull Up', NULL, 'Bodyweight', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/14291201-Wide-Grip-Pull-Up_Back.mp4', '/assets/thumbnails/Wide Pull Up.jpg');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wide Pull Up'), (SELECT id FROM muscles WHERE name = 'Dorsali'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wide Pull Up'), (SELECT id FROM muscles WHERE name = 'Parte superiore della schiena'), 'secondary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wide Pull Up'), (SELECT id FROM muscles WHERE name = 'Bicipiti'), 'secondary');
@@ -1812,7 +1812,7 @@ INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Wrist 
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wrist Roller'), (SELECT id FROM muscles WHERE name = 'Avambracci'), 'primary');
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Wrist Roller'), (SELECT id FROM muscles WHERE name = 'Spalle'), 'secondary');
 
-INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Yoga', NULL, NULL, NULL, NULL);
+INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Yoga', NULL, 'Other', NULL, NULL);
 INSERT INTO exercise_muscles (exercise_id, muscle_id, role) VALUES ((SELECT id FROM exercises WHERE name = 'Yoga'), (SELECT id FROM muscles WHERE name = 'Corpo intero'), 'primary');
 
 INSERT INTO exercises (name, alias, equipment, video, thumbnail) VALUES ('Zercher Squat', NULL, 'Barbell', 'https://d2l9nsnmtah87f.cloudfront.net/exercise-assets/15451201-Barbell-full-Zercher-Squat_Thighs.mp4', '/assets/thumbnails/Zercher Squat.jpg');

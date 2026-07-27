@@ -4,7 +4,10 @@
 export type SetType = 'normal' | 'warmup' | 'dropset' | 'failure' | 'other';
 export type EquipmentType =
     | 'Barbell'
+    | 'Bodyweight'
+    | 'Cable'
     | 'Dumbbell'
+    | 'Gymnastics'
     | 'Kettlebell'
     | 'Machine'
     | 'Other'
@@ -18,7 +21,7 @@ export interface Exercise {
     id: number,
     name: string,
     alias?: string,
-    equipment?: string, // We currenlty do not enforce a "strong" check of equipment by constricting it to EquipmentType.
+    equipment: string, // We currenlty do not enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field
     video?: string,
     thumbnail?: string
 }

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "exercises" (
 
     name TEXT NOT NULL UNIQUE,
     alias TEXT UNIQUE, -- ITALIAN TRANSLATION
-    equipment TEXT,
+    equipment TEXT NOT NULL,
     video TEXT,
     thumbnail TEXT
 );
