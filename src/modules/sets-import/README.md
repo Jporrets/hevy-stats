@@ -1,4 +1,4 @@
-# CSV import pipeline
+# CSV sets-import pipeline
 
 This folder imports a Hevy workout CSV into the local SQLite database. The implementation deliberately has two phases:
 

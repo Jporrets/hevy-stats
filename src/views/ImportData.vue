@@ -287,9 +287,9 @@
 </template>
 
 <script setup lang="ts">
-import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/import/csvImportService.ts";
+import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/sets-import/csvImportService.ts";
 import { open } from "@tauri-apps/plugin-dialog";
-import { getExercisesWithoutAlias, updateExerciseAlias, insertCustomExercise } from "../modules/import/csvInsertionRepository.ts";
+import { getExercisesWithoutAlias, updateExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
 import { retrieveMuscles, retrieveExercises } from "../repositories/retrieves.ts";
 import { Muscle, Exercise } from "../types/dbTypes.ts";
 import { NewExercise, EquipmentType } from "../types/dbTypes.ts";

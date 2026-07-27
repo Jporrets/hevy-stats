@@ -12,7 +12,7 @@ import type {
   NewSet,
   NewWorkout,
   NewWorkoutExercise,
-} from "../types/dbTypes";
+} from "../../types/dbTypes";
 
 export type NormalizedSet = Omit<NewSet, "workoutExerciseId">;
 

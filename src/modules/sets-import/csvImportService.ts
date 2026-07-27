@@ -2,12 +2,12 @@
 // It also handles parsing.
 
 import Papa from "papaparse";
-import validateRow from "../import/csvValidationService";
-import { ParsedCsvSet } from "../import/csvValidationService";
+import validateRow from "../sets-import/csvValidationService";
+import { ParsedCsvSet } from "../sets-import/csvValidationService";
 import {
   insertCsvData,
   getExerciseId,
-} from "../../modules/import/csvInsertionRepository";
+} from "../../modules/sets-import/csvInsertionRepository";
 import csvRow from "./csvRowSchema";
 import normalizeCsvData from "./csvNormalizationService";
 import { readTextFile, stat } from "@tauri-apps/plugin-fs";

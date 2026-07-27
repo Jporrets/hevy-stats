@@ -1,5 +1,5 @@
 import getDb from '../../database/db';
-import { NormalizedImport } from '../../modules/import/csvNormalizationService';
+import { NormalizedImport } from '../../modules/sets-import/csvNormalizationService';
 import { NewExercise, NewSet } from '../../types/dbTypes';
 
 /**

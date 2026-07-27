@@ -148,3 +148,56 @@ CREATE TABLE IF NOT EXISTS "sets" (
         OR duration_seconds IS NOT NULL
     )
 );
+
+CREATE TABLE IF NOT EXISTS "body_measurements" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    date TEXT NOT NULL UNIQUE,
+
+    weight_kg REAL,
+    fat_percent REAL,
+
+    neck_cm REAL,
+    shoulder_cm REAL,
+    chest_cm REAL,
+
+    left_bicep_cm REAL,
+    right_bicep_cm REAL,
+
+    left_forearm_cm REAL,
+    right_forearm_cm REAL,
+
+    abdomen_cm REAL,
+    waist_cm REAL,
+    hips_cm REAL,
+
+    left_thigh_cm REAL,
+    right_thigh_cm REAL,
+
+    left_calf_cm REAL,
+    right_calf_cm REAL,
+
+    -- Checks that values are null, or that they are within proper ranges
+    CHECK (weight_kg IS NULL OR weight_kg >= 0),
+    CHECK (fat_percent IS NULL OR (fat_percent >= 0 AND fat_percent <= 100)),
+
+    CHECK (neck_cm IS NULL OR neck_cm >= 0),
+    CHECK (shoulder_cm IS NULL OR shoulder_cm >= 0),
+    CHECK (chest_cm IS NULL OR chest_cm >= 0),
+
+    CHECK (left_bicep_cm IS NULL OR left_bicep_cm >= 0),
+    CHECK (right_bicep_cm IS NULL OR right_bicep_cm >= 0),
+
+    CHECK (left_forearm_cm IS NULL OR left_forearm_cm >= 0),
+    CHECK (right_forearm_cm IS NULL OR right_forearm_cm >= 0),
+
+    CHECK (abdomen_cm IS NULL OR abdomen_cm >= 0),
+    CHECK (waist_cm IS NULL OR waist_cm >= 0),
+    CHECK (hips_cm IS NULL OR hips_cm >= 0),
+
+    CHECK (left_thigh_cm IS NULL OR left_thigh_cm >= 0),
+    CHECK (right_thigh_cm IS NULL OR right_thigh_cm >= 0),
+
+    CHECK (left_calf_cm IS NULL OR left_calf_cm >= 0),
+    CHECK (right_calf_cm IS NULL OR right_calf_cm >= 0)
+);
