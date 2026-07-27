@@ -94,4 +94,57 @@ CREATE TABLE IF NOT EXISTS "sets" (
     CHECK (distance_km IS NULL OR distance_km >= 0),
     CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
     CHECK (rpe IS NULL OR rpe BETWEEN 0 AND 10)
+
+    -- Enforce valid set measurement combinations.
+    --
+    -- Allowed measurement profiles:
+    --   • Weight + Reps      (e.g. Bench Press)
+    --   • Reps only          (e.g. Pull Up, Crunch)
+    --   • Duration only      (e.g. Plank)
+    --   • Distance only      (e.g. Walk)
+    --   • Distance + Duration (e.g. Running, Cycling)
+    --
+    -- The following invariants are enforced:
+    --   • At least one measurement must be present.
+    --   • Weight always requires reps.
+    --   • Weight cannot be combined with distance or duration.
+    --   • Reps cannot be combined with distance or duration.
+    
+    CHECK (
+        (weight_kg IS NULL OR reps IS NOT NULL)
+    ),
+
+    CHECK (
+        (weight_kg IS NULL OR (
+            distance_km IS NULL
+            AND duration_seconds IS NULL
+        ))
+    ),
+
+    CHECK (
+        NOT (
+            reps IS NOT NULL
+            AND (
+                distance_km IS NOT NULL
+                OR duration_seconds IS NOT NULL
+            )
+        )
+    ),
+
+    CHECK (
+        NOT (
+            distance_km IS NOT NULL
+            AND (
+                weight_kg IS NOT NULL
+                OR reps IS NOT NULL
+            )
+        )
+    )
+
+    CHECK (
+        weight_kg IS NOT NULL
+        OR reps IS NOT NULL
+        OR distance_km IS NOT NULL
+        OR duration_seconds IS NOT NULL
+    )
 );
