@@ -1,11 +1,84 @@
-<<<<<<< HEAD
-# Tauri + Vue + TypeScript
+npm run tauri dev
+npm run tauri android dev
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Uses prime Vue for components
 
-## Recommended IDE Setup
+## NEW TODO
 
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
-=======
-# hevy-stats
->>>>>>> fce50d4b3e10efcab636edf9cdbb956c2b4b5768
+Handling of bodyweight exercises.
+
+Avvisa utnte che il csv di esporto deve essere in italiano.
+
+Better sql indexing based off of funcs
+
+PRsystem needs a function to calc prs, e1rm are not the same.
+
+stats on equipment type
+
+## NOTES
+
+- csv fuckup: sets are ordered from newest to oldest (oldest last item). But within a workout,
+  exercises and sets are ordered from oldest to newest (last executed set is last within a workout).
+
+- SQL queries by date are inclusive at start and exclusive at the end of period.
+- Many SQL queries may return null especially when we filter by start and end date. Add that to return types. (bit like workoutIntervalStats function)
+
+## Exercises: bodyweight and volume, prs and such.
+
+Currently dB enforces these combinations:
+Allowed measurement profiles:
+
+- Weight + Reps (e.g. Bench Press)
+- Reps only (e.g. Pull Up, Crunch)
+- Duration only (e.g. Plank)
+- Distance only (e.g. Walk)
+- Distance + Duration (e.g. Running, Cycling)
+
+The following invariants are enforced:
+
+- At least one measurement must be present.
+- Weight always requires reps.
+- Weight cannot be combined with distance or duration.
+- Reps cannot be combined with distance or duration.
+
+Still to implement:
+
+Therefore, a solution could be: we compute volume as normal if we have (weight, reps). If the exercise has bodyweight equipment, then reps \* bodyweight at time. Other kinds dont count towards volume computation.
+
+In the case of prs, it gets a bit more complicated: we count volume and weight prs for (weight, reps) combos. we count reps prs for bodyweight (dont matter if if you gain or lose weight) and general work that dont have weight or is in bodyweight exercise type (equipment = bodyweight). Currently, no options for duration or distance prs.
+
+## TODO OLD
+
+are supersetIDs numbers or strings? zod can only validate numbers as of now
+
+should keep track of number of imports (3 over time of app existance) and some metadata.
+
+FILE STATS
+
+HOW TO SHOW UI THAT EXERCISE IS ADDED WHILE STILL ALLOWING TO SELECT OTHERS
+
+When inserting new custom ex: do not remove treenode stuff cuz its ui ux mistake; should fill it up temporarily. SOLUTION: Insert and DO NOT map again the csv; rather, insert custom exercise and programatically check insertion in treeSelect, as if you are adding a new alias?
+
+When inserting new custom exercise, alias should be csv name and name user defined or vice versa (better).
+
+FIX TOAST
+
+// We currenlty do not enforce a "strong" check of equipment by constricting it to EquipmentType. in dbTypes.ts
+
+NOT ALLOW USERS TO SELECT SAME EXERCISE IN VALIDATION
+
+USE FORM IN TREE SELECT??
+
+When user de selects from treeSelect it does not update completion status.
+
+Checker for missing mappings, right now since "When user de selects from treeSelect it does not update completion status. " it wont always check (ui level)
+
+duplicates exercise id checker
+
+mapCsvExercises ISSUE: if two titles point to the same exercise (eng first then ita when translation is there) you get two ids that are the same
+
+// For android, because of fs plugin, eventually add (and check cuz these permissions seem to be old)
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+In manifest.xml
+//
