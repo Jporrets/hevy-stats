@@ -23,7 +23,8 @@
     </div>
 
     <ColumnChart />
-    <button @click="t">TEST</button>
+    <button @click="TEST">test</button>
+    <button @click="t">importBM</button>
     <router-link to="/importdata">
       <button>GOTO</button>
     </router-link>
@@ -49,6 +50,7 @@ import ColumnChart from "../components/ColumnChart.vue";
 import CalendarHeatmapECH from "../components/CalendarHeatmapECH.vue";
 import VolumeProgressionByRoutine from "../components/VolumeProgressionByRoutine.vue";
 import MuscleFreqRadar from "../components/MuscleFreqRadar.vue";
+import { genericDataForPeriod } from "../repositories/genericDataRepository.ts";
 
 // Variables for page control
 
@@ -62,6 +64,8 @@ async function TEST() {
   console.log(Object.values(r))
   const r2 = await routineHourlyDensity("Push 2")
   console.log(Object.values(r2))
+  const r3 = await genericDataForPeriod("2026-01-01 00:00:00", "2026-03-01 00:00:00")
+  console.log(Object.values(r3))
 }
 
 async function t() {

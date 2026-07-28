@@ -111,7 +111,7 @@ export async function e1rm(exerciseId: number) {
         throw new Error('Error while estimating e1RM' + error)
     }
 
-} // Should this fail if not enough data is found?
+} // Should this fail if not enough data is found? // Should def fail if the exercise does not contain weight in at least one set
 
 /**
  * Returns the heaviest recorded set for each repetition count of an exercise.
@@ -280,13 +280,44 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
     const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
 
     const query = `
-        SELECT COALESCE(SUM(s.weight_kg * s.reps), 0) AS total_volume_load
+        SELECT COALESCE(
+            SUM(
+                CASE
+                    -- Standard weighted volume
+                    WHEN s.weight_kg IS NOT NULL THEN
+                        s.weight_kg * s.reps
+
+                    -- Bodyweight exercises
+                    WHEN e.equipment = 'Bodyweight'
+                        AND s.reps IS NOT NULL THEN
+                        COALESCE(
+                            (
+                                SELECT bm.weight_kg
+                                FROM body_measurements bm
+                                WHERE bm.weight_kg IS NOT NULL
+                                AND bm.date <= w.start_time
+                                ORDER BY bm.date DESC
+                                LIMIT 1
+                            ),
+                            0
+                        ) * s.reps
+
+                    ELSE
+                        0
+                END
+            ),
+            0
+        ) AS total_volume_load
         FROM sets s
-        JOIN workout_exercises we ON s.workout_exercise_id = we.id
-        JOIN workouts w ON we.workout_id = w.id
+        JOIN workout_exercises we
+            ON s.workout_exercise_id = we.id
+        JOIN workouts w
+            ON we.workout_id = w.id
+        JOIN exercises e
+            ON we.exercise_id = e.id
         WHERE w.start_time >= $1
-            AND w.start_time < $2
-            ${warmupFilter};
+        AND w.start_time < $2
+        ${warmupFilter};
     `;
 
     try {
@@ -295,7 +326,7 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
     } catch (error) {
         throw new Error('Error in volumeLoadTimePeriod func' + error);
     }
-} // CHECK OUTPUTS -> slightly differs possibly cus of that -> // ADD bodyweight handler
+} // CHECK OUTPUTS
 
 /**
  * Calculates the total volume load for a specific exercise within a time period.
@@ -316,14 +347,42 @@ export async function volumeLoadExercise(exerciseId: number, start_date: string,
     const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
 
     const query = `
-        SELECT COALESCE(SUM(s.weight_kg * s.reps), 0) AS total_volume_load
+        SELECT COALESCE(
+            SUM(
+                CASE
+                    -- Standard weighted volume
+                    WHEN s.weight_kg IS NOT NULL THEN
+                        s.weight_kg * s.reps
+
+                    -- Bodyweight volume
+                    WHEN e.equipment = 'Bodyweight'
+                        AND s.reps IS NOT NULL THEN
+                        COALESCE(
+                            (
+                                SELECT bm.weight_kg
+                                FROM body_measurements bm
+                                WHERE bm.weight_kg IS NOT NULL
+                                AND bm.date <= w.start_time
+                                ORDER BY bm.date DESC
+                                LIMIT 1
+                            ),
+                            0
+                        ) * s.reps
+
+                    ELSE
+                        0
+                END
+            ),
+            0
+        ) AS total_volume_load
         FROM sets s
         JOIN workout_exercises we ON s.workout_exercise_id = we.id
         JOIN workouts w ON we.workout_id = w.id
+        JOIN exercises e ON we.exercise_id = e.id
         WHERE w.start_time >= $1
-            AND w.start_time < $2
-            AND we.exercise_id = $3
-            ${warmupFilter};
+        AND w.start_time < $2
+        AND we.exercise_id = $3
+        ${warmupFilter};
     `;
 
     try {
@@ -332,7 +391,7 @@ export async function volumeLoadExercise(exerciseId: number, start_date: string,
     } catch (error) {
         throw new Error('Error in volumeLoadTimePeriod func' + error);
     }
-} // CHECK OUTPUTS -> seems somewhat accurate // ADD bodyweight handler
+} // CHECK OUTPUTS
 
 // ----------------- ********* ------------------
 
@@ -375,8 +434,31 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
             m.name,
             COALESCE(
                 SUM(
-                    COALESCE(s.weight_kg, 0) *
-                    COALESCE(s.reps, 0) *
+                    (
+                        CASE
+                            -- Standard weighted volume
+                            WHEN s.weight_kg IS NOT NULL THEN
+                                s.weight_kg * s.reps
+
+                            -- Bodyweight volume
+                            WHEN e.equipment = 'Bodyweight'
+                                AND s.reps IS NOT NULL THEN
+                                COALESCE(
+                                    (
+                                        SELECT bm.weight_kg
+                                        FROM body_measurements bm
+                                        WHERE bm.weight_kg IS NOT NULL
+                                        AND bm.date <= w.start_time
+                                        ORDER BY bm.date DESC
+                                        LIMIT 1
+                                    ),
+                                    0
+                                ) * s.reps
+
+                            ELSE
+                                0
+                        END
+                    ) *
                     CASE em.role
                         WHEN 'primary' THEN 1.0
                         WHEN 'secondary' THEN 0.5
@@ -387,6 +469,8 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
         FROM workouts w
         JOIN workout_exercises we
             ON we.workout_id = w.id
+        JOIN exercises e
+            ON e.id = we.exercise_id
         JOIN sets s
             ON s.workout_exercise_id = we.id
         JOIN exercise_muscles em
@@ -394,8 +478,8 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
         JOIN muscles m
             ON m.id = em.muscle_id
         WHERE em.muscle_id = $1
-            AND w.start_time >= $2
-            AND w.start_time < $3
+        AND w.start_time >= $2
+        AND w.start_time < $3
         GROUP BY m.id, m.name;
     `;
 

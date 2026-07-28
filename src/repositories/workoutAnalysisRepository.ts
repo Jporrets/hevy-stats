@@ -43,16 +43,54 @@ export async function workoutGenericData(workoutId: number) {
             SELECT
                 w.id,
                 w.title,
-                ROUND(SUM(COALESCE(s.weight_kg, 0) * COALESCE(s.reps, 0)), 2) AS total_volume,
+
+                ROUND(
+                    SUM(
+                        CASE
+                            -- Standard weighted volume
+                            WHEN s.weight_kg IS NOT NULL THEN
+                                s.weight_kg * s.reps
+
+                            -- Bodyweight volume
+                            WHEN e.equipment = 'Bodyweight'
+                                AND s.reps IS NOT NULL THEN
+                                COALESCE(
+                                    (
+                                        SELECT bm.weight_kg
+                                        FROM body_measurements bm
+                                        WHERE bm.weight_kg IS NOT NULL
+                                        AND bm.date <= w.start_time
+                                        ORDER BY bm.date DESC
+                                        LIMIT 1
+                                    ),
+                                    0
+                                ) * s.reps
+
+                            ELSE
+                                0
+                        END
+                    ),
+                    2
+                ) AS total_volume,
+
                 COUNT(s.id) AS total_sets,
+
                 CAST(strftime('%s', w.end_time) AS INTEGER) -
                 CAST(strftime('%s', w.start_time) AS INTEGER) AS training_time_seconds
+
             FROM workouts w
+
             LEFT JOIN workout_exercises we
                 ON we.workout_id = w.id
+
+            LEFT JOIN exercises e
+                ON e.id = we.exercise_id
+
             LEFT JOIN sets s
                 ON s.workout_exercise_id = we.id
+
             WHERE w.id = $1
+
             GROUP BY w.id
         ),
 
@@ -303,14 +341,34 @@ export async function routineGenericHistory(routine_title: string) {
             CAST(strftime('%s', w.start_time) AS INTEGER) AS duration_seconds,
 
             -- Total volume load
-            COALESCE(SUM(
-                CASE
-                    WHEN s.weight_kg IS NOT NULL
-                    AND s.reps IS NOT NULL
-                    THEN s.weight_kg * s.reps
-                    ELSE 0
-                END
-            ), 0) AS volume_load,
+            COALESCE(
+                SUM(
+                    CASE
+                        -- Standard weighted volume
+                        WHEN s.weight_kg IS NOT NULL THEN
+                            s.weight_kg * s.reps
+
+                        -- Bodyweight volume
+                        WHEN e.equipment = 'Bodyweight'
+                            AND s.reps IS NOT NULL THEN
+                            COALESCE(
+                                (
+                                    SELECT bm.weight_kg
+                                    FROM body_measurements bm
+                                    WHERE bm.weight_kg IS NOT NULL
+                                    AND bm.date <= w.start_time
+                                    ORDER BY bm.date DESC
+                                    LIMIT 1
+                                ),
+                                0
+                            ) * s.reps
+
+                        ELSE
+                            0
+                    END
+                ),
+                0
+            ) AS volume_load,
 
             -- Total sets
             COUNT(s.id) AS total_sets,
@@ -328,8 +386,13 @@ export async function routineGenericHistory(routine_title: string) {
             END AS average_sets_per_exercise
 
         FROM workouts w
+
         LEFT JOIN workout_exercises we
             ON we.workout_id = w.id
+
+        LEFT JOIN exercises e
+            ON e.id = we.exercise_id
+
         LEFT JOIN sets s
             ON s.workout_exercise_id = we.id
 

@@ -7,6 +7,8 @@ Uses prime Vue for components
 
 Body measurements input.
 
+dB README
+
 Handling of bodyweight exercises.
 
 Avvisa utnte che il csv di esporto deve essere in italiano.
@@ -18,6 +20,8 @@ PRsystem needs a function to calc prs, e1rm are not the same.
 stats on equipment type
 
 ## NOTES
+
+- Note that when you insert a set with weight 0 hevy interprets it as null. BIG MISTAKE ON THEIR PART.
 
 - csv fuckup: sets are ordered from newest to oldest (oldest last item). But within a workout,
   exercises and sets are ordered from oldest to newest (last executed set is last within a workout).
@@ -46,7 +50,7 @@ The following invariants are enforced:
 
 Still to implement:
 
-Therefore, a solution could be: we compute volume as normal if we have (weight, reps). If the exercise has bodyweight equipment, then reps \* bodyweight at time. Other kinds dont count towards volume computation.
+Therefore, a solution could be: we compute volume as normal if we have (weight, reps). If the exercise has bodyweight equipment, then reps \* bodyweight at time. Other kinds dont count towards volume computation. // IMPLEMENTED
 
 In the case of prs, it gets a bit more complicated: we count volume and weight prs for (weight, reps) combos. we count reps prs for bodyweight (dont matter if if you gain or lose weight) and general work that dont have weight or is in bodyweight exercise type (equipment = bodyweight). Currently, no options for duration or distance prs.
 

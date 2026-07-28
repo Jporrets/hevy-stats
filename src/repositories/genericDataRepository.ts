@@ -63,10 +63,16 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                 s.workout_exercise_id,
                 s.weight_kg,
                 s.reps,
-                s.rpe
+                s.rpe,
+                e.equipment,
+                fw.start_time
             FROM sets AS s
             JOIN period_exercises AS pe
                 ON pe.id = s.workout_exercise_id
+            JOIN exercises AS e
+                ON e.id = pe.exercise_id
+            JOIN filtered_workouts AS fw
+                ON fw.id = pe.workout_id
         )
 
         SELECT
@@ -89,10 +95,32 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
 
             COALESCE(
                 (
-                    SELECT SUM(weight_kg * reps)
+                    SELECT SUM(
+                        CASE
+                            -- Standard weighted volume
+                            WHEN weight_kg IS NOT NULL THEN
+                                weight_kg * reps
+
+                            -- Bodyweight volume
+                            WHEN equipment = 'Bodyweight'
+                                AND reps IS NOT NULL THEN
+                                COALESCE(
+                                    (
+                                        SELECT bm.weight_kg
+                                        FROM body_measurements bm
+                                        WHERE bm.weight_kg IS NOT NULL
+                                        AND bm.date <= period_sets.start_time
+                                        ORDER BY bm.date DESC
+                                        LIMIT 1
+                                    ),
+                                    0
+                                ) * reps
+
+                            ELSE
+                                0
+                        END
+                    )
                     FROM period_sets
-                    WHERE weight_kg IS NOT NULL
-                    AND reps IS NOT NULL
                 ),
                 0
             ) AS total_volume_load,
