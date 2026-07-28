@@ -1,7 +1,7 @@
 // This file defines the TypeScript interface for a row in a CSV file representing workout data.
 // Each property corresponds to a column in the CSV, with some properties being optional to accommodate varying data entries.
 
-export default interface csvRow {
+export default interface SetCsvRow {
   title: string;
   start_time: string;
   end_time: string;

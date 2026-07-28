@@ -8,12 +8,12 @@ import {
   insertCsvData,
   getExerciseId,
 } from "../../modules/sets-import/csvInsertionRepository";
-import csvRow from "./csvRowSchema";
+import SetCsvRow from "./csvRowSchema";
 import normalizeCsvData from "./csvNormalizationService";
 import { readTextFile, stat } from "@tauri-apps/plugin-fs";
 
 /**
- * Enriches the parsed CSV data with database exercise IDs and inserts it into the database.
+ * Normalizes the parsed CSV data to follow dB schema, reference exercise IDs, and inserts it into the database.
  * @param csvData - Array of validated, parsed CSV row objects.
  * @param exerciseIdMap - A key-value map linking exercise titles to their database IDs.
  * @returns A promise that resolves when the insertion is complete.
@@ -99,7 +99,7 @@ export async function mapCsvExercises(csvData: ParsedCsvSet[]) {
  * @throws An error if PapaParse encounters syntax issues or if row validation fails.
  */
 function parseCsv(fileContent: string): ParsedCsvSet[] {
-  const result = Papa.parse<csvRow>(fileContent, {
+  const result = Papa.parse<SetCsvRow>(fileContent, {
     header: true,
     skipEmptyLines: true,
     transformHeader: (header) => header.trim(),

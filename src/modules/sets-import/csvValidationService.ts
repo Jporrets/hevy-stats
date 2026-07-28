@@ -1,6 +1,6 @@
 //
 import { z } from "zod";
-import csvRow from "./csvRowSchema";
+import SetCsvRow from "./csvRowSchema";
 
 const setTypeSchema = z.enum([
   'normal',
@@ -35,7 +35,7 @@ const parsedCsvSchema = z.object({
 });
 export type ParsedCsvSet = z.infer<typeof parsedCsvSchema>; // We infer a typescript type based on that schema
 
-export default function validateRow(row: csvRow): ParsedCsvSet {
+export default function validateRow(row: SetCsvRow): ParsedCsvSet {
   const transformed = {
     title: row.title,
 
