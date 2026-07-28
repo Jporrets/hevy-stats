@@ -27,7 +27,26 @@ const parsedCsvMeasurement = z.object({
 
     leftCalfCm: z.number().optional(),
     rightCalfCm: z.number().optional(),
-})
+}).refine(
+    (row) =>
+        row.weightKg !== undefined ||
+        row.fatPercent !== undefined ||
+        row.neckCm !== undefined ||
+        row.shoulderCm !== undefined ||
+        row.chestCm !== undefined ||
+        row.leftBicepCm !== undefined ||
+        row.rightBicepCm !== undefined ||
+        row.leftForearmCm !== undefined ||
+        row.rightForearmCm !== undefined ||
+        row.abdomenCm !== undefined ||
+        row.waistCm !== undefined ||
+        row.hipsCm !== undefined ||
+        row.leftThighCm !== undefined ||
+        row.rightThighCm !== undefined ||
+        row.leftCalfCm !== undefined ||
+        row.rightCalfCm !== undefined,
+    { message: "At least one body measurement is required." },
+)
 
 export type parsedCsvMeasurement = z.infer<typeof parsedCsvMeasurement>; // We infer a typescript type based on that schema
 

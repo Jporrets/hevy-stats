@@ -2,6 +2,7 @@
 
 // Whenever changing these types, remember to update relevant use cases in UI.
 export type SetType = 'normal' | 'warmup' | 'dropset' | 'failure' | 'other';
+export type MeasurementSource = 'manual' | 'import';
 export type EquipmentType =
     | 'Barbell'
     | 'Bodyweight'
@@ -70,6 +71,7 @@ export interface Set {
 
 export interface BodyMeasurement {
     id: number;
+    source: MeasurementSource;
 
     date: string;
 
@@ -97,3 +99,4 @@ export type NewExercise = Omit<Exercise, 'id'>;
 export type NewWorkout = Omit<Workout, 'id'>;
 export type NewWorkoutExercise = Omit<WorkoutExercise, 'id'>;
 export type NewSet = Omit<Set, 'id'>;
+export type NewBodyMeasurement = Omit<BodyMeasurement, 'id'>;

@@ -32,7 +32,7 @@ flowchart LR
 | `csvValidationService.ts`           | `validateRow`, `parseItalianDateTime`           | Converts raw strings into application values and applies the Zod row contract.                                         |
 | `csvNormalizationService.ts`        | `normalizeCsvData`                              | Turns flat set rows into nested workouts, exercise occurrences, and sets.                                              |
 | `csvInsertionRepository.ts`         | `insertCsvData`, `getExerciseId`                | Resolves titles against SQLite and persists normalized data. It also has alias/custom-exercise helpers used by the UI. |
-| `../modules/import/csvRowSchema.ts` | `csvRow`                                        | TypeScript shape expected from the raw CSV.                                                                            |
+| `csvRowSchema.ts`                   | `SetCsvRow`                                     | TypeScript shape expected from the raw CSV.                                                                            |
 
 ## CSV nature and parsing
 
@@ -169,7 +169,7 @@ Workouts and exercise occurrences are inserted individually to obtain generated 
 | Memory                     | File text, Papa Parse output, validated rows, normalized objects, and all pending sets coexist.    | High peak memory; no streaming.                                                                                              |
 | Write pattern              | Only sets are batched; workouts and exercise occurrences are individual inserts.                   | Imports with many exercise occurrences can still be slow.                                                                    |
 | Replacement scope          | Every import deletes all workout history before inserting.                                         | This is not append/merge behavior.                                                                                           |
-| Alias transaction boundary | The UI updates aliases before calling `importCsv()`.                                               | A failed import can leave alias/custom-exercise changes while workout data rolls back.                                       |
+| Alias transaction boundary | The UI updates aliases before calling `importCsv()`.                                               | Intentional: exercise mappings are setup data and persist even if the subsequent workout replacement fails.                 |
 | Optional numerics          | Invalid optional numeric text becomes `undefined`/`NULL`.                                          | Data-quality problems may be silent.                                                                                         |
 | Input ordering             | Grouping depends on contiguous rows; result is only reversed, not sorted.                          | Interleaved/reordered rows can create unexpected exercise occurrences or order.                                              |
 | Header drift               | `csvRow` is compile-time only and Zod strips unknown keys.                                         | Missing headers fail indirectly; extra columns are ignored.                                                                  |
@@ -180,7 +180,7 @@ Workouts and exercise occurrences are inserted individually to obtain generated 
 
 When adding a CSV field, update these together:
 
-1. `csvRow` in `../modules/import/csvRowSchema.ts`.
+1. `SetCsvRow` in `csvRowSchema.ts`.
 2. Transformation and Zod schema in `csvValidationService.ts`.
 3. `ParsedCsvSet` consumers and the normalization output.
 4. Relevant `NewWorkout`, `NewWorkoutExercise`, or `NewSet` types and SQLite schema/migration.

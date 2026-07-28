@@ -2,48 +2,63 @@
 import getDb from '../../database/db';
 import { parsedCsvMeasurement } from "../measurements-import/csvValidationService";
 
+const IMPORT_SOURCE = 'import';
+
+export interface MeasurementImportResult {
+    removedImportedRecords: number;
+    insertedRecords: number;
+    preservedManualRecords: number;
+}
 
 /**
  * Imports body measurement data into the database from a CSV-parsed dataset.
  *
- * This function performs a full replacement import:
+ * This function replaces only data from a previous CSV import:
  * - Opens a database transaction.
- * - Deletes all existing rows from the `body_measurements` table.
- * - Inserts every provided measurement row.
+ * - Deletes existing `body_measurements` rows whose source is `import`.
+ * - Inserts every provided measurement row with source `import`.
+ * - Preserves manual rows. If a manual row has the same date, the manual row wins.
  * - Commits the transaction if all inserts succeed.
  * - Rolls back the transaction if any insert fails.
  *
  * Expected input data:
- * - `date` must be provided and must match the expected date format.
+ * - `date` must be provided, normalized, and unique within the import.
  * - All measurement fields are optional and may be omitted.
  * - Numeric measurements should already be validated before reaching this
  *   function.
  *
  * Database constraints:
  * - The `date` column in `body_measurements` is unique.
- * - Duplicate dates will cause the insert transaction to fail.
+ * - A manual record at the same date is preserved and the incoming record is skipped.
  * - Invalid numeric values may fail due to database CHECK constraints.
  *
- * @param {NewBodyMeasurement[]} data
- * Array of validated body measurement objects to insert.
+ * @param data Array of validated body measurement objects to insert.
+ * @returns Counts of removed import records, inserted records, and preserved manual records.
  *
  * @throws {Error}
  * Throws the original database error after rolling back the transaction.
  */
-export async function insertCsvMeasurementData(data: parsedCsvMeasurement[]) {
+export async function insertCsvMeasurementData(
+    data: parsedCsvMeasurement[],
+): Promise<MeasurementImportResult> {
     const db = await getDb();
 
     // Begin transaction to ensure atomicity
     await db.execute('BEGIN TRANSACTION');
 
     try {
-        // Attempt to clear existing data
-        await db.execute('DELETE FROM workouts');
+        const deleteResult = await db.execute(
+            'DELETE FROM body_measurements WHERE source = $1',
+            [IMPORT_SOURCE],
+        );
+        let insertedRecords = 0;
+        let preservedManualRecords = 0;
 
         for (const measurement of data) {
-            await db.execute(
+            const insertResult = await db.execute(
                 `
                     INSERT INTO body_measurements (
+                        source,
                         date,
                         weight_kg,
                         fat_percent,
@@ -79,10 +94,12 @@ export async function insertCsvMeasurementData(data: parsedCsvMeasurement[]) {
                         $14,
                         $15,
                         $16,
-                        $17
-                    );
+                        $17,
+                        $18
+                    ) ON CONFLICT(date) DO NOTHING;
                 `,
                 [
+                    IMPORT_SOURCE,
                     measurement.date,
 
                     measurement.weightKg ?? null,
@@ -103,10 +120,20 @@ export async function insertCsvMeasurementData(data: parsedCsvMeasurement[]) {
                     measurement.rightCalfCm ?? null,
                 ]
             );
+
+            if (insertResult.rowsAffected === 1) {
+                insertedRecords++;
+            } else {
+                preservedManualRecords++;
+            }
         }
 
-        //
         await db.execute('COMMIT');
+        return {
+            removedImportedRecords: deleteResult.rowsAffected,
+            insertedRecords,
+            preservedManualRecords,
+        };
     } catch (error) {
         console.error("ORIGINAL ERROR:", error);
         await db.execute('ROLLBACK')

@@ -23,7 +23,7 @@
     </div>
 
     <ColumnChart />
-    <button @click="TEST">TEST</button>
+    <button @click="t">TEST</button>
     <router-link to="/importdata">
       <button>GOTO</button>
     </router-link>
@@ -36,6 +36,8 @@
 import useAppToast from "../services/toastService.ts";
 
 import { routineGenericHistory, routineHourlyDensity, routineLastTrained } from "../repositories/workoutAnalysisRepository.ts";
+import { getMeasurementRawData, importMeasurementsCsv } from "../modules/measurements-import/csvMeasurementImportService.ts";
+import { open } from "@tauri-apps/plugin-dialog";
 
 import { Select, SelectButton } from "primevue";
 
@@ -60,6 +62,30 @@ async function TEST() {
   console.log(Object.values(r))
   const r2 = await routineHourlyDensity("Push 2")
   console.log(Object.values(r2))
+}
+
+async function t() {
+  const path = await open({
+    multiple: false,
+    directory: false,
+    filters: [{
+      name: 'CSV', // was . || is this needed? could be properly counterproductive
+      extensions: ['csv']
+    }]
+  })
+
+  if (!path) {
+    console.error('No valid path inserted')
+    return;
+  }
+
+  try {
+    const content = await getMeasurementRawData(path);
+    const res = await importMeasurementsCsv(content.csvData);
+    console.log('r', res.insertedRecords, res.preservedManualRecords, res.removedImportedRecords);
+  } catch (error) {
+    showCustomToast('errore', '', 'danger')
+  }
 }
 </script>
 

@@ -4,7 +4,10 @@
 import Papa from "papaparse";
 import validateRow from "../measurements-import/csvValidationService";
 import { parsedCsvMeasurement } from "../measurements-import/csvValidationService";
-import { insertCsvMeasurementData } from "../../modules/measurements-import/csvMeasurementInsertionRepository";
+import {
+    insertCsvMeasurementData,
+    MeasurementImportResult,
+} from "../../modules/measurements-import/csvMeasurementInsertionRepository";
 import BodyMeasurementRow from "./csvRowSchema";
 import { readTextFile, stat } from "@tauri-apps/plugin-fs";
 
@@ -14,10 +17,13 @@ import { readTextFile, stat } from "@tauri-apps/plugin-fs";
  * @returns A promise that resolves when the insertion is complete.
  * @throws An error if the dB query fails
  */
-export async function importMeasurementsCsv(csvMeasurementData: parsedCsvMeasurement[]) {
+export async function importMeasurementsCsv(
+    csvMeasurementData: parsedCsvMeasurement[],
+): Promise<MeasurementImportResult> {
     try {
-        await insertCsvMeasurementData(csvMeasurementData);
+        const result = await insertCsvMeasurementData(csvMeasurementData);
         console.log('Measurement insertion completed successfully!');
+        return result;
     } catch (error) {
         throw new Error('Error in importMeasurementsCsv function' + error);
     }
@@ -46,7 +52,7 @@ export async function getMeasurementRawData(filePath: string) {
 function parseMeasurementCsv(fileContent: string): parsedCsvMeasurement[] {
     const result = Papa.parse<BodyMeasurementRow>(fileContent, {
         header: true,
-        skipEmptyLines: true,
+        skipEmptyLines: false,
         transformHeader: (header) => header.trim(),
         transform: (value) => value.trim(),
     });
@@ -58,12 +64,17 @@ function parseMeasurementCsv(fileContent: string): parsedCsvMeasurement[] {
         throw new Error(`CSV parse failed:\n${messages}`);
     }
 
-    return result.data.map((row, index) => {
+    const measurements = result.data.map((row, index) => {
         try {
+            if (Object.values(row).every((value) => value.trim() === '')) {
+                throw new Error(`Empty measurement row at CSV row ${index + 2}.`);
+            }
             return validateRow(row);
         } catch (error) {
             console.error(`Error validating row ${index + 1}:`, error);
             throw error;
         }
-    })
+    });
+
+    return measurements;
 }

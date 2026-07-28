@@ -151,6 +151,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
 
 CREATE TABLE IF NOT EXISTS "body_measurements" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL,
 
     date TEXT NOT NULL UNIQUE,
 
@@ -176,6 +177,9 @@ CREATE TABLE IF NOT EXISTS "body_measurements" (
 
     left_calf_cm REAL,
     right_calf_cm REAL,
+
+    -- Checks that source is either manual or imported
+    CHECK(source IN ('manual', 'import')),
 
     -- Checks that values are null, or that they are within proper ranges
     CHECK (weight_kg IS NULL OR weight_kg >= 0),

@@ -24,6 +24,7 @@ stats on equipment type
 
 - SQL queries by date are inclusive at start and exclusive at the end of period.
 - Many SQL queries may return null especially when we filter by start and end date. Add that to return types. (bit like workoutIntervalStats function)
+- The current handling of measurements inserts and deletes means that only one measurement per day can be added. The UI must extensively adress this fact. It will have to warn the user that it can add only one a day. It should allow for different measures to count as edits. so on. If the user edits an import it should be set as manual
 
 ## Exercises: bodyweight and volume, prs and such.
 
