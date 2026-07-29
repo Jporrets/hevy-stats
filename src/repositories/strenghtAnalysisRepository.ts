@@ -31,7 +31,7 @@ import { SetType } from '../types/dbTypes';
  * @param exerciseId
  * @returns Object containing best estimates for every transformation, they default to 0 for if set are not found.
  */
-export async function e1rm(exerciseId: number) {
+export async function e1rm(exerciseId: number, upperBoundDate: string | null = null) {
     const db = await getDb();
 
     const e1RMquery = `
@@ -62,6 +62,7 @@ export async function e1rm(exerciseId: number) {
 
                 WHERE
                     we.exercise_id = $1
+                    AND ($2 IS NULL OR w.start_time < $2)
                     AND s.weight_kg IS NOT NULL
                     AND s.weight_kg > 0
                     AND s.reps BETWEEN 1 AND 9
@@ -84,7 +85,7 @@ export async function e1rm(exerciseId: number) {
     `;
 
     try {
-        const res: { set_id: number, reps: number, weight_kg: number, rpe: number, set_type: SetType, start_time: string }[] = await db.select(e1RMquery, [exerciseId]);
+        const res: { set_id: number, reps: number, weight_kg: number, rpe: number, set_type: SetType, start_time: string }[] = await db.select(e1RMquery, [exerciseId, upperBoundDate]);
 
         let e1RMepley: number = 0;
         let e1RMbrzycki: number = 0;
@@ -122,7 +123,12 @@ export async function e1rm(exerciseId: number) {
  * @returns A list containing one personal-record set for each repetition count,
  * sorted by ascending repetition count.
  */
-export async function bestSetForReps(exerciseId: number) {
+export async function bestSetForReps(exerciseId: number, lowerBoundDate: string | null = null, upperBoundDate: string | null = null) {
+    // Validation: check that if you either dont have dates or have them both
+    if ((lowerBoundDate === null) !== (upperBoundDate === null)) {
+        throw new Error("Both lowerBoundDate and upperBoundDate must be provided together.");
+    }
+
     const db = await getDb();
 
     const query = `
@@ -155,6 +161,8 @@ export async function bestSetForReps(exerciseId: number) {
                 ON w.id = we.workout_id
             WHERE
                 we.exercise_id = $1
+                AND ($2 IS NULL OR w.start_time > $2)
+                AND ($3 IS NULL OR w.start_time < $3)
                 AND s.reps IS NOT NULL
                 AND s.weight_kg IS NOT NULL
         ) ranked
@@ -163,42 +171,100 @@ export async function bestSetForReps(exerciseId: number) {
     `;
 
     try {
-        const res: { reps: number, weight_kg: number, rpe: number, set_type: SetType, workout_title: string, start_time: string }[] = await db.select(query, [exerciseId])
+        const res: { reps: number, weight_kg: number, rpe: number, set_type: SetType, workout_title: string, start_time: string }[] = await db.select(query, [exerciseId, lowerBoundDate, upperBoundDate]);
         return res;
     } catch (error) {
         throw new Error('Error in bestSetForReps' + error);
     }
 }
 
-export async function prsUntil(upperBoundDate: string) {
+/**
+ * Returns the personal records (PRs) achieved before an optional cutoff date.
+ *
+ * Depending on the exercise, different PR types are computed:
+ *
+ * - **Weighted exercises** (those with at least one historical weighted set):
+ *   - `weight`: maximum weight lifted in a single set.
+ *   - `volume`: maximum single-set volume (`weight × reps`).
+ *
+ * - **Reps-only exercises** (those with no historical weighted sets):
+ *   - `reps`: maximum repetitions completed in a single set.
+ * 
+ * This means that bodyweight exercises whose volume normally counts towards volume-load calculations, do not have a volume pr.
+ *
+ * Exercise classification is based on the user's complete history rather than
+ * the cutoff date. This prevents accidentally logged unweighted sets for
+ * typically weighted exercises (e.g. forgetting to record the weight on a
+ * machine exercise) from producing repetition PRs.
+ *
+ * Results are ordered chronologically by when each PR was first achieved.
+ *
+ * @param upperBoundDate Optional exclusive upper bound (`workout.start_time < upperBoundDate`).
+ * Pass `null` to consider all workouts.
+ * @param exerciseId Optional exercise id. When provided, only PRs for that
+ * exercise are returned.
+ *
+ * @returns An array of PRs, where each entry contains:
+ * - `exercise_id`: Exercise identifier.
+ * - `pr_type`: `"weight"`, `"volume"`, or `"reps"`.
+ * - `pr_value`: Numeric value of the PR.
+ * - `achieved_at`: Timestamp of the workout in which the PR was first achieved.
+ */
+export async function prsUntil(upperBoundDate: string | null = null, exerciseId: number | null = null) {
     const db = await getDb();
 
     const query = `
-        WITH eligible_sets AS (
+        WITH weighted_exercises AS (
+            SELECT DISTINCT
+                we.exercise_id
+            FROM workout_exercises AS we
+            JOIN sets AS s
+                ON s.workout_exercise_id = we.id
+            WHERE
+                s.weight_kg IS NOT NULL
+                AND s.weight_kg > 0
+        ),
+
+        eligible_sets AS (
             SELECT
                 s.id AS internal_set_id,
+
                 s.weight_kg,
+                s.reps,
                 s.weight_kg * s.reps AS volume,
 
                 we.exercise_id,
                 we.workout_id,
                 we.position_within_workout,
 
-                w.start_time AS achieved_at
+                w.start_time AS achieved_at,
+
+                CASE
+                    WHEN wx.exercise_id IS NULL THEN 0
+                    ELSE 1
+                END AS is_weighted_exercise
+
             FROM sets AS s
+
             JOIN workout_exercises AS we
                 ON we.id = s.workout_exercise_id
+
             JOIN workouts AS w
                 ON w.id = we.workout_id
+
+            LEFT JOIN weighted_exercises AS wx
+                ON wx.exercise_id = we.exercise_id
+
             WHERE
                 ($1 IS NULL OR w.start_time < $1)
-                AND s.weight_kg IS NOT NULL
-                AND s.weight_kg > 0
+                AND ($2 IS NULL OR we.exercise_id = $2)
                 AND s.reps IS NOT NULL
                 AND s.reps > 0
         ),
 
         pr_candidates AS (
+
+            -- Weight PRs
             SELECT
                 exercise_id,
                 'weight' AS pr_type,
@@ -208,9 +274,14 @@ export async function prsUntil(upperBoundDate: string) {
                 position_within_workout,
                 internal_set_id
             FROM eligible_sets
+            WHERE
+                is_weighted_exercise = 1
+                AND weight_kg IS NOT NULL
+                AND weight_kg > 0
 
             UNION ALL
 
+            -- Volume PRs
             SELECT
                 exercise_id,
                 'volume' AS pr_type,
@@ -220,6 +291,25 @@ export async function prsUntil(upperBoundDate: string) {
                 position_within_workout,
                 internal_set_id
             FROM eligible_sets
+            WHERE
+                is_weighted_exercise = 1
+                AND weight_kg IS NOT NULL
+                AND weight_kg > 0
+
+            UNION ALL
+
+            -- Repetition PRs (only for exercises that have never had weighted sets)
+            SELECT
+                exercise_id,
+                'reps' AS pr_type,
+                reps AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+            WHERE
+                is_weighted_exercise = 0
         ),
 
         ranked_prs AS (
@@ -250,16 +340,17 @@ export async function prsUntil(upperBoundDate: string) {
             CASE pr_type
                 WHEN 'weight' THEN 1
                 WHEN 'volume' THEN 2
+                WHEN 'reps' THEN 3
             END;
     `;
 
     try {
-        const res: { exercise_id: number, pr_type: "weight" | "volume", pr_value: number, achieved_at: string }[] = await db.select(query, [upperBoundDate]);
-        return res
+        const res: { exercise_id: number, pr_type: "weight" | "volume" | "reps", pr_value: number, achieved_at: string }[] = await db.select(query, [upperBoundDate, exerciseId]);
+        return res;
     } catch (error) {
-
+        throw new Error('Error in prsUntil function' + error);
     }
-} // ADD bodyweight handler // duration handler (not weight case)
+} // ADD duration handler (not weight case)
 
 /**
  * Calculates the total volume load performed across all exercises within a
