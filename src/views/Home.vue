@@ -4,7 +4,7 @@
     <DashboardHeader />
     <CardLine />
 
-    <!-- <VolumeProgressionByRoutine /> -->
+    <VolumeProgressionByRoutine />
     <MuscleFreqRadar />
 
     <div>
@@ -17,16 +17,19 @@
       <PrCard />
     </div>
 
-    <div>
+    <!-- <div>
       <CalendarHeatmapECH />
       <p>CIA</p>
-    </div>
+    </div> -->
 
     <ColumnChart />
-    <button @click="TEST">test</button>
-    <button @click="t">importBM</button>
+    <Button @click="TEST">test</Button>
+    <Button @click="t">importBM</Button>
     <router-link to="/importdata">
-      <button>GOTO</button>
+      <Button>GOTO</Button>
+    </router-link>
+    <router-link to="/temp">
+      <Button>temp</Button>
     </router-link>
 
   </main>
@@ -45,6 +48,7 @@ import { Select, SelectButton } from "primevue";
 import DashboardHeader from "../components/DashboardHeader.vue";
 import CardLine from "../components/CardLine.vue";
 import LineChart from "../components/LineChart.vue";
+import { Button } from 'primevue';
 import PrCard from "../components/PrCard.vue";
 import ColumnChart from "../components/ColumnChart.vue";
 import CalendarHeatmapECH from "../components/CalendarHeatmapECH.vue";

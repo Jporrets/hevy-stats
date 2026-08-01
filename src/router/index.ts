@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 import Home from '../views/Home.vue'
 import ImportData from '../views/ImportData.vue'
+import temp from '../views/temp.vue'
 
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -20,5 +21,10 @@ export const router = createRouter({
       name: 'importdata',
       component: ImportData,
     },
+    {
+      path: '/temp',
+      name: 'temp',
+      component: temp
+    }
   ],
 })
