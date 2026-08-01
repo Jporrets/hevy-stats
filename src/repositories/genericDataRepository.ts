@@ -153,7 +153,7 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
 
     try {
         const res: {
-            total_training_seconds: number, total_sets: number, total_volume_load: number, average_rpe: number, total_exercises: 94, average_sets_per_exercise: number
+            total_training_seconds: number, total_sets: number, total_volume_load: number, average_rpe: number, total_exercises: number, average_sets_per_exercise: number
         }[] = await db.select(query, [start_date, end_date]);
         return res[0];
     } catch (error) {

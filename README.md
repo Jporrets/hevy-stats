@@ -5,17 +5,17 @@ Uses prime Vue for components
 
 ## NEW TODO
 
-- [ x ] Body measurements input.
+- [x] Body measurements input.
 
-- [ ] dB README
+- [x] dB README
 
-- [ x ] Handling of bodyweight exercises.
+- [x] Handling of bodyweight exercises.
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
-- [ ] Better sql indexing based off of funcs
+- [x] Better sql indexing based off of funcs
 
-- [ x ] PRsystem needs a function to calc prs, e1rm are not the same.
+- [x] PRsystem needs a function to calc prs, e1rm are not the same.
 
 - [ ] stats on equipment type
 

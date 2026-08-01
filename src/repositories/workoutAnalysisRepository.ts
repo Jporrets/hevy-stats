@@ -139,10 +139,10 @@ export async function workoutGenericData(workoutId: number) {
     `;
 
     try {
-        const res: { workout_id: number, workout_title: string, total_volume: number, training_time_seconds: number, total_sets: number, muscle_distribution: string }[] = await db.select(query, [workoutId, workoutId]);
+        const res: { id: number, title: string, total_volume: number, training_time_seconds: number, total_sets: number, muscle_distribution: string }[] = await db.select(query, [workoutId, workoutId]);
         const stats = {
-            workoutId: res[0].workout_id,
-            workoutTitle: res[0].workout_title,
+            workoutId: res[0].id,
+            workoutTitle: res[0].title,
             totalVolume: res[0].total_volume,
             trainingTimeSeconds: res[0].training_time_seconds,
             totalSets: res[0].total_sets,
@@ -184,7 +184,7 @@ export async function workoutIntervalStats(start_date: string, end_date: string)
                 (
                     CAST(strftime('%s', start_time) AS INTEGER) -
                     CAST(strftime('%s', LAG(start_time) OVER (ORDER BY start_time)) AS INTEGER)
-                ) / 86400 AS days_between
+                ) / 86400.0 AS days_between
             FROM filtered_workouts
         ),
         ordered AS (
@@ -410,8 +410,8 @@ export async function routineGenericHistory(routine_title: string) {
     try {
         const res: {
             id: number, title: string, start_time: string, end_time: string, duration_seconds: number, volume_load: number, total_sets: number, average_rpe: number, total_exercises: number, average_sets_per_exercise: number
-        } = await db.select(query, [routine_title]);
-        return res
+        }[] = await db.select(query, [routine_title]);
+        return res;
     } catch (error) {
         throw new Error('Error in lastTrained function' + error);
     }
@@ -508,7 +508,7 @@ export async function routineHourlyDensity(routine_title: string) {
     `;
 
     try {
-        const res: { day_of_the_week: number, time_period: number, workout_count: number }[] = await db.select(query, [routine_title]);
+        const res: { day_of_week: number, time_period: number, workout_count: number }[] = await db.select(query, [routine_title]);
         return res
     } catch (error) {
         throw new Error('Error in routineHourlyDensity function' + error);
