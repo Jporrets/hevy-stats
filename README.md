@@ -5,23 +5,25 @@ Uses prime Vue for components
 
 ## NEW TODO
 
-- [ ] Body measurements input.
+- [ x ] Body measurements input.
 
 - [ ] dB README
 
-- [ ] Handling of bodyweight exercises.
+- [ x ] Handling of bodyweight exercises.
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
 - [ ] Better sql indexing based off of funcs
 
-- [ ] PRsystem needs a function to calc prs, e1rm are not the same.
+- [ x ] PRsystem needs a function to calc prs, e1rm are not the same.
 
 - [ ] stats on equipment type
 
 - [ ] Handle chart resolution
 
 ## NOTES
+
+- We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
 
 - Note that when you insert a set with weight 0 hevy interprets it as null. BIG MISTAKE ON THEIR PART.
 

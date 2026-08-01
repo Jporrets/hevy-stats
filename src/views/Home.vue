@@ -1,28 +1,14 @@
 <template>
   <main>
+    <!-- TOP NAVBAR TO IMPLEMENT -->
 
-    <DashboardHeader />
-    <CardLine />
+    <!-- DIV FOR MAIN CHART TOP LEFT -->
+    <div></div>
 
-    <VolumeProgressionByRoutine />
-    <MuscleFreqRadar />
+    <!--  -->
 
-    <div>
-      <Select optionLabel="name" placeholder="Select a City" class="w-full md:w-56"></Select>
-      <SelectButton :options="[1, 2]"></SelectButton>
-    </div>
 
-    <div style="display: flex;">
-      <LineChart />
-      <PrCard />
-    </div>
-
-    <!-- <div>
-      <CalendarHeatmapECH />
-      <p>CIA</p>
-    </div> -->
-
-    <ColumnChart />
+    <!-- NAV TEMP -->
     <Button @click="TEST">test</Button>
     <Button @click="t">importBM</Button>
     <router-link to="/importdata">
