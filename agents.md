@@ -93,6 +93,7 @@ When editing or writing code, observe the following patterns:
 
 ### UI & Styling Guidelines
 
+- **UI Language**: The application's user interface must be written in Italian.
 - **UI Design System**: Rely on PrimeVue components for elements (cards, menus, dialogues).
 - **Layout**: Use Tailwind CSS **only** for the layout, spacing, and structural positioning of components. The visual styling (colors, borders, fonts) is owned by PrimeVue.
 - **Theme**: The application is configured to force **dark mode** (adds `.dark` class to `document.documentElement`).

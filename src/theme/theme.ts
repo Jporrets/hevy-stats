@@ -1,8 +1,8 @@
-// src/theme.ts
 import Aura from '@primeuix/themes/aura'
 import { definePreset, palette } from '@primeuix/themes'
 
-const palettePrimary = palette('#6D28D9')
+// Blue-500 for a neutral, adaptable primary color
+const palettePrimary = palette('#3b82f6')
 
 export const MyPreset = definePreset(Aura, {
     semantic: {
