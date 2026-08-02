@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 import Home from '../views/Home.vue'
 import ImportData from '../views/ImportData.vue'
-import temp from '../views/temp.vue'
 import Exercises from '../views/Exercises.vue'
 import History from '../views/History.vue'
 import Settings from '../views/Settings.vue'
@@ -38,11 +37,6 @@ export const router = createRouter({
       path: '/settings',
       name: 'settings',
       component: Settings,
-    },
-    {
-      path: '/temp',
-      name: 'temp',
-      component: temp
     }
   ],
 })
