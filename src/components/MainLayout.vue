@@ -25,9 +25,13 @@
             <i class="pi pi-history"></i>
             <span>Cronologia</span>
           </router-link>
-          <router-link to="/importdata" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <router-link to="/import-sets" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
             <i class="pi pi-cloud-upload"></i>
-            <span>Importa Dati</span>
+            <span>Importa allenamenti</span>
+          </router-link>
+          <router-link to="/import-measurements" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <i class="pi pi-chart-line"></i>
+            <span>Importa misurazioni</span>
           </router-link>
         </nav>
 
@@ -84,7 +88,8 @@ const routeNameDisplay = computed(() => {
   if (route.name === 'home') return 'Dashboard';
   if (route.name === 'exercises') return 'Esercizi';
   if (route.name === 'history') return 'Cronologia';
-  if (route.name === 'importdata') return 'Importa Dati';
+  if (route.name === 'importsets') return 'Importa allenamenti';
+  if (route.name === 'importmeasurements') return 'Importa misurazioni';
   if (route.name === 'settings') return 'Impostazioni';
   return route.name;
 });

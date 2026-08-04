@@ -1,126 +1,67 @@
 <template>
-    <div v-if="currentStep == 'select'" class="import-page">
-        <Card class="import-card">
-            <!-- Header -->
-            <template #title>
-                <div class="header">
-                    <div class="title-group">
-                        <i class="pi pi-arrow-left back-icon" /> <!-- IMPLEMENT BUTTON -->
-                        <span>Importazione dati</span>
-                    </div>
-
-                    <Button icon="pi pi-question-circle" text rounded severity="secondary" />
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <router-link to="/home" aria-label="Torna alla dashboard">
+                        <i class="pi pi-arrow-left"></i>
+                    </router-link>
+                    <h2>Importa allenamenti</h2>
                 </div>
-            </template>
+                <p>Carica l'esportazione CSV di Hevy e associa gli esercizi una sola volta.</p>
+            </div>
+            <Tag value="Storico allenamenti" severity="info" />
+        </div>
 
+        <Card v-if="currentStep == 'select'">
+            <template #title>Seleziona il file di allenamento</template>
+            <template #subtitle>Il file viene elaborato localmente e non lascia il tuo dispositivo.</template>
             <template #content>
-                <h2>Inserisci i tuoi dati</h2>
-
-                <p class="subtitle">
-                    Porta lo storico dei tuoi allenamenti nella piattaforma in pochi secondi.
-                </p>
-
-                <!-- InsertButton -->
-                <Button icon="pi pi-file-plus" label="Seleziona il file" severity="info" size="large"
-                    style="width: 100%;" @click="selectFile" />
-
-                <!-- Features -->
-                <div class="features">
-                    <div class="feature-card">
-                        <i class="pi pi-shield shield"></i>
-
-                        <div>
-                            <h4>Secure Transfer</h4>
-                            <p>
-                                Local file processing. Data never leaves your device.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="feature-card">
-                        <i class="pi pi-bolt bolt"></i>
-
-                        <div>
-                            <h4>Fast Processing</h4>
-                            <p>
-                                Parse thousands of workout records in seconds.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="feature-card">
-                        <i class="pi pi-sparkles spark"></i>
-
-                        <div>
-                            <h4>Smart Mapping</h4>
-                            <p>
-                                Automatically matches exercises to your database.
-                            </p>
-                        </div>
-                    </div>
+            <div class="space-y-6">
+                <div class="flex items-start gap-4">
+                    <i class="pi pi-cloud-upload text-xl"></i>
+                    <span>Seleziona il CSV esportato dall'app Hevy.</span>
                 </div>
-
+                <Button icon="pi pi-file-plus" label="Scegli file CSV" severity="info" size="large" class="w-full" @click="selectFile" />
+                <Divider />
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <Panel header="Privato"><p>Elaborazione locale.</p></Panel>
+                    <Panel header="Veloce"><p>Pronto in pochi istanti.</p></Panel>
+                    <Panel header="Assistito"><p>Associa gli esercizi.</p></Panel>
+                </div>
+            </div>
             </template>
         </Card>
-    </div>
 
-    <div v-if="currentStep == 'map' && csvMap" class="import-page">
-        <Card class="import-card">
-            <!-- Header -->
-            <template #title>
-                <div class="header">
-                    <div class="title-group">
-                        <i class="pi pi-arrow-left back-icon" /> <!-- IMPLEMENT BUTTON -->
-                        <span>Validazione dati</span>
-                    </div>
-
-                    <Button icon="pi pi-question-circle" text rounded severity="secondary" />
-                </div>
-            </template>
-
+        <Card v-if="currentStep == 'map' && csvMap">
+            <template #title>Associa gli esercizi</template>
+            <template #subtitle>{{ csvMap.unmappedTitles.length }} {{ csvMap.unmappedTitles.length === 1 ? 'esercizio richiede' : 'esercizi richiedono' }} la tua conferma.</template>
             <template #content>
-                <h2>Map Columns</h2>
-                <p class="subtitle">
-                    Review and confirm {{ csvMap.unmappedTitles.length }} source fields mapping to your system.
-                </p>
-
-                <!-- Newly created exercises, already resolved -->
-                <Card v-for="created in createdExercisesByCsvTitle" :key="created.csvName" style="margin-bottom: 1rem;">
-                    <template #title>
-                        {{ created.csvName }}
-                    </template>
-
-                    <template #content>
-                        <Message severity="success" :closable="false">
-                            Creato e risolto come:
-                            <strong>{{ created.alias }}</strong>
-                        </Message>
-                    </template>
-                </Card>
-
-                <!-- Exercises to resolve List -->
-                <Card v-for="exerciseToMap in csvMap.unmappedTitles" :key="exerciseToMap" style="margin-bottom: 1rem;">
-                    <template #title>{{ exerciseToMap }}</template>
-                    <template #content>
-                        <TreeSelect v-model="selectedExerciseNodes[exerciseToMap]" selection-mode="single"
-                            :options="databaseExercisesToChooseFrom" filter filter-mode="lenient"
-                            placeholder="Seleziona l'esercizio">
-                            <template #header>
-                                Available Files
-                            </template>
-                            <template #footer>
-                                <div class="px-3 pt-1 pb-2 flex justify-between">
-                                    <Button label="Add New" severity="secondary" text size="small" icon="pi pi-plus"
-                                        @click="toggleCustomExerciseDialog(true, exerciseToMap)" />
-                                </div>
-                            </template>
+            <div class="space-y-4">
+                <Stepper value="2" linear><StepList><Step value="1">File</Step><Step value="2">Associazioni</Step><Step value="3">Conferma</Step></StepList></Stepper>
+                <div class="flex justify-end">
+                    <Button icon="pi pi-arrow-left" label="Cambia file" severity="secondary" text @click="currentStep = 'select'" />
+                </div>
+                <ProgressBar :value="progressValue" :show-value="true" />
+                <Panel v-if="createdExercisesByCsvTitle && Object.keys(createdExercisesByCsvTitle).length" header="Esercizi creati">
+                    <div v-for="created in createdExercisesByCsvTitle" :key="created.csvName" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2">
+                        <span>{{ created.csvName }} → {{ created.alias }}</span><Tag severity="success" value="Creato" />
+                    </div>
+                </Panel>
+                <Panel v-for="exerciseToMap in csvMap.unmappedTitles" :key="exerciseToMap" :header="exerciseToMap">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <span>Seleziona l'esercizio corrispondente nel catalogo.</span>
+                        <TreeSelect v-model="selectedExerciseNodes[exerciseToMap]" selection-mode="single" :options="databaseExercisesToChooseFrom" filter filter-mode="lenient" placeholder="Seleziona l'esercizio" class="w-full sm:w-80">
+                            <template #header>Esercizi disponibili</template>
+                            <template #footer><div class="px-3 pt-1 pb-2"><Button label="Crea esercizio" severity="secondary" text size="small" icon="pi pi-plus" @click="toggleCustomExerciseDialog(true, exerciseToMap)" /></div></template>
                         </TreeSelect>
-                    </template>
-                </Card>
+                    </div>
+                </Panel>
 
                 <!-- Dialog modal -->
-                <Dialog v-model:visible="isAddingNewExercise" modal maximizable header="Nuovo Esercizio"
+                <Dialog v-model:visible="isAddingNewExercise" modal header="Nuovo esercizio"
                     :style="{ width: '25rem' }" @hide="toggleCustomExerciseDialog(false)">
+                    <div class="flex flex-col gap-5 pt-2">
                     <IftaLabel>
                         <InputText id="alias" v-model="customExerciseAlias" />
                         <label for="alias">Nome</label>
@@ -143,68 +84,45 @@
                         <label for="secondaryMuscleSelect">Muscoli secondari</label>
                     </IftaLabel>
 
-                    <Button label="Crea e risolvi definitivamente" @click="finalizeCustomExercise" />
-
-
+                    <Button label="Crea e associa" icon="pi pi-check" @click="finalizeCustomExercise" />
+                    </div>
                 </Dialog>
 
-                <!-- Progress -->
-                <ProgressBar :value="progressValue" :show-value="true" style="margin-bottom: 1rem;" />
-
-
-                <Button label="Finalize Mapping" :disabled="!canFinalize" @click="finalizeMappings"
-                    style="width: 100%;" />
-
+                <Button label="Continua alla verifica" icon="pi pi-arrow-right" icon-pos="right" :disabled="!canFinalize" @click="finalizeMappings" class="w-full" />
+            </div>
             </template>
         </Card>
-    </div>
 
     <!-- CONFIRM DIV -->
-    <div v-if="currentStep === 'review'" class="import-page">
-        <Card class="import-card">
-            <template #title>
-                <div class="header">
-                    <div class="title-group">
-                        <Button icon="pi pi-arrow-left" text rounded severity="secondary"
-                            @click="currentStep = csvMap?.unmappedTitles.length ? 'map' : 'select'" />
-                        <span>Conferma importazione</span>
-                    </div>
+    <Card v-if="currentStep === 'review'">
+        <template #title>Verifica e importa</template>
+        <template #subtitle>Controlla il riepilogo prima di sostituire lo storico.</template>
+        <template #content><div class="space-y-4">
+            <Stepper value="3" linear><StepList><Step value="1">File</Step><Step value="2">Associazioni</Step><Step value="3">Conferma</Step></StepList></Stepper>
+            <div class="flex justify-end"><Button icon="pi pi-arrow-left" label="Modifica associazioni" severity="secondary" text @click="currentStep = csvMap?.unmappedTitles.length ? 'map' : 'select'" /></div>
 
-                    <Button icon="pi pi-question-circle" text rounded severity="secondary" />
-                </div>
-            </template>
-
-            <template #content>
-                <Stepper value="3" linear>
-                    <StepList>
-                        <Step value="1">File</Step>
-                        <Step value="2">Mapping</Step>
-                        <Step value="3">Conferma</Step>
-                    </StepList>
-                </Stepper>
-
-                <Message severity="warn" :closable="false" class="mb-3">
+                <Message severity="warn" :closable="false">
                     L'importazione sostituirà tutti i dati presenti con i dati di questo file.
                 </Message>
 
                 <Panel header="File selezionato" toggleable>
                     <template #icons>
-                        <Tag severity="success" value="workout_data" />
+                        <Tag severity="success" value="CSV Hevy" />
                     </template>
 
-                    <div class="flex justify-content-between w-full mb-2">
-                        <span class="text-color-secondary">Rows detected</span>
-                        <span class="font-semibold">67</span>
+                    <div class="flex justify-between w-full mb-2">
+                        <span class="text-color-secondary">Serie rilevate</span>
+                        <span class="font-semibold">{{ csvRawData?.length ?? 0 }}</span>
                     </div>
 
-                    <div class="flex justify-content-between w-full mb-2">
-                        <span class="text-color-secondary">Columns</span>
-                        <span class="font-semibold">18</span>
+                    <div class="flex justify-between w-full mb-2">
+                        <span class="text-color-secondary">Dimensione file</span>
+                        <span class="font-semibold">{{ csvFileStats ? `${(csvFileStats.size / 1024).toFixed(1)} KB` : '—' }}</span>
                     </div>
 
-                    <div class="flex justify-content-between w-full">
-                        <span class="text-color-secondary">Target table</span>
-                        <span class="font-semibold">Main_Database</span>
+                    <div class="flex justify-between w-full">
+                        <span class="text-color-secondary">Destinazione</span>
+                        <span class="font-semibold">Storico allenamenti</span>
                     </div>
                 </Panel>
 
@@ -232,7 +150,7 @@
                         <Column field="target" header="Database">
                             <template #body="{ data }">
                                 <span>{{savedExercises.find(ex => ex.id === data.id)?.name ||
-                                    createdExercisesByCsvTitle[data.name].alias || 'N/A'}}</span>
+                                    createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
                             </template>
                         </Column>
                         <Column header="Modalità">
@@ -246,44 +164,27 @@
 
                 <Divider />
 
-                <div class="flex justify-content-between mt-3">
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
                     <Button label="Modifica mapping" icon="pi pi-pencil" severity="secondary" outlined
                         @click="currentStep = 'map'" />
 
                     <Button label="Importa dati" icon="pi pi-upload" severity="success" @click="finalizeImport" />
                 </div>
-            </template>
-        </Card>
-    </div>
+        </div></template>
+    </Card>
 
     <!-- DONE DIV -->
-    <div v-if="currentStep === 'done'" class="import-page">
-        <Card class="import-card">
-            <template #title>
-                <div class="header">
-                    <div class="title-group">
-                        <Button icon="pi pi-arrow-left" text rounded severity="secondary"
-                            @click="currentStep = 'select'" />
-                        <span>Importazione completata</span>
-                    </div>
-
-                    <Button icon="pi pi-question-circle" text rounded severity="secondary" />
-                </div>
-            </template>
-
-            <template #content>
-                <h2>Importazione completata!</h2>
-                <p class="subtitle">
-                    I tuoi dati sono stati importati con successo.
-                </p>
-
-                <router-link to="/home">
-                    <Button label="Torna alla home" icon="pi pi-home" severity="success" />
-                </router-link>
-            </template>
-        </Card>
-
-    </div>
+    <Card v-if="currentStep === 'done'">
+        <template #title>Importazione completata</template>
+        <template #content>
+            <Message severity="success" :closable="false">Il tuo storico allenamenti è stato aggiornato con successo.</Message>
+            <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                    <Button label="Importa un altro file" icon="pi pi-plus" severity="secondary" outlined @click="currentStep = 'select'" />
+                    <router-link to="/home"><Button label="Torna alla dashboard" icon="pi pi-home" severity="success" /></router-link>
+            </div>
+        </template>
+    </Card>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -666,77 +567,3 @@ function toggleCustomExerciseDialog(b: boolean, csvName?: string) {
 }
 
 </script>
-
-<style scoped>
-.import-page {
-    display: flex;
-    justify-content: center;
-    padding: 2rem;
-    min-height: 100vh;
-}
-
-.import-card {
-    width: 100%;
-    max-width: 480px;
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.title-group {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.back-icon {
-    cursor: pointer;
-}
-
-h2 {
-    text-align: center;
-    margin-bottom: 0.5rem;
-}
-
-.subtitle {
-    text-align: center;
-    opacity: 0.8;
-    margin-bottom: 2rem;
-}
-
-.features {
-    margin-top: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.feature-card {
-    display: flex;
-    gap: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--p-surface-border);
-    border-radius: 0.75rem;
-}
-
-.feature-card i {
-    font-size: 1.25rem;
-    margin-top: 0.25rem;
-}
-
-.feature-card h4 {
-    margin: 0;
-    font-size: 0.95rem;
-}
-
-.feature-card p {
-    margin: 0.25rem 0 0;
-    opacity: 0.7;
-    font-size: 0.85rem;
-}
-</style>

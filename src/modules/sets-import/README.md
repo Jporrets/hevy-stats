@@ -5,7 +5,7 @@ This folder imports a Hevy workout CSV into the local SQLite database. The imple
 1. **Preparation:** read the file once, parse it, trim it, validate and convert every row, then resolve each CSV exercise title to an `exercises.id`.
 2. **Commit:** normalize the flat rows into the database hierarchy, then replace all workout data in one transaction.
 
-The UI entry point is `ImportData.vue`. Its flow is `getCsvRawData()` -> `mapCsvExercises()` -> user review/mapping -> `importCsv()`.
+The UI entry point is `ImportSets.vue`. Its flow is `getCsvRawData()` -> `mapCsvExercises()` -> user review/mapping -> `importCsv()`.
 
 ```mermaid
 flowchart LR
