@@ -15,14 +15,14 @@ export type EquipmentType =
     | 'Plate'
     | 'Resistance Band'
     | 'Suspension'
-    ;
+    ; // Note that if you ever change this, you should update the ImportSets custom exercise logic to allow it and formatters.ts.
 
 // Interfaces used for queries.
 export interface Exercise {
     id: number,
     name: string,
     alias?: string,
-    equipment: EquipmentType, // We currenlty DO enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field //RM comment if everything works
+    equipment: EquipmentType, // We currently DO enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field //RM comment if everything works
     video?: string,
     thumbnail?: string
 }
@@ -30,6 +30,12 @@ export interface Exercise {
 export interface Muscle {
     id: number,
     name: string
+}
+
+export interface ExerciseMuscles {
+    exerciseId: number,
+    muscleId: number,
+    role: "primary" | "secondary"
 }
 
 export interface Workout {

@@ -17,181 +17,221 @@
             <template #title>Seleziona il file di allenamento</template>
             <template #subtitle>Il file viene elaborato localmente e non lascia il tuo dispositivo.</template>
             <template #content>
-            <div class="space-y-6">
-                <div class="flex items-start gap-4">
-                    <i class="pi pi-cloud-upload text-xl"></i>
-                    <span>Seleziona il CSV esportato dall'app Hevy.</span>
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4">
+                        <i class="pi pi-cloud-upload text-xl"></i>
+                        <span>Seleziona il CSV esportato dall'app Hevy.</span>
+                    </div>
+                    <Button icon="pi pi-file-plus" label="Scegli file CSV" severity="info" size="large" class="w-full"
+                        @click="selectFile" />
+                    <Divider />
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <Panel header="Privato">
+                            <p>Elaborazione locale.</p>
+                        </Panel>
+                        <Panel header="Veloce">
+                            <p>Pronto in pochi istanti.</p>
+                        </Panel>
+                        <Panel header="Assistito">
+                            <p>Associa gli esercizi.</p>
+                        </Panel>
+                    </div>
                 </div>
-                <Button icon="pi pi-file-plus" label="Scegli file CSV" severity="info" size="large" class="w-full" @click="selectFile" />
-                <Divider />
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <Panel header="Privato"><p>Elaborazione locale.</p></Panel>
-                    <Panel header="Veloce"><p>Pronto in pochi istanti.</p></Panel>
-                    <Panel header="Assistito"><p>Associa gli esercizi.</p></Panel>
-                </div>
-            </div>
             </template>
         </Card>
 
         <Card v-if="currentStep == 'map' && csvMap">
             <template #title>Associa gli esercizi</template>
-            <template #subtitle>{{ csvMap.unmappedTitles.length }} {{ csvMap.unmappedTitles.length === 1 ? 'esercizio richiede' : 'esercizi richiedono' }} la tua conferma.</template>
+            <template #subtitle>{{ csvMap.unmappedTitles.length }} {{ csvMap.unmappedTitles.length === 1 ?
+                'esercizio richiede' : 'esercizi richiedono' }} la tua conferma.</template>
             <template #content>
-            <div class="space-y-4">
-                <Stepper value="2" linear><StepList><Step value="1">File</Step><Step value="2">Associazioni</Step><Step value="3">Conferma</Step></StepList></Stepper>
-                <div class="flex justify-end">
-                    <Button icon="pi pi-arrow-left" label="Cambia file" severity="secondary" text @click="currentStep = 'select'" />
+                <div class="space-y-4">
+                    <Stepper value="2" linear>
+                        <StepList>
+                            <Step value="1">File</Step>
+                            <Step value="2">Associazioni</Step>
+                            <Step value="3">Conferma</Step>
+                        </StepList>
+                    </Stepper>
+                    <div class="flex justify-end">
+                        <Button icon="pi pi-arrow-left" label="Cambia file" severity="secondary" text
+                            @click="currentStep = 'select'" />
+                    </div>
+                    <ProgressBar :value="progressValue" :show-value="true" />
+                    <Panel v-if="createdExercisesByCsvTitle && Object.keys(createdExercisesByCsvTitle).length"
+                        header="Esercizi creati">
+                        <div v-for="created in createdExercisesByCsvTitle" :key="created.csvName"
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2">
+                            <span>{{ created.csvName }} → {{ created.alias }}</span>
+                            <Tag severity="success" value="Creato" />
+                        </div>
+                    </Panel>
+                    <Panel v-for="exerciseToMap in csvMap.unmappedTitles" :key="exerciseToMap" :header="exerciseToMap">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <span>Seleziona l'esercizio corrispondente nel catalogo.</span>
+                            <TreeSelect v-model="selectedExerciseNodes[exerciseToMap]" selection-mode="single"
+                                :options="databaseExercisesToChooseFrom" filter filter-mode="lenient"
+                                placeholder="Seleziona l'esercizio" class="w-full sm:w-80">
+                                <template #header>Esercizi disponibili</template>
+                                <template #footer>
+                                    <div class="px-3 pt-1 pb-2"><Button label="Crea esercizio" severity="secondary" text
+                                            size="small" icon="pi pi-plus"
+                                            @click="toggleCustomExerciseDialog(true, exerciseToMap)" /></div>
+                                </template>
+                            </TreeSelect>
+                        </div>
+                    </Panel>
+
+                    <!-- Dialog modal -->
+                    <Dialog v-model:visible="isAddingNewExercise" modal header="Nuovo esercizio"
+                        :style="{ width: '25rem' }" @hide="toggleCustomExerciseDialog(false)">
+                        <div class="flex flex-col gap-5 pt-2">
+                            <IftaLabel>
+                                <InputText id="alias" v-model="customExerciseAlias" />
+                                <label for="alias">Nome</label>
+                            </IftaLabel>
+                            <IftaLabel>
+                                <Select inputId="equipmentSelect" :options="newExerciseEquipmentOptions"
+                                    optionLabel="label" optionValue="value" variant="filled"
+                                    v-model="customExerciseEquipment" />
+                                <label for="equipmentSelect">Equipaggiamento</label>
+                            </IftaLabel>
+                            <IftaLabel>
+                                <Select inputId="primaryMuscleSelect" :options="savedMuscles" optionLabel="name"
+                                    optionValue="id" variant="filled" v-model="customExercisePrimaryMuscle" />
+                                <label for="primaryMuscleSelect">Muscolo principale</label>
+                            </IftaLabel>
+                            <IftaLabel>
+                                <MultiSelect inputId="secondaryMuscleSelect"
+                                    :options="savedMuscles?.filter(m => m.id !== customExercisePrimaryMuscle)"
+                                    optionLabel="name" optionValue="id" variant="filled"
+                                    v-model="customExerciseSecondaryMuscle" />
+                                <label for="secondaryMuscleSelect">Muscoli secondari</label>
+                            </IftaLabel>
+
+                            <Button label="Crea e associa" icon="pi pi-check" @click="finalizeCustomExercise" />
+                        </div>
+                    </Dialog>
+
+                    <Button label="Continua alla verifica" icon="pi pi-arrow-right" icon-pos="right"
+                        :disabled="!canFinalize" @click="finalizeMappings" class="w-full" />
                 </div>
-                <ProgressBar :value="progressValue" :show-value="true" />
-                <Panel v-if="createdExercisesByCsvTitle && Object.keys(createdExercisesByCsvTitle).length" header="Esercizi creati">
-                    <div v-for="created in createdExercisesByCsvTitle" :key="created.csvName" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2">
-                        <span>{{ created.csvName }} → {{ created.alias }}</span><Tag severity="success" value="Creato" />
-                    </div>
-                </Panel>
-                <Panel v-for="exerciseToMap in csvMap.unmappedTitles" :key="exerciseToMap" :header="exerciseToMap">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <span>Seleziona l'esercizio corrispondente nel catalogo.</span>
-                        <TreeSelect v-model="selectedExerciseNodes[exerciseToMap]" selection-mode="single" :options="databaseExercisesToChooseFrom" filter filter-mode="lenient" placeholder="Seleziona l'esercizio" class="w-full sm:w-80">
-                            <template #header>Esercizi disponibili</template>
-                            <template #footer><div class="px-3 pt-1 pb-2"><Button label="Crea esercizio" severity="secondary" text size="small" icon="pi pi-plus" @click="toggleCustomExerciseDialog(true, exerciseToMap)" /></div></template>
-                        </TreeSelect>
-                    </div>
-                </Panel>
-
-                <!-- Dialog modal -->
-                <Dialog v-model:visible="isAddingNewExercise" modal header="Nuovo esercizio"
-                    :style="{ width: '25rem' }" @hide="toggleCustomExerciseDialog(false)">
-                    <div class="flex flex-col gap-5 pt-2">
-                    <IftaLabel>
-                        <InputText id="alias" v-model="customExerciseAlias" />
-                        <label for="alias">Nome</label>
-                    </IftaLabel>
-                    <IftaLabel>
-                        <Select inputId="equipmentSelect" :options="newExerciseEquipmentOptions" optionLabel="label"
-                            optionValue="value" variant="filled" v-model="customExerciseEquipment" />
-                        <label for="equipmentSelect">Equipaggiamento</label>
-                    </IftaLabel>
-                    <IftaLabel>
-                        <Select inputId="primaryMuscleSelect" :options="savedMuscles" optionLabel="name"
-                            optionValue="id" variant="filled" v-model="customExercisePrimaryMuscle" />
-                        <label for="primaryMuscleSelect">Muscolo principale</label>
-                    </IftaLabel>
-                    <IftaLabel>
-                        <MultiSelect inputId="secondaryMuscleSelect"
-                            :options="savedMuscles?.filter(m => m.id !== customExercisePrimaryMuscle)"
-                            optionLabel="name" optionValue="id" variant="filled"
-                            v-model="customExerciseSecondaryMuscle" />
-                        <label for="secondaryMuscleSelect">Muscoli secondari</label>
-                    </IftaLabel>
-
-                    <Button label="Crea e associa" icon="pi pi-check" @click="finalizeCustomExercise" />
-                    </div>
-                </Dialog>
-
-                <Button label="Continua alla verifica" icon="pi pi-arrow-right" icon-pos="right" :disabled="!canFinalize" @click="finalizeMappings" class="w-full" />
-            </div>
             </template>
         </Card>
 
-    <!-- CONFIRM DIV -->
-    <Card v-if="currentStep === 'review'">
-        <template #title>Verifica e importa</template>
-        <template #subtitle>Controlla il riepilogo prima di sostituire lo storico.</template>
-        <template #content><div class="space-y-4">
-            <Stepper value="3" linear><StepList><Step value="1">File</Step><Step value="2">Associazioni</Step><Step value="3">Conferma</Step></StepList></Stepper>
-            <div class="flex justify-end"><Button icon="pi pi-arrow-left" label="Modifica associazioni" severity="secondary" text @click="currentStep = csvMap?.unmappedTitles.length ? 'map' : 'select'" /></div>
+        <!-- CONFIRM DIV -->
+        <Card v-if="currentStep === 'review'">
+            <template #title>Verifica e importa</template>
+            <template #subtitle>Controlla il riepilogo prima di sostituire lo storico.</template>
+            <template #content>
+                <div class="space-y-4">
+                    <Stepper value="3" linear>
+                        <StepList>
+                            <Step value="1">File</Step>
+                            <Step value="2">Associazioni</Step>
+                            <Step value="3">Conferma</Step>
+                        </StepList>
+                    </Stepper>
+                    <div class="flex justify-end"><Button icon="pi pi-arrow-left" label="Modifica associazioni"
+                            severity="secondary" text
+                            @click="currentStep = csvMap?.unmappedTitles.length ? 'map' : 'select'" /></div>
 
-                <Message severity="warn" :closable="false">
-                    L'importazione sostituirà tutti i dati presenti con i dati di questo file.
-                </Message>
+                    <Message severity="warn" :closable="false">
+                        L'importazione sostituirà tutti i dati presenti con i dati di questo file.
+                    </Message>
 
-                <Panel header="File selezionato" toggleable>
-                    <template #icons>
-                        <Tag severity="success" value="CSV Hevy" />
-                    </template>
+                    <Panel header="File selezionato" toggleable>
+                        <template #icons>
+                            <Tag severity="success" value="CSV Hevy" />
+                        </template>
 
-                    <div class="flex justify-between w-full mb-2">
-                        <span class="text-color-secondary">Serie rilevate</span>
-                        <span class="font-semibold">{{ csvRawData?.length ?? 0 }}</span>
+                        <div class="flex justify-between w-full mb-2">
+                            <span class="text-color-secondary">Serie rilevate</span>
+                            <span class="font-semibold">{{ csvRawData?.length ?? 0 }}</span>
+                        </div>
+
+                        <div class="flex justify-between w-full mb-2">
+                            <span class="text-color-secondary">Dimensione file</span>
+                            <span class="font-semibold">{{ csvFileStats ? `${(csvFileStats.size / 1024).toFixed(1)} KB`
+                                : '—' }}</span>
+                        </div>
+
+                        <div class="flex justify-between w-full">
+                            <span class="text-color-secondary">Destinazione</span>
+                            <span class="font-semibold">Storico allenamenti</span>
+                        </div>
+                    </Panel>
+
+                    <Panel header="Mapping esercizi" toggleable class="mt-3">
+                        <DataTable :value="Object.entries(finalResolvedMap).map(([name, id]) => ({ name, id })).sort((a, b) => {
+                            const pa = selectedExerciseNodes[a.name]
+                                ? 0
+                                : createdExercisesByCsvTitle[a.name]
+                                    ? 1
+                                    : 2
+
+                            const pb = selectedExerciseNodes[b.name]
+                                ? 0
+                                : createdExercisesByCsvTitle[b.name]
+                                    ? 1
+                                    : 2
+
+                            return pa - pb
+                        })" size="small" scrollable scrollHeight="220px" removableSort>
+                            <Column field="name" header="CSV" sortable>
+                                <template #body="{ data }">
+                                    <span>{{ data.name }}</span>
+                                </template>
+                            </Column>
+                            <Column field="target" header="Database">
+                                <template #body="{ data }">
+                                    <span>{{savedExercises.find(ex => ex.id === data.id)?.name ||
+                                        createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
+                                </template>
+                            </Column>
+                            <Column header="Modalità">
+                                <template #body="{ data }">
+                                    <Tag :severity="selectedExerciseNodes[data.name] ? 'warn' : createdExercisesByCsvTitle[data.name] ? 'info' : 'success'"
+                                        :value="selectedExerciseNodes[data.name] ? 'Linkato' : createdExercisesByCsvTitle[data.name] ? 'Custom' : 'Auto'" />
+                                </template>
+                            </Column>
+                        </DataTable>
+                    </Panel>
+
+                    <Divider />
+
+                    <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+                        <Button label="Modifica mapping" icon="pi pi-pencil" severity="secondary" outlined
+                            @click="currentStep = 'map'" />
+
+                        <Button label="Importa dati" icon="pi pi-upload" severity="success" @click="finalizeImport" />
                     </div>
-
-                    <div class="flex justify-between w-full mb-2">
-                        <span class="text-color-secondary">Dimensione file</span>
-                        <span class="font-semibold">{{ csvFileStats ? `${(csvFileStats.size / 1024).toFixed(1)} KB` : '—' }}</span>
-                    </div>
-
-                    <div class="flex justify-between w-full">
-                        <span class="text-color-secondary">Destinazione</span>
-                        <span class="font-semibold">Storico allenamenti</span>
-                    </div>
-                </Panel>
-
-                <Panel header="Mapping esercizi" toggleable class="mt-3">
-                    <DataTable :value="Object.entries(finalResolvedMap).map(([name, id]) => ({ name, id })).sort((a, b) => {
-                        const pa = selectedExerciseNodes[a.name]
-                            ? 0
-                            : createdExercisesByCsvTitle[a.name]
-                                ? 1
-                                : 2
-
-                        const pb = selectedExerciseNodes[b.name]
-                            ? 0
-                            : createdExercisesByCsvTitle[b.name]
-                                ? 1
-                                : 2
-
-                        return pa - pb
-                    })" size="small" scrollable scrollHeight="220px" removableSort>
-                        <Column field="name" header="CSV" sortable>
-                            <template #body="{ data }">
-                                <span>{{ data.name }}</span>
-                            </template>
-                        </Column>
-                        <Column field="target" header="Database">
-                            <template #body="{ data }">
-                                <span>{{savedExercises.find(ex => ex.id === data.id)?.name ||
-                                    createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
-                            </template>
-                        </Column>
-                        <Column header="Modalità">
-                            <template #body="{ data }">
-                                <Tag :severity="selectedExerciseNodes[data.name] ? 'warn' : createdExercisesByCsvTitle[data.name] ? 'info' : 'success'"
-                                    :value="selectedExerciseNodes[data.name] ? 'Linkato' : createdExercisesByCsvTitle[data.name] ? 'Custom' : 'Auto'" />
-                            </template>
-                        </Column>
-                    </DataTable>
-                </Panel>
-
-                <Divider />
-
-                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
-                    <Button label="Modifica mapping" icon="pi pi-pencil" severity="secondary" outlined
-                        @click="currentStep = 'map'" />
-
-                    <Button label="Importa dati" icon="pi pi-upload" severity="success" @click="finalizeImport" />
                 </div>
-        </div></template>
-    </Card>
+            </template>
+        </Card>
 
-    <!-- DONE DIV -->
-    <Card v-if="currentStep === 'done'">
-        <template #title>Importazione completata</template>
-        <template #content>
-            <Message severity="success" :closable="false">Il tuo storico allenamenti è stato aggiornato con successo.</Message>
-            <div class="flex flex-col sm:flex-row gap-3 mt-5">
-                    <Button label="Importa un altro file" icon="pi pi-plus" severity="secondary" outlined @click="currentStep = 'select'" />
-                    <router-link to="/home"><Button label="Torna alla dashboard" icon="pi pi-home" severity="success" /></router-link>
-            </div>
-        </template>
-    </Card>
-</div>
+        <!-- DONE DIV -->
+        <Card v-if="currentStep === 'done'">
+            <template #title>Importazione completata</template>
+            <template #content>
+                <Message severity="success" :closable="false">Il tuo storico allenamenti è stato aggiornato con
+                    successo.</Message>
+                <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                    <Button label="Importa un altro file" icon="pi pi-plus" severity="secondary" outlined
+                        @click="currentStep = 'select'" />
+                    <router-link to="/home"><Button label="Torna alla dashboard" icon="pi pi-home"
+                            severity="success" /></router-link>
+                </div>
+            </template>
+        </Card>
+    </div>
 </template>
 
 <script setup lang="ts">
 import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/sets-import/csvImportService.ts";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getExercisesWithoutAlias, updateExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
-import { retrieveMuscles, retrieveExercises } from "../repositories/retrieves.ts";
+import { retrieveMuscles, retrieveRawExercises } from "../repositories/retrieves.ts";
 import { Muscle, Exercise } from "../types/dbTypes.ts";
 import { NewExercise, EquipmentType } from "../types/dbTypes.ts";
 import useAppToast from '../services/toastService.ts';
@@ -204,7 +244,7 @@ import {
 // onMounted
 onMounted(async () => {
     savedMuscles.value = await retrieveMuscles()
-    savedExercises.value = await retrieveExercises()
+    savedExercises.value = await retrieveRawExercises()
 })
 
 // General vars

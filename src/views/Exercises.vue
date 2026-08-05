@@ -1,196 +1,525 @@
-<!--
-  ESERCIZI VIEW
-  Sources:
-  - Exercises list: retrieves.ts (or a new exercise listing repo)
-  - e1rm(exerciseId) → { e1RMepley, e1RMbrzycki, e1RMlombardi, e1RMrpe }
-  - prsUntil(null, exerciseId) → { pr_type: 'weight'|'volume'|'reps', pr_value, achieved_at }
-  - volumeLoadExercise(exerciseId, startDate, endDate) → total_volume_load for a period
-  - bestSetForReps(exerciseId) → rep-by-rep PRs
-  On row click → exercise detail panel (charts, PR history)
--->
 <template>
-  <div class="max-w-7xl mx-auto space-y-6">
-
-    <!-- Header + Filters -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-semibold text-white tracking-tight">Esercizi</h2>
-        <p class="text-sm text-slate-400 mt-0.5">Progressione, PR ed e1RM per esercizio</p>
-      </div>
-      <div class="flex gap-3 flex-wrap">
-        <div class="relative">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cerca esercizio..."
-            class="pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 w-56 transition-all"
-          >
-        </div>
-        <select v-model="filterMuscle" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-300 focus:outline-none focus:border-blue-500 cursor-pointer">
-          <option value="">Tutti i muscoli</option>
-          <option value="petto">Petto</option>
-          <option value="schiena">Schiena</option>
-          <option value="gambe">Gambe</option>
-          <option value="spalle">Spalle</option>
-          <option value="braccia">Braccia</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Exercises Table -->
-    <div class="bg-slate-800 border border-slate-700/60 rounded-xl overflow-hidden shadow-sm">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b border-slate-700 text-xs text-slate-400 uppercase tracking-wider">
-              <th class="px-5 py-3.5 text-left font-semibold">Esercizio</th>
-              <th class="px-5 py-3.5 text-left font-semibold">Gruppo Muscolare</th>
-              <th class="px-5 py-3.5 text-right font-semibold">PR Peso</th>
-              <th class="px-5 py-3.5 text-right font-semibold">e1RM (Epley)</th>
-              <th class="px-5 py-3.5 text-right font-semibold">PR Volume</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-700/40">
-            <tr
-              v-for="ex in filteredExercises"
-              :key="ex.id"
-              class="hover:bg-slate-700/25 transition-colors cursor-pointer"
-              @click="selectedExercise = ex"
-            >
-              <td class="px-5 py-3.5">
-                <p class="font-medium text-white">{{ ex.name }}</p>
-                <p class="text-xs text-slate-500 mt-0.5">{{ ex.equipment }}</p>
-              </td>
-              <td class="px-5 py-3.5 text-slate-300">{{ ex.primaryMuscle }}</td>
-              <!-- prsUntil(null, ex.id) → pr_type='weight' pr_value -->
-              <td class="px-5 py-3.5 text-right font-semibold text-white">{{ ex.prWeight }}</td>
-              <!-- e1rm(ex.id).e1RMepley -->
-              <td class="px-5 py-3.5 text-right text-blue-400 font-medium">{{ ex.e1rm }}</td>
-              <!-- prsUntil(null, ex.id) → pr_type='volume' pr_value -->
-              <td class="px-5 py-3.5 text-right text-slate-300">{{ ex.prVolume }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Exercise Detail Panel (shown on row click) -->
-    <div v-if="selectedExercise" class="bg-slate-800 border border-slate-700/60 rounded-xl overflow-hidden shadow-sm">
-      <div class="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
+  <main class="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:p-6">
+    <Toolbar>
+      <template #start>
         <div>
-          <h3 class="text-base font-semibold text-white">{{ selectedExercise.name }}</h3>
-          <p class="text-xs text-slate-400 mt-0.5">{{ selectedExercise.primaryMuscle }} · {{ selectedExercise.equipment }}</p>
+          <h1 class="text-2xl font-semibold tracking-tight">Esercizi</h1>
+          <p class="mt-1 text-sm text-muted-color">
+            Record personali e progressione per esercizio
+          </p>
         </div>
-        <button @click="selectedExercise = null" class="text-slate-400 hover:text-white transition-colors cursor-pointer p-1">
-          <i class="pi pi-times text-sm"></i>
-        </button>
-      </div>
+      </template>
 
-      <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- PR Card -->
-        <!-- prsUntil(null, exerciseId) -->
-        <div class="space-y-3">
-          <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Record Personali</h4>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/40">
-              <p class="text-xs text-slate-400 mb-1">Peso Max</p>
-              <p class="text-lg font-bold text-white">{{ selectedExercise.prWeight }}</p>
+      <template #end>
+        <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <IconField class="w-full sm:w-72">
+            <InputIcon class="pi pi-search" />
+            <InputText v-model="searchQuery" class="w-full" placeholder="Cerca esercizio..."
+              aria-label="Cerca esercizio" />
+          </IconField>
+
+          <Select v-model="filterMuscle" :options="muscleOptions" class="w-full sm:w-56" placeholder="Tutti i muscoli"
+            show-clear aria-label="Filtra per muscolo primario" />
+        </div>
+      </template>
+    </Toolbar>
+
+    <DataTable v-model:selection="selectedExercise" :value="filteredExercises" :loading="isLoading" data-key="id"
+      selection-mode="single" row-hover paginator :rows="10" :rows-per-page-options="[10, 25, 50]"
+      paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+      current-page-report-template="{first}-{last} di {totalRecords}" scrollable table-style="min-width: 48rem"
+      @row-select="openExerciseDetails($event.data)">
+      <template #header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-medium">Catalogo esercizi</span>
+            <Badge :value="filteredExercises.length" severity="secondary" />
+          </div>
+
+          <Button v-if="hasActiveFilters" label="Azzera filtri" icon="pi pi-filter-slash" severity="secondary"
+            variant="text" size="small" @click="clearFilters" />
+        </div>
+      </template>
+
+      <Column field="name" header="Esercizio" frozen style="min-width: 18rem">
+        <template #body="{ data }">
+          <span class="font-semibold">
+            {{ displayExerciseName(data) }}
+          </span>
+        </template>
+      </Column>
+
+      <Column field="primaryMuscle" header="Muscolo primario" style="min-width: 12rem">
+        <template #body="{ data }">
+          <span>{{ data.primaryMuscle }}</span>
+        </template>
+      </Column>
+
+      <Column header="Record" style="min-width: 16rem">
+        <template #body="{ data }">
+          <div v-if="data.prWeight != null || data.prVolume != null" class="record-cell">
+            <div v-if="data.prWeight != null" class="record-value">
+              <span>Peso</span>
+              <strong>{{ formatKg(data.prWeight) }}</strong>
             </div>
-            <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/40">
-              <p class="text-xs text-slate-400 mb-1">Volume Max</p>
-              <p class="text-lg font-bold text-white">{{ selectedExercise.prVolume }}</p>
+            <div v-if="data.prVolume != null" class="record-value">
+              <span>Volume set</span>
+              <strong>{{ formatKg(data.prVolume) }}</strong>
             </div>
           </div>
-          <!-- e1rm() - all formulas -->
-          <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider pt-2">1RM Stimato</h4>
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-slate-400">Epley</span>
-              <span class="text-white font-medium">{{ selectedExercise.e1rm }}</span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-slate-400">Brzycki</span>
-              <span class="text-white font-medium">{{ selectedExercise.e1rmBrzycki }}</span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-slate-400">Lombardi</span>
-              <span class="text-white font-medium">{{ selectedExercise.e1rmLombardi }}</span>
+
+          <div v-else-if="data.prReps != null" class="record-cell">
+            <div class="record-value">
+              <span>Ripetizioni</span>
+              <strong>{{ formatReps(data.prReps) }}</strong>
             </div>
           </div>
-        </div>
 
-        <!-- bestSetForReps chart -->
-        <!-- bestSetForReps(exerciseId) → reps, weight_kg per rep count -->
-        <div class="lg:col-span-2">
-          <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Miglior Set per Ripetizioni</h4>
-          <BestSetForRepsChart :exerciseId="selectedExercise.id" />
-        </div>
-      </div>
-    </div>
+          <span v-else class="text-sm text-muted-color">Nessun record</span>
+        </template>
+      </Column>
 
-  </div>
+      <Column header="e1RM" style="min-width: 8rem">
+        <template #body="{ data }">
+          <span v-if="data.e1rmEpley != null && data.e1rmEpley > 0" class="font-semibold tabular-nums">
+            {{ formatKg(data.e1rmEpley) }}
+          </span>
+          <span v-else class="text-muted-color">—</span>
+        </template>
+      </Column>
+
+      <Column header="" frozen align-frozen="right" style="width: 4rem">
+        <template #body="{ data }">
+          <Button icon="pi pi-chart-line" rounded variant="text" aria-label="Apri dettagli esercizio"
+            @click.stop="openExerciseDetails(data)" />
+        </template>
+      </Column>
+
+      <template #empty>
+        <div class="flex flex-col items-center gap-3 py-12 text-center">
+          <i class="pi pi-search text-3xl text-muted-color" aria-hidden="true" />
+          <div>
+            <p class="font-medium">Nessun esercizio trovato</p>
+            <p class="mt-1 text-sm text-muted-color">
+              Modifica la ricerca o rimuovi il filtro muscolare.
+            </p>
+          </div>
+          <Button v-if="hasActiveFilters" label="Azzera filtri" icon="pi pi-filter-slash" severity="secondary"
+            @click="clearFilters" />
+        </div>
+      </template>
+    </DataTable>
+
+    <Drawer v-model:visible="detailsVisible" position="right" class="!w-full md:!w-[44rem] xl:!w-[56rem]" block-scroll
+      @hide="onDetailsClosed">
+      <template #header>
+        <h2 v-if="selectedExercise" class="truncate pr-2 text-xl font-semibold">
+          {{ displayExerciseName(selectedExercise) }}
+        </h2>
+      </template>
+
+      <Tabs v-if="selectedExercise" value="overview">
+        <TabList>
+          <Tab value="overview">Panoramica</Tab>
+          <Tab v-if="selectedExercise.prWeight != null" value="reps">Miglior set per reps</Tab>
+        </TabList>
+
+        <TabPanels>
+          <TabPanel value="overview">
+            <div class="flex flex-col gap-5 pt-2">
+              <Panel header="Dettagli esercizio">
+                <div class="grid gap-5"
+                  :class="selectedExercise.thumbnail ? 'md:grid-cols-[minmax(0,1fr)_15rem]' : 'md:grid-cols-1'">
+                  <dl class="exercise-details">
+                    <div class="detail-row">
+                      <dt>Muscolo primario</dt>
+                      <dd>{{ selectedExercise.primaryMuscle }}</dd>
+                    </div>
+
+                    <div v-if="selectedExercise.equipment" class="detail-row">
+                      <dt>Attrezzatura</dt>
+                      <dd>{{ formatEquipment(selectedExercise.equipment) }}</dd>
+                    </div>
+
+                    <div class="detail-row detail-row-stacked">
+                      <dt>Muscoli secondari</dt>
+                      <dd v-if="selectedExercise.secondaryMuscles.length" class="flex flex-wrap gap-2">
+                        <Chip v-for="muscle in selectedExercise.secondaryMuscles" :key="muscle" :label="muscle" />
+                      </dd>
+                      <dd v-else class="text-muted-color">Nessuno</dd>
+                    </div>
+                  </dl>
+
+                  <Image v-if="selectedExercise.thumbnail" :src="selectedExercise.thumbnail"
+                    :alt="`Thumbnail di ${displayExerciseName(selectedExercise)}`" preview
+                    image-class="max-h-56 w-full rounded-lg object-cover" />
+                </div>
+              </Panel>
+
+              <section aria-labelledby="personal-records-heading">
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h3 id="personal-records-heading" class="font-semibold">Record personali</h3>
+                    <p class="mt-1 text-sm text-muted-color">
+                      <template v-if="selectedExercise.prWeight != null || selectedExercise.prVolume != null">
+                        Migliori prestazioni con carico esterno
+                      </template>
+                      <template v-else-if="selectedExercise.prReps != null">
+                        Migliore prestazione a ripetizioni
+                      </template>
+                      <template v-else>
+                        Nessun record disponibile per questo esercizio
+                      </template>
+                    </p>
+                  </div>
+                </div>
+
+                <div v-if="selectedExercise.prWeight != null || selectedExercise.prVolume != null"
+                  class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Card v-if="selectedExercise.prWeight != null">
+                    <template #content>
+                      <div class="stat-card-content">
+                        <i class="pi pi-trophy" aria-hidden="true" />
+                        <div>
+                          <p class="text-sm text-muted-color">Peso massimo</p>
+                          <p class="mt-1 text-xl font-semibold tabular-nums">
+                            {{ formatKg(selectedExercise.prWeight) }}
+                          </p>
+                        </div>
+                      </div>
+                    </template>
+                  </Card>
+
+                  <Card v-if="selectedExercise.prVolume != null">
+                    <template #content>
+                      <div class="stat-card-content">
+                        <i class="pi pi-chart-bar" aria-hidden="true" />
+                        <div>
+                          <p class="text-sm text-muted-color">Volume massimo in un set</p>
+                          <p class="mt-1 text-xl font-semibold tabular-nums">
+                            {{ formatKg(selectedExercise.prVolume) }}
+                          </p>
+                        </div>
+                      </div>
+                    </template>
+                  </Card>
+                </div>
+
+                <Card v-else-if="selectedExercise.prReps != null">
+                  <template #content>
+                    <div class="stat-card-content">
+                      <i class="pi pi-repeat" aria-hidden="true" />
+                      <div>
+                        <p class="text-sm text-muted-color">Ripetizioni massime</p>
+                        <p class="mt-1 text-xl font-semibold tabular-nums">
+                          {{ formatReps(selectedExercise.prReps) }}
+                        </p>
+                      </div>
+                    </div>
+                  </template>
+                </Card>
+
+                <Card v-else>
+                  <template #content>
+                    <div class="empty-state-card">
+                      <i class="pi pi-minus-circle" aria-hidden="true" />
+                      <div>
+                        <p class="font-medium">Nessun record registrato</p>
+                        <p class="mt-1 text-sm text-muted-color">
+                          I record appariranno quando saranno disponibili set compatibili.
+                        </p>
+                      </div>
+                    </div>
+                  </template>
+                </Card>
+              </section>
+
+              <template
+                v-if="(selectedExercise.e1rmEpley != null && selectedExercise.e1rmEpley > 0) || (selectedExercise.e1rmBrzycki != null && selectedExercise.e1rmBrzycki > 0) || (selectedExercise.e1rmLombardi != null && selectedExercise.e1rmLombardi > 0) || (selectedExercise.e1rmRpe != null && selectedExercise.e1rmRpe > 0)">
+                <Divider />
+
+                <section aria-labelledby="estimated-one-rep-max-heading">
+                  <div class="mb-3">
+                    <h3 id="estimated-one-rep-max-heading" class="font-semibold">
+                      1RM stimato
+                    </h3>
+                    <p class="mt-1 text-sm text-muted-color">
+                      Stime disponibili per esercizi con set pesati compatibili.
+                    </p>
+                  </div>
+
+                  <Card>
+                    <template #content>
+                      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="metric-row">
+                          <dt>Epley</dt>
+                          <dd>{{ selectedExercise.e1rmEpley != null && selectedExercise.e1rmEpley > 0
+                            ? formatKg(selectedExercise.e1rmEpley) : '—' }}</dd>
+                        </div>
+                        <div class="metric-row">
+                          <dt>Brzycki</dt>
+                          <dd>{{ selectedExercise.e1rmBrzycki != null && selectedExercise.e1rmBrzycki > 0
+                            ? formatKg(selectedExercise.e1rmBrzycki) : '—' }}</dd>
+                        </div>
+                        <div class="metric-row">
+                          <dt>Lombardi</dt>
+                          <dd>{{ selectedExercise.e1rmLombardi != null && selectedExercise.e1rmLombardi > 0
+                            ? formatKg(selectedExercise.e1rmLombardi) : '—' }}</dd>
+                        </div>
+                        <div class="metric-row">
+                          <dt>RPE</dt>
+                          <dd>{{ selectedExercise.e1rmRpe != null && selectedExercise.e1rmRpe > 0
+                            ? formatKg(selectedExercise.e1rmRpe) : '—' }}</dd>
+                        </div>
+                      </dl>
+                    </template>
+                  </Card>
+                </section>
+              </template>
+            </div>
+          </TabPanel>
+
+          <TabPanel v-if="selectedExercise.prWeight != null" value="reps">
+            <div class="pt-2">
+              <div class="mb-4">
+                <h3 class="font-semibold">Miglior peso per numero di ripetizioni</h3>
+                <p class="mt-1 text-sm text-muted-color">
+                  Miglior peso registrato per ciascun numero di ripetizioni.
+                </p>
+              </div>
+
+              <Card>
+                <template #content>
+                  <BestSetForRepsChart :exercise-id="selectedExercise.id" />
+                </template>
+              </Card>
+            </div>
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
+    </Drawer>
+  </main>
 </template>
 
+
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import BestSetForRepsChart from '../components/BestSetForRepsChart.vue';
+import { retrieveEnrichedExercises } from '../repositories/retrieves.ts';
+import type { EnrichedExercises } from '../types/frontendTypes.ts';
+import { formatKg, formatReps, formatEquipment } from '../utils/formatters.ts';
+
+import {
+  Badge, Button, Card, Chip, Column, DataTable, Divider, Drawer, IconField, Image, InputIcon, InputText, Panel, Select, Tab, TabList, TabPanels, TabPanel, Tabs, Toolbar
+} from 'primevue';
+import { e1rm, prsUntil } from '../repositories/strenghtAnalysisRepository.ts';
+
+
+/**
+ * UI-only shape. The page still retrieves EnrichedExercises; populate the
+ * optional statistics with the existing PR/e1RM transformations in your script.
+ */
+type ExerciseRow = EnrichedExercises &
+  Partial<{
+    prWeight: number | null;
+    prReps: number | null;
+    prVolume: number | null;
+    e1rmEpley: number | null;
+    e1rmBrzycki: number | null;
+    e1rmLombardi: number | null;
+    e1rmRpe: number | null;
+  }>;
+
+// Vars
 
 const searchQuery = ref('');
-const filterMuscle = ref('');
-const selectedExercise = ref<(typeof mockExercises[0]) | null>(null);
+const filterMuscle = ref<string | null>(null);
+const selectedExercise = ref<ExerciseRow | null>(null);
+const detailsVisible = ref(false);
+const isLoading = ref(false); // should it be true at init?
+const exercises = ref<EnrichedExercises[]>([]); // Raw Exercises Data, no stats present yet.
 
-// TODO: Replace with DB-fetched exercise list joined with:
-// - prsUntil(null, exerciseId) for PR data (pr_type, pr_value)
-// - e1rm(exerciseId) for estimated 1RM values
-// exercise.id must map to the exercises table primary key
-const mockExercises = [
-  {
-    id: 1, name: 'Squat', primaryMuscle: 'Quadricipiti', equipment: 'Bilanciere',
-    prWeight: '142 kg',     // prsUntil(null, 1) where pr_type='weight'
-    prVolume: '1.136 kg',   // prsUntil(null, 1) where pr_type='volume'
-    e1rm: '155 kg',         // e1rm(1).e1RMepley
-    e1rmBrzycki: '153 kg',  // e1rm(1).e1RMbrzycki
-    e1rmLombardi: '149 kg', // e1rm(1).e1RMlombardi
-  },
-  {
-    id: 2, name: 'Panca Piana', primaryMuscle: 'Petto', equipment: 'Bilanciere',
-    prWeight: '100 kg',
-    prVolume: '700 kg',
-    e1rm: '108 kg',
-    e1rmBrzycki: '107 kg',
-    e1rmLombardi: '104 kg',
-  },
-  {
-    id: 3, name: 'Stacco da Terra', primaryMuscle: 'Femorali / Schiena', equipment: 'Bilanciere',
-    prWeight: '180 kg',
-    prVolume: '1.440 kg',
-    e1rm: '195 kg',
-    e1rmBrzycki: '193 kg',
-    e1rmLombardi: '190 kg',
-  },
-  {
-    id: 4, name: 'Military Press', primaryMuscle: 'Spalle', equipment: 'Bilanciere',
-    prWeight: '72 kg',
-    prVolume: '432 kg',
-    e1rm: '79 kg',
-    e1rmBrzycki: '78 kg',
-    e1rmLombardi: '76 kg',
-  },
-  {
-    id: 5, name: 'Trazioni', primaryMuscle: 'Dorsali', equipment: 'Bodyweight',
-    prWeight: '—',
-    prVolume: '—',
-    e1rm: '—',
-    e1rmBrzycki: '—',
-    e1rmLombardi: '—',
-  },
-];
-
-const filteredExercises = computed(() =>
-  mockExercises.filter(ex =>
-    ex.name.toLowerCase().includes(searchQuery.value.toLowerCase()) &&
-    (filterMuscle.value === '' || ex.primaryMuscle.toLowerCase().includes(filterMuscle.value))
-  )
+const muscleOptions = computed(() =>
+  [...new Set(exercises.value.map((exercise) => exercise.primaryMuscle))].sort((a, b) =>
+    a.localeCompare(b, 'it'),
+  ),
 );
+const exerciseRows = ref<ExerciseRow[]>([]);
+
+
+// onMounted
+
+onMounted(async () => {
+  isLoading.value = true;
+
+  try {
+    exercises.value = await retrieveEnrichedExercises();
+    await computeExerciseData();
+  } finally {
+    isLoading.value = false;
+  }
+});
+
+// Scripts
+
+async function computeExerciseData() {
+  // Get all ids present
+  const exerciseIds = exercises.value.map((e) => e.id);
+
+  // 
+  const e1rms = await e1rm(exerciseIds);
+  const prs = await prsUntil(exerciseIds);
+
+  // Map the data to a new array of ExerciseRow objects
+  exerciseRows.value = exercises.value.map((exercise) => {
+    const e1rmData = e1rms.find((e) => e.exercise_id === exercise.id);
+
+    const prWeight = prs.find(
+      (p) => p.exercise_id === exercise.id && p.pr_type === "weight"
+    );
+
+    const prReps = prs.find(
+      (p) => p.exercise_id === exercise.id && p.pr_type === "reps"
+    );
+
+    const prVolume = prs.find(
+      (p) => p.exercise_id === exercise.id && p.pr_type === "volume"
+    );
+
+    return {
+      ...exercise,
+      prWeight: prWeight?.pr_value ?? null,
+      prReps: prReps?.pr_value ?? null,
+      prVolume: prVolume?.pr_value ?? null,
+      e1rmEpley: e1rmData?.e1RMepley ?? null,
+      e1rmBrzycki: e1rmData?.e1RMbrzycki ?? null,
+      e1rmLombardi: e1rmData?.e1RMlombardi ?? null,
+      e1rmRpe: e1rmData?.e1RMrpe ?? null,
+    };
+  });
+}
+
+
+
+// Functions & Vars for page control
+
+const filteredExercises = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase('it');
+
+  return exerciseRows.value.filter((exercise) => {
+    const visibleName = displayExerciseName(exercise).toLocaleLowerCase('it');
+    const matchesQuery = !query || visibleName.includes(query);
+    const matchesMuscle = !filterMuscle.value || exercise.primaryMuscle === filterMuscle.value;
+
+    return matchesQuery && matchesMuscle;
+  });
+});
+
+const hasActiveFilters = computed(
+  () => searchQuery.value.trim().length > 0 || filterMuscle.value !== null,
+);
+
+function displayExerciseName(exercise: EnrichedExercises) {
+  return exercise.alias?.trim() || exercise.name;
+}
+
+function openExerciseDetails(exercise: ExerciseRow) {
+  selectedExercise.value = exercise;
+  detailsVisible.value = true;
+}
+
+function onDetailsClosed() {
+  selectedExercise.value = null;
+}
+
+function clearFilters() {
+  searchQuery.value = '';
+  filterMuscle.value = null;
+}
+
 </script>
+
+<style scoped>
+:deep(.p-datatable-tbody > tr) {
+  cursor: pointer;
+}
+
+.record-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.record-value {
+  display: flex;
+  min-width: 5.5rem;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.record-value span {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+}
+
+.record-value strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.exercise-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.detail-row dt,
+.metric-row dt {
+  color: var(--p-text-muted-color);
+}
+
+.detail-row dd,
+.metric-row dd {
+  font-weight: 600;
+}
+
+.detail-row-stacked {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.stat-card-content,
+.empty-state-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.stat-card-content>i {
+  margin-top: 0.25rem;
+  color: var(--p-primary-color);
+}
+
+.empty-state-card>i {
+  margin-top: 0.25rem;
+  color: var(--p-text-muted-color);
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.metric-row dd {
+  font-variant-numeric: tabular-nums;
+}
+</style>

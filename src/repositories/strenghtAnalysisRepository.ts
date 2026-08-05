@@ -1,4 +1,4 @@
-// This repository is responsible for estimated 1-rep max analysis, more generally strengh progession specific analysis on specific exercises or muscles.
+// This repository is responsible for estimated 1-rep max analysis, more generally strength progression specific analysis on specific exercises or muscles.
 import getDb from '../database/db'
 import { SetType } from '../types/dbTypes';
 
@@ -11,7 +11,7 @@ import { SetType } from '../types/dbTypes';
 // ----------------- PR SYSTEM -----------------
 
 /**
- * This function runs an estimation of 1-rep max strenght for the given exercise.
+ * This function runs an estimation of 1-rep max strenght for the given exercises.
  * The e1rm is estimated indirectly using repetition testing on submax loads. Studies demonstrate that the estimation is somewhat reasonable.
  * 
  * The estimation is based on three common transformations: Epley (epl), Brzycki (Brz), and Lombardi (lbd).
@@ -22,21 +22,31 @@ import { SetType } from '../types/dbTypes';
  * - e1RMlombardi = w*(r^0.1)
  * - e1RMrpe = w * (1 + (r + RIR)/30) with RIR = 10 - RPE
  * 
- * The sql query looks for sets filtering by a given exercise. Moreover:
+ * The sql query looks for sets filtering by the given exercises. Moreover:
  * - weight > 0 and non null
  * - reps between 1 and 9 (inclusive)
  * - only "normal" and "failure" set_types are considered
  * - in the case of a tie: 1/ weight wins 2/ if weight is the same latest wins 3/ highest id wins.
  * 
- * @param exerciseId
+ * @param exerciseIds
  * @returns Object containing best estimates for every transformation, they default to 0 for if set are not found.
  */
-export async function e1rm(exerciseId: number, upperBoundDate: string | null = null) {
+export async function e1rm(exerciseIds: number[], upperBoundDate: string | null = null) {
+    if (exerciseIds.length === 0) {
+        return [];
+    }
+
     const db = await getDb();
+
+    const exerciseIdPlaceholders = exerciseIds
+        .map((_, index) => `$${index + 1}`)
+        .join(", ");
+    const upperBoundDatePlaceholder = `$${exerciseIds.length + 1}`;
 
     const e1RMquery = `
             WITH ranked_sets AS (
                 SELECT
+                    we.exercise_id,
                     s.id AS set_id,
                     s.weight_kg,
                     s.reps,
@@ -45,7 +55,7 @@ export async function e1rm(exerciseId: number, upperBoundDate: string | null = n
                     w.start_time,
 
                     ROW_NUMBER() OVER (
-                        PARTITION BY s.reps
+                        PARTITION BY we.exercise_id, s.reps
                         ORDER BY
                             s.weight_kg DESC,
                             w.start_time DESC,
@@ -61,8 +71,8 @@ export async function e1rm(exerciseId: number, upperBoundDate: string | null = n
                     ON w.id = we.workout_id
 
                 WHERE
-                    we.exercise_id = $1
-                    AND ($2 IS NULL OR w.start_time < $2)
+                    we.exercise_id IN (${exerciseIdPlaceholders})
+                    AND (${upperBoundDatePlaceholder} IS NULL OR w.start_time < ${upperBoundDatePlaceholder})
                     AND s.weight_kg IS NOT NULL
                     AND s.weight_kg > 0
                     AND s.reps BETWEEN 1 AND 9
@@ -70,6 +80,7 @@ export async function e1rm(exerciseId: number, upperBoundDate: string | null = n
             )
 
             SELECT
+                exercise_id,
                 set_id,
                 reps,
                 weight_kg,
@@ -81,32 +92,59 @@ export async function e1rm(exerciseId: number, upperBoundDate: string | null = n
 
             WHERE performance_rank = 1
 
-            ORDER BY reps;
+            ORDER BY exercise_id, reps;
     `;
 
     try {
-        const res: { set_id: number, reps: number, weight_kg: number, rpe: number, set_type: SetType, start_time: string }[] = await db.select(e1RMquery, [exerciseId, upperBoundDate]);
+        const res: {
+            exercise_id: number,
+            set_id: number,
+            reps: number,
+            weight_kg: number,
+            rpe: number,
+            set_type: SetType,
+            start_time: string
+        }[] = await db.select(e1RMquery, [...exerciseIds, upperBoundDate]);
 
-        let e1RMepley: number = 0;
-        let e1RMbrzycki: number = 0;
-        let e1RMlombardi: number = 0;
-        let e1RMrpe: number = 0;
+        const results = new Map<number, {
+            exercise_id: number,
+            e1RMepley: number,
+            e1RMbrzycki: number,
+            e1RMlombardi: number,
+            e1RMrpe: number
+        }>();
+
+        for (const exerciseId of exerciseIds) {
+            results.set(exerciseId, {
+                exercise_id: exerciseId,
+                e1RMepley: 0,
+                e1RMbrzycki: 0,
+                e1RMlombardi: 0,
+                e1RMrpe: 0
+            });
+        }
 
         for (const set of res) {
+            const exerciseResult = results.get(set.exercise_id);
+
+            if (!exerciseResult) {
+                continue;
+            }
+
             const tempEpley = set.weight_kg * (1 + set.reps / 30);
             const tempBrzycki = set.weight_kg * 36 / (37 - set.reps);
             const tempLombardi = set.weight_kg * Math.pow(set.reps, 0.1);
             if (set.rpe) {
                 const tempRpe = set.weight_kg * (1 + (set.reps + 10 - set.rpe) / 30);
-                e1RMrpe = Math.max(e1RMrpe, tempRpe);
+                exerciseResult.e1RMrpe = Math.max(exerciseResult.e1RMrpe, tempRpe);
             }
 
-            e1RMepley = Math.max(e1RMepley, tempEpley);
-            e1RMbrzycki = Math.max(e1RMbrzycki, tempBrzycki);
-            e1RMlombardi = Math.max(e1RMlombardi, tempLombardi);
+            exerciseResult.e1RMepley = Math.max(exerciseResult.e1RMepley, tempEpley);
+            exerciseResult.e1RMbrzycki = Math.max(exerciseResult.e1RMbrzycki, tempBrzycki);
+            exerciseResult.e1RMlombardi = Math.max(exerciseResult.e1RMlombardi, tempLombardi);
         }
 
-        return { e1RMepley, e1RMbrzycki, e1RMlombardi, e1RMrpe }
+        return exerciseIds.map(exerciseId => results.get(exerciseId)!);
 
     } catch (error) {
         throw new Error('Error while estimating e1RM' + error)
@@ -115,24 +153,35 @@ export async function e1rm(exerciseId: number, upperBoundDate: string | null = n
 } // Should this fail if not enough data is found? // Should def fail if the exercise does not contain weight in at least one set
 
 /**
- * Returns the heaviest recorded set for each repetition count of an exercise.
+ * Returns the heaviest recorded set for each repetition count of the requested exercises.
  * If multiple sets have the same weight for a given rep count, the most recent
  * one (by workout start time) is returned.
  *
- * @param exerciseId The ID of the exercise.
+ * @param exerciseIds The IDs of the exercises.
  * @returns A list containing one personal-record set for each repetition count,
  * sorted by ascending repetition count.
  */
-export async function bestSetForReps(exerciseId: number, lowerBoundDate: string | null = null, upperBoundDate: string | null = null) {
+export async function bestSetForReps(exerciseIds: number[], lowerBoundDate: string | null = null, upperBoundDate: string | null = null) {
     // Validation: check that if you either dont have dates or have them both
     if ((lowerBoundDate === null) !== (upperBoundDate === null)) {
         throw new Error("Both lowerBoundDate and upperBoundDate must be provided together.");
     }
 
+    if (exerciseIds.length === 0) {
+        return [];
+    }
+
     const db = await getDb();
+
+    const exerciseIdPlaceholders = exerciseIds
+        .map((_, index) => `$${index + 1}`)
+        .join(", ");
+    const lowerBoundDatePlaceholder = `$${exerciseIds.length + 1}`;
+    const upperBoundDatePlaceholder = `$${exerciseIds.length + 2}`;
 
     const query = `
         SELECT
+            ranked.exercise_id,
             ranked.reps,
             ranked.weight_kg,
             ranked.rpe,
@@ -141,6 +190,7 @@ export async function bestSetForReps(exerciseId: number, lowerBoundDate: string 
             ranked.start_time
         FROM (
             SELECT
+                we.exercise_id,
                 s.reps,
                 s.weight_kg,
                 s.rpe,
@@ -149,7 +199,7 @@ export async function bestSetForReps(exerciseId: number, lowerBoundDate: string 
                 w.title AS workout_title,
                 w.start_time,
                 ROW_NUMBER() OVER (
-                    PARTITION BY s.reps
+                    PARTITION BY we.exercise_id, s.reps
                     ORDER BY
                         s.weight_kg DESC,
                         w.start_time DESC
@@ -160,18 +210,26 @@ export async function bestSetForReps(exerciseId: number, lowerBoundDate: string 
             JOIN workouts w
                 ON w.id = we.workout_id
             WHERE
-                we.exercise_id = $1
-                AND ($2 IS NULL OR w.start_time > $2)
-                AND ($3 IS NULL OR w.start_time < $3)
+                we.exercise_id IN (${exerciseIdPlaceholders})
+                AND (${lowerBoundDatePlaceholder} IS NULL OR w.start_time > ${lowerBoundDatePlaceholder})
+                AND (${upperBoundDatePlaceholder} IS NULL OR w.start_time < ${upperBoundDatePlaceholder})
                 AND s.reps IS NOT NULL
                 AND s.weight_kg IS NOT NULL
         ) ranked
         WHERE ranked.rn = 1
-        ORDER BY ranked.reps;
+        ORDER BY ranked.exercise_id, ranked.reps;
     `;
 
     try {
-        const res: { reps: number, weight_kg: number, rpe: number, set_type: SetType, workout_title: string, start_time: string }[] = await db.select(query, [exerciseId, lowerBoundDate, upperBoundDate]);
+        const res: {
+            exercise_id: number,
+            reps: number,
+            weight_kg: number,
+            rpe: number,
+            set_type: SetType,
+            workout_title: string,
+            start_time: string
+        }[] = await db.select(query, [...exerciseIds, lowerBoundDate, upperBoundDate]);
         return res;
     } catch (error) {
         throw new Error('Error in bestSetForReps' + error);
@@ -201,8 +259,7 @@ export async function bestSetForReps(exerciseId: number, lowerBoundDate: string 
  *
  * @param upperBoundDate Optional exclusive upper bound (`workout.start_time < upperBoundDate`).
  * Pass `null` to consider all workouts.
- * @param exerciseId Optional exercise id. When provided, only PRs for that
- * exercise are returned.
+ * @param exerciseIds Exercise ids to include.
  *
  * @returns An array of PRs, where each entry contains:
  * - `exercise_id`: Exercise identifier.
@@ -210,8 +267,16 @@ export async function bestSetForReps(exerciseId: number, lowerBoundDate: string 
  * - `pr_value`: Numeric value of the PR.
  * - `achieved_at`: Timestamp of the workout in which the PR was first achieved.
  */
-export async function prsUntil(upperBoundDate: string | null = null, exerciseId: number | null = null) {
+export async function prsUntil(exerciseIds: number[], upperBoundDate: string | null = null,) {
+    if (exerciseIds.length === 0) {
+        return [];
+    }
+
     const db = await getDb();
+
+    const exerciseIdPlaceholders = exerciseIds
+        .map((_, index) => `$${index + 2}`)
+        .join(", ");
 
     const query = `
         WITH weighted_exercises AS (
@@ -257,7 +322,7 @@ export async function prsUntil(upperBoundDate: string | null = null, exerciseId:
 
             WHERE
                 ($1 IS NULL OR w.start_time < $1)
-                AND ($2 IS NULL OR we.exercise_id = $2)
+                AND we.exercise_id IN (${exerciseIdPlaceholders})
                 AND s.reps IS NOT NULL
                 AND s.reps > 0
         ),
@@ -345,7 +410,12 @@ export async function prsUntil(upperBoundDate: string | null = null, exerciseId:
     `;
 
     try {
-        const res: { exercise_id: number, pr_type: "weight" | "volume" | "reps", pr_value: number, achieved_at: string }[] = await db.select(query, [upperBoundDate, exerciseId]);
+        const res: {
+            exercise_id: number,
+            pr_type: "weight" | "volume" | "reps",
+            pr_value: number,
+            achieved_at: string
+        }[] = await db.select(query, [upperBoundDate, ...exerciseIds]);
         return res;
     } catch (error) {
         throw new Error('Error in prsUntil function' + error);
@@ -420,65 +490,86 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
 } // CHECK OUTPUTS
 
 /**
- * Calculates the total volume load for a specific exercise within a time period.
+ * Calculates the total volume load for the requested exercises within a time period.
  *
  * Volume load is computed as:
  * `Σ(weight_kg × reps)`
  *
- * @param exerciseId The ID of the exercise.
+ * @param exerciseIds The IDs of the exercises.
  * @param start_date Inclusive lower bound of the workout start time.
  * @param end_date Exclusive upper bound of the workout start time.
  * @param countWarmups Whether warm-up sets should be included. Defaults to `true`.
- * @returns The total volume load for the specified exercise during the given
- * period. Returns `0` if no qualifying sets exist.
+ * @returns One total per requested exercise. Exercises without qualifying sets return `0`.
  */
-export async function volumeLoadExercise(exerciseId: number, start_date: string, end_date: string, countWarmups: boolean = true) {
+export async function volumeLoadExercise(exerciseIds: number[], start_date: string, end_date: string, countWarmups: boolean = true) {
+    if (exerciseIds.length === 0) {
+        return [];
+    }
+
     const db = await getDb();
 
     const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
+    const exerciseIdPlaceholders = exerciseIds
+        .map((_, index) => `$${index + 3}`)
+        .join(", ");
 
     const query = `
-        SELECT COALESCE(
-            SUM(
-                CASE
-                    -- Standard weighted volume
-                    WHEN s.weight_kg IS NOT NULL THEN
-                        s.weight_kg * s.reps
+        SELECT
+            we.exercise_id,
+            COALESCE(
+                SUM(
+                    CASE
+                        -- Standard weighted volume
+                        WHEN s.weight_kg IS NOT NULL THEN
+                            s.weight_kg * s.reps
 
-                    -- Bodyweight volume
-                    WHEN e.equipment = 'Bodyweight'
-                        AND s.reps IS NOT NULL THEN
-                        COALESCE(
-                            (
-                                SELECT bm.weight_kg
-                                FROM body_measurements bm
-                                WHERE bm.weight_kg IS NOT NULL
-                                AND bm.date <= w.start_time
-                                ORDER BY bm.date DESC
-                                LIMIT 1
-                            ),
+                        -- Bodyweight volume
+                        WHEN e.equipment = 'Bodyweight'
+                            AND s.reps IS NOT NULL THEN
+                            COALESCE(
+                                (
+                                    SELECT bm.weight_kg
+                                    FROM body_measurements bm
+                                    WHERE bm.weight_kg IS NOT NULL
+                                    AND bm.date <= w.start_time
+                                    ORDER BY bm.date DESC
+                                    LIMIT 1
+                                ),
+                                0
+                            ) * s.reps
+
+                        ELSE
                             0
-                        ) * s.reps
-
-                    ELSE
-                        0
-                END
-            ),
-            0
-        ) AS total_volume_load
+                    END
+                ),
+                0
+            ) AS total_volume_load
         FROM sets s
         JOIN workout_exercises we ON s.workout_exercise_id = we.id
         JOIN workouts w ON we.workout_id = w.id
         JOIN exercises e ON we.exercise_id = e.id
         WHERE w.start_time >= $1
         AND w.start_time < $2
-        AND we.exercise_id = $3
-        ${warmupFilter};
+        AND we.exercise_id IN (${exerciseIdPlaceholders})
+        ${warmupFilter}
+        GROUP BY we.exercise_id
+        ORDER BY we.exercise_id;
     `;
 
     try {
-        const res: { total_volume_load: number }[] = await db.select(query, [start_date, end_date, exerciseId]);
-        return res[0].total_volume_load;
+        const res: {
+            exercise_id: number,
+            total_volume_load: number
+        }[] = await db.select(query, [start_date, end_date, ...exerciseIds]);
+
+        const volumeByExercise = new Map(
+            res.map(result => [result.exercise_id, result.total_volume_load])
+        );
+
+        return exerciseIds.map(exerciseId => ({
+            exercise_id: exerciseId,
+            total_volume_load: volumeByExercise.get(exerciseId) ?? 0
+        }));
     } catch (error) {
         throw new Error('Error in volumeLoadTimePeriod func' + error);
     }
@@ -486,7 +577,7 @@ export async function volumeLoadExercise(exerciseId: number, start_date: string,
 
 // ----------------- ********* ------------------
 
-// ----------------- DENSITY ------------------ Dont like motivations as to why it's currenlty needed
+// ----------------- DENSITY ------------------ Don't like motivations as to why it's currently needed
 // export async function weeklyMuscleDensity(muscleId: number) {
 //     const db = await getDb();
 
