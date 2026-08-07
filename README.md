@@ -11,8 +11,6 @@ Uses prime Vue for components
 
 - [x] Handling of bodyweight exercises.
 
-- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
-
 - [x] Better sql indexing based off of funcs
 
 - [x] PRsystem needs a function to calc prs, e1rm are not the same.
@@ -20,6 +18,12 @@ Uses prime Vue for components
 - [ ] stats on equipment type
 
 - [ ] Handle chart resolution
+
+- [ ] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
+
+- [ ] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
+
+- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
 ## NOTES
 
