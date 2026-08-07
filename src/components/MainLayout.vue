@@ -42,6 +42,12 @@
             <i class="pi pi-cloud-upload"></i>
             <span>Importa allenamenti</span>
           </router-link>
+          <router-link to="/routines"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <i class="pi pi-history"></i>
+            <span>Routines</span>
+          </router-link>
           <router-link to="/import-measurements"
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
             active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">

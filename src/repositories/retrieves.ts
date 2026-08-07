@@ -521,3 +521,36 @@ export async function retrieveSets(workoutExerciseId: number): Promise<Set[]> {
         throw error;
     }
 }
+
+/**
+ * Returns the distinct workout titles that can be analysed as routines.
+ *
+ * Titles are ordered by their most recent workout first, so the routine the
+ * user is currently following naturally appears at the top of the selector.
+ * Alphabetical ordering is used as a stable fallback when two routines share
+ * the same latest workout timestamp.
+ *
+ * @returns An array of distinct routine titles.
+ * @throws {Error} If the database query fails.
+ */
+export async function retrieveRoutineTitles(): Promise<string[]> {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            title,
+            MAX(start_time) AS last_performed
+        FROM workouts
+        GROUP BY title
+        ORDER BY
+            last_performed DESC,
+            title COLLATE NOCASE ASC;
+    `;
+
+    try {
+        const res: { title: string; last_performed: string }[] = await db.select(query);
+        return res.map(row => row.title);
+    } catch (error) {
+        throw new Error('Error in retrieveRoutineTitles function' + error);
+    }
+}

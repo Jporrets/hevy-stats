@@ -7,6 +7,7 @@ import Exercises from '../views/Exercises.vue'
 import History from '../views/History.vue'
 import Settings from '../views/Settings.vue'
 import MuscleAnalysis from '../views/MuscleAnalysis.vue'
+import Routines from '../views/Routines.vue'
 
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -49,6 +50,11 @@ export const router = createRouter({
       path: '/muscle-analysis',
       name: 'muscleanalysis',
       component: MuscleAnalysis,
+    },
+    {
+      path: '/routines',
+      name: 'routines',
+      component: Routines
     }
   ],
 })
