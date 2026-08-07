@@ -15,3 +15,19 @@ export interface EnrichedExercises {
     primaryMuscle: string, // works as dB enforces muscle name to be unique.
     secondaryMuscles: string[]
 }
+
+export interface EnrichedWorkouts {
+    id: number;
+    title: string;
+    startTime: string;
+    endTime: string;
+    description?: string;
+
+    trainingTimeSeconds: number;
+    volumeLoad: number;
+    totalSets: number;
+    muscleDistribution: Record<string, number>;
+
+    workoutExercisesIds: number[];
+    workoutExercisesNames: string[];
+}

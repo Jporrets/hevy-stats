@@ -153,7 +153,7 @@ export async function workoutGenericData(workoutId: number) {
     } catch (error) {
         throw new Error('Error in workoutGenericData' + error)
     }
-}
+} // If query ever changes, update the retrieveEnrichedWorkouts function accordingly
 
 /**
  * Calculates the average and median number of days between consecutive workouts

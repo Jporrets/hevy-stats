@@ -42,3 +42,51 @@ export function formatEquipment(equipment: EquipmentType): string {
             return equipment;
     }
 }
+
+export function formatItalianDateShort(dateString: string): string {
+    const [date] = dateString.split(" ");
+    const [year, month, day] = date.split("-").map(Number);
+
+    return new Intl.DateTimeFormat("it-IT", {
+        day: "numeric",
+        month: "short",
+        year: "2-digit",
+    }).format(new Date(year, month - 1, day));
+}
+
+export function formatItalianDateLong(dateString: string): string {
+    const [date] = dateString.split(" ");
+    const [year, month, day] = date.split("-").map(Number);
+
+    return new Intl.DateTimeFormat("it-IT", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(new Date(year, month - 1, day));
+}
+
+export function formatItalianTimeRange(start: string, end: string): string {
+    const formatTime = (dateTime: string) => dateTime.slice(11, 16);
+
+    return `${formatTime(start)}–${formatTime(end)}`;
+} // 11.30-12.40
+
+export function formatDuration(start: string, end: string): string {
+    const parse = (value: string) => {
+        const [date, time] = value.split(" ");
+        const [y, m, d] = date.split("-").map(Number);
+        const [h, min, s] = time.split(":").map(Number);
+        return new Date(y, m - 1, d, h, min, s);
+    };
+
+    const diffMs = parse(end).getTime() - parse(start).getTime();
+    const totalMinutes = Math.round(diffMs / 60000);
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    if (hours === 0) return `${minutes} min`;
+    if (minutes === 0) return `${hours} h`;
+
+    return `${hours} h ${minutes} min`;
+} // 2 h 30 m
