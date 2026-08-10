@@ -24,29 +24,29 @@
             <i class="pi pi-list"></i>
             <span>Esercizi</span>
           </router-link>
-          <router-link to="/history"
-            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
-            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <i class="pi pi-history"></i>
-            <span>Cronologia</span>
-          </router-link>
           <router-link to="/muscle-analysis"
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
             active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
             <i class="pi pi-microchip"></i>
             <span>Analisi muscolare</span>
           </router-link>
+          <router-link to="/routines"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <i class="pi pi-gauge"></i>
+            <span>Routines</span>
+          </router-link>
+          <router-link to="/history"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <i class="pi pi-history"></i>
+            <span>Cronologia</span>
+          </router-link>
           <router-link to="/import-sets"
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
             active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
             <i class="pi pi-cloud-upload"></i>
             <span>Importa allenamenti</span>
-          </router-link>
-          <router-link to="/routines"
-            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
-            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <i class="pi pi-history"></i>
-            <span>Routines</span>
           </router-link>
           <router-link to="/import-measurements"
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"

@@ -27,6 +27,8 @@ Uses prime Vue for components
 
 - [ ] Should clear vars after csv insertion to keep light.
 
+- [ ] Allign weektime charts in routine and dahsboad to converge to dashboard.
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
