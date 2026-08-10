@@ -94,14 +94,21 @@ export async function mapCsvExercises(csvData: ParsedCsvSet[]) {
 
 /**
  * Parses raw CSV text data into structured objects using PapaParse and validates each row.
+ * Note:
+ * - This function normalizes mixed CRLF/LF line endings so that papaparse does not merge rows.
  * * @param fileContent - The raw text content of the CSV file.
  * @returns An array of validated and parsed CSV set structures.
  * @throws An error if PapaParse encounters syntax issues or if row validation fails.
  */
 function parseCsv(fileContent: string): ParsedCsvSet[] {
-  const result = Papa.parse<SetCsvRow>(fileContent, {
+  // Normalize mixed CRLF/LF line endings to LF so PapaParse doesn't merge rows and report false "Too many fields" errors.
+  const normalizedContent = fileContent.replace(/\r\n/g, "\n");
+
+  const result = Papa.parse<SetCsvRow>(normalizedContent, {
     header: true,
     skipEmptyLines: true,
+    delimiter: ",",
+    newline: "\n",
     transformHeader: (header) => header.trim(),
     transform: (value) => value.trim(),
   });
