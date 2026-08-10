@@ -25,6 +25,8 @@ Uses prime Vue for components
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
+- [ ] Should clear vars after csv insertion to keep light.
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
