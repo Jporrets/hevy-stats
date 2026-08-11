@@ -418,44 +418,32 @@ export async function routineGenericHistory(routine_title: string) {
 }
 
 /**
- * Calculates the training density distribution for a routine across days of the week
+ * Calculates the training density distribution across days of the week
  * and broad time periods of the day.
- *
- * The output is designed for a heatmap visualization showing when a user typically
- * performs a given routine. Instead of using exact hours, workouts are grouped into
- * four broader periods (morning, afternoon, evening, night) because training habits
- * are better represented by general time windows rather than minute-level precision.
- *
- * Each routine occurrence (a workout sharing the same title) contributes one count
- * to exactly one cell in the 7x4 grid:
- *
- * - day_of_week:
- *   0 = Monday ... 6 = Sunday
- *
- * - time_period:
- *   0 = Morning   (05:00-11:59)
- *   1 = Afternoon (12:00-16:59)
- *   2 = Evening   (17:00-20:59)
- *   3 = Night     (21:00-04:59)
- *
- * The query always returns all possible combinations (28 rows), including cells
- * with zero workouts. This guarantees a stable data shape for the frontend and
- * avoids requiring the UI to infer or fill missing days/time periods.
- *
- * @param routine_title - The workout title identifying the routine to analyze.
- *
- * @returns A 7x4 heatmap dataset containing the number of times the routine was
- * performed for each day of the week and time period.
- *
- * @example
- * [
- *   { day_of_week: 0, time_period: 0, workout_count: 5 },
- *   { day_of_week: 0, time_period: 1, workout_count: 0 },
- *   ...
- * ]
+ * 
+ * If a `routine_title` is provided, it filters the heatmap specifically for that routine.
+ * If `start_date` and `end_date` are provided, it filters the heatmap for that date range.
+ * 
+ * @param routine_title - (Optional) The workout title identifying the routine to analyze.
+ * @param start_date - (Optional) Inclusive lower bound for `start_time`.
+ * @param end_date - (Optional) Exclusive upper bound for `start_time`.
  */
-export async function routineHourlyDensity(routine_title: string) {
+export async function routineHourlyDensity(routine_title?: string, start_date?: string, end_date?: string) {
     const db = await getDb();
+
+    let whereClauses = [];
+    let params: any[] = [];
+    
+    if (routine_title) {
+        whereClauses.push(`title = $${params.length + 1}`);
+        params.push(routine_title);
+    }
+    if (start_date && end_date) {
+        whereClauses.push(`start_time >= $${params.length + 1} AND start_time < $${params.length + 2}`);
+        params.push(start_date, end_date);
+    }
+    
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
     const query = `
         WITH RECURSIVE
@@ -483,7 +471,7 @@ export async function routineHourlyDensity(routine_title: string) {
 
                 FROM workouts
 
-                WHERE title = $1
+                ${whereSql}
 
                 GROUP BY
                     day_of_week,
@@ -508,7 +496,7 @@ export async function routineHourlyDensity(routine_title: string) {
     `;
 
     try {
-        const res: { day_of_week: number, time_period: number, workout_count: number }[] = await db.select(query, [routine_title]);
+        const res: { day_of_week: number, time_period: number, workout_count: number }[] = await db.select(query, params);
         return res
     } catch (error) {
         throw new Error('Error in routineHourlyDensity function' + error);

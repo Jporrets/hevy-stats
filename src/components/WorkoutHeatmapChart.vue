@@ -19,29 +19,20 @@ import { GridComponent, TooltipComponent, VisualMapComponent } from 'echarts/com
 
 use([CanvasRenderer, HeatmapChart, GridComponent, TooltipComponent, VisualMapComponent]);
 
+const props = defineProps<{
+  heatmapData?: { day_of_week: number, time_period: number, workout_count: number }[]
+}>();
+
 const days = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const timePeriods = ['Mattina', 'Pomeriggio', 'Sera', 'Notte'];
-
-// TODO: Replace with routineHourlyDensity(routineTitle) results
-// data format: [day_of_week, time_period, workout_count]
-const rawData = [
-  { day_of_week: 0, time_period: 2, workout_count: 4 },
-  { day_of_week: 1, time_period: 2, workout_count: 6 },
-  { day_of_week: 2, time_period: 2, workout_count: 3 },
-  { day_of_week: 3, time_period: 1, workout_count: 5 },
-  { day_of_week: 4, time_period: 2, workout_count: 7 },
-  { day_of_week: 5, time_period: 0, workout_count: 8 },
-  { day_of_week: 6, time_period: 0, workout_count: 2 },
-  { day_of_week: 1, time_period: 0, workout_count: 1 },
-  { day_of_week: 3, time_period: 2, workout_count: 2 },
-];
 
 // Build full 7×4 grid (guaranteed shape regardless of missing cells, matching routineHourlyDensity output)
 const chartData = computed(() => {
   const grid: [number, number, number][] = [];
+  const sourceData = props.heatmapData || [];
   for (let d = 0; d < 7; d++) {
     for (let t = 0; t < 4; t++) {
-      const match = rawData.find(r => r.day_of_week === d && r.time_period === t);
+      const match = sourceData.find(r => r.day_of_week === d && r.time_period === t);
       grid.push([t, d, match ? match.workout_count : 0]);
     }
   }

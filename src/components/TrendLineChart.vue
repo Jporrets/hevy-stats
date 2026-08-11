@@ -19,66 +19,63 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent]);
 
-// TODO: Replace with bucketed volumeLoadTimePeriod() results
-// Each entry: { label: string (date bucket), value: number (total_volume_load for that bucket) }
-const mockSeries: { label: string; value: number }[] = [
-  { label: '2 Gen', value: 9200 },
-  { label: '9 Gen', value: 11400 },
-  { label: '16 Gen', value: 8700 },
-  { label: '23 Gen', value: 13800 },
-  { label: '30 Gen', value: 15200 },
-  { label: '6 Feb', value: 12100 },
-  { label: '13 Feb', value: 16400 },
-  { label: '20 Feb', value: 14900 },
-];
+const props = defineProps<{
+  trendData: { label: string; value: number }[]
+}>();
 
-const option = computed(() => ({
-  tooltip: {
-    trigger: 'axis',
-    backgroundColor: '#1e293b',
-    borderColor: '#334155',
-    textStyle: { color: '#f8fafc', fontSize: 12 },
-    formatter: (params: any) => {
-      const p = params[0];
-      return `${p.name}<br><strong>${(p.value / 1000).toFixed(1)}k kg</strong>`;
-    }
-  },
-  grid: { top: 20, left: 50, right: 20, bottom: 24 },
-  xAxis: {
-    type: 'category',
-    data: mockSeries.map(d => d.label),
-    axisLine: { lineStyle: { color: '#334155' } },
-    axisLabel: { color: '#64748b', fontSize: 11 },
-    splitLine: { show: false },
-  },
-  yAxis: {
-    type: 'value',
-    axisLabel: {
-      color: '#64748b', fontSize: 11,
-      formatter: (v: number) => `${(v / 1000).toFixed(0)}k`
-    },
-    splitLine: { lineStyle: { color: '#1e293b', type: 'solid' } },
-    axisLine: { show: false },
-  },
-  series: [{
-    data: mockSeries.map(d => d.value),
-    type: 'line',
-    smooth: 0.4,
-    symbol: 'circle',
-    symbolSize: 6,
-    itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#1e293b' },
-    lineStyle: { width: 2.5, color: '#3b82f6' },
-    areaStyle: {
-      color: {
-        type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-        colorStops: [
-          { offset: 0, color: 'rgba(59,130,246,0.25)' },
-          { offset: 1, color: 'rgba(59,130,246,0)' }
-        ]
+const option = computed(() => {
+  const data = props.trendData?.length ? props.trendData : [
+    { label: '', value: 0 }
+  ];
+
+  return {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: '#1e293b',
+      borderColor: '#334155',
+      textStyle: { color: '#f8fafc', fontSize: 12 },
+      formatter: (params: any) => {
+        const p = params[0];
+        return `${p.name}<br><strong>${(p.value / 1000).toFixed(1)}k kg</strong>`;
       }
-    }
-  }]
-}));
+    },
+    grid: { top: 20, left: 50, right: 20, bottom: 24 },
+    xAxis: {
+      type: 'category',
+      data: data.map(d => d.label),
+      axisLine: { lineStyle: { color: '#334155' } },
+      axisLabel: { color: '#64748b', fontSize: 11 },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        color: '#64748b', fontSize: 11,
+        formatter: (v: number) => `${(v / 1000).toFixed(0)}k`
+      },
+      splitLine: { lineStyle: { color: '#1e293b', type: 'solid' } },
+      axisLine: { show: false },
+    },
+    series: [{
+      data: data.map(d => d.value),
+      type: 'line',
+      smooth: 0.4,
+      symbol: 'circle',
+      symbolSize: 6,
+      itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#1e293b' },
+      lineStyle: { width: 2.5, color: '#3b82f6' },
+      areaStyle: {
+        color: {
+          type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [
+            { offset: 0, color: 'rgba(59,130,246,0.25)' },
+            { offset: 1, color: 'rgba(59,130,246,0)' }
+          ]
+        }
+      }
+    }]
+  };
+});
 </script>
 
 <style scoped>
