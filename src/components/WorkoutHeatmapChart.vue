@@ -5,9 +5,14 @@
   time_period: 0=Mattina(5-12), 1=Pomeriggio(12-17), 2=Sera(17-21), 3=Notte(21-5)
 -->
 <template>
-  <div class="h-full w-full">
-    <v-chart class="chart" :option="option" autoresize />
-  </div>
+  <Card>
+    <template #title>{{ props.title }}</template>
+    <template #subtitle> {{ props.subtitle }}</template>
+    <template #content>
+      <v-chart v-if="hasData" class="chart" :option="option" autoresize />
+      <div v-else>Non ci sono abbastanza esecuzioni da mostrare</div>
+    </template>
+  </Card>
 </template>
 
 <script setup lang="ts">
@@ -16,10 +21,13 @@ import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { HeatmapChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, VisualMapComponent } from 'echarts/components';
+import { Card } from 'primevue';
 
 use([CanvasRenderer, HeatmapChart, GridComponent, TooltipComponent, VisualMapComponent]);
 
 const props = defineProps<{
+  title: string,
+  subtitle: string,
   heatmapData?: { day_of_week: number, time_period: number, workout_count: number }[]
 }>();
 
@@ -37,6 +45,19 @@ const chartData = computed(() => {
     }
   }
   return grid;
+});
+
+const hasData = computed(() => {
+
+  if (!props.heatmapData) {
+    return false
+  }
+
+  let max = 0;
+  for (const stat of props.heatmapData) {
+    max = Math.max(max, stat.workout_count)
+  }
+  return max ? true : false; // works because 0 is falsy in JS
 });
 
 const option = computed(() => ({
@@ -84,5 +105,7 @@ const option = computed(() => ({
 </script>
 
 <style scoped>
-.chart { height: 240px; }
+.chart {
+  height: 240px;
+}
 </style>

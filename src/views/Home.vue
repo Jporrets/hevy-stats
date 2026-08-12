@@ -108,13 +108,10 @@
       </div>
 
       <!-- Workout Frequency Heatmap -->
-      <div class="bg-slate-800 border border-slate-700/60 rounded-xl p-5 shadow-sm">
-        <div class="mb-4">
-          <h3 class="text-sm font-semibold text-white">Distribuzione Allenamenti</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Densità allenamenti nel periodo (giorno/fascia oraria)</p>
-        </div>
-        <WorkoutHeatmapChart :heatmapData="heatmapData" />
-      </div>
+      <WorkoutHeatmapChart :heatmapData="heatmapData" title="Distribuzione Allenamenti"
+        subtitle="Densità allenamenti nel periodo (giorno/fascia oraria)" />
+
+
     </div>
 
   </div>
@@ -182,11 +179,11 @@ async function loadData() {
 
 function formatVolume(kg: number): string {
   return kg >= 1000 ? (kg / 1000).toFixed(1) + 'k' : kg.toString();
-}
+} // CHECK should be in formatter
 
 function formatDuration(seconds: number): string {
   return Math.round(seconds / 60).toString();
-}
+} // CHECK should be in formatter
 
 // --- onMounted ---
 onMounted(() => {

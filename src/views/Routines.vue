@@ -199,7 +199,8 @@
 
         <section class="charts-grid" aria-label="Grafici della routine">
           <RoutinePerformanceTrendChart :history="filteredHistory" :theme="chartTheme" />
-          <RoutineDensityHeatmap :density="density" :theme="chartTheme" />
+          <WorkoutHeatmapChart :heatmap-data="density" title="Quando esegui la routine"
+            subtitle="Distribuzione giorno-orario sull’intero storico" />
         </section>
 
         <Panel header="Sessioni nel periodo">
@@ -288,7 +289,6 @@ import {
   workoutRoutineIntervalStats,
 } from '../repositories/workoutAnalysisRepository.ts';
 import { retrieveRoutineTitles } from '../repositories/retrieves.ts';
-import RoutineDensityHeatmap from '../components/RoutineDensityHeatmap.vue';
 import RoutinePerformanceTrendChart from '../components/RoutinePerformanceTrendChart.vue';
 import {
   Badge,
@@ -306,6 +306,7 @@ import {
   Tag,
   Toolbar,
 } from 'primevue';
+import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
 
 // types
 interface RoutineOverview {

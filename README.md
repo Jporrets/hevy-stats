@@ -27,7 +27,9 @@ Uses prime Vue for components
 
 - [ ] Should clear vars after csv insertion to keep light.
 
-- [ ] Allign weektime charts in routine and dahsboad to converge to dashboard.
+- [ x ] Allign weektime charts in routine and dahsboad to converge to dashboard.
+
+- [ ] Should allign every view to primevue components, like Home.vue and such. many are not using it.
 
 ## NOTES
 
