@@ -31,6 +31,8 @@ Uses prime Vue for components
 
 - [ ] Should allign every view to primevue components, like Home.vue and such. many are not using it.
 
+- [ ] Should fix AI slop in some views, for ex Routines.vue's script.
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
