@@ -69,12 +69,27 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
     const prevStartDate = prevStartDateObj.toISOString().slice(0, 19).replace('T', ' ');
     const prevEndDate = prevEndDateObj.toISOString().slice(0, 19).replace('T', ' ');
 
-    const [genericData, intervalStats, prevGenericData, heatmapData] = await Promise.all([
-        genericDataForPeriod(startDate, endDate),
-        workoutIntervalStats(startDate, endDate),
-        genericDataForPeriod(prevStartDate, prevEndDate),
-        routineHourlyDensity(undefined, startDate, endDate)
-    ]);
+    let genericData!: Awaited<ReturnType<typeof genericDataForPeriod>>;
+    let intervalStats!: Awaited<ReturnType<typeof workoutIntervalStats>>;
+    let prevGenericData!: Awaited<ReturnType<typeof genericDataForPeriod>>;
+    let heatmapData!: Awaited<ReturnType<typeof routineHourlyDensity>>;
+
+    for (const index of [0, 1, 2, 3]) {
+        switch (index) {
+            case 0:
+                genericData = await genericDataForPeriod(startDate, endDate);
+                break;
+            case 1:
+                intervalStats = await workoutIntervalStats(startDate, endDate);
+                break;
+            case 2:
+                prevGenericData = await genericDataForPeriod(prevStartDate, prevEndDate);
+                break;
+            case 3:
+                heatmapData = await routineHourlyDensity(undefined, startDate, endDate);
+                break;
+        }
+    }
 
     const db = await getDb();
     const workoutCountRes = await db.select(

@@ -629,11 +629,10 @@ async function openWorkoutDetails(
   detailsLoading.value = true;
 
   try {
-    const setGroups = await Promise.all(
-      workout.workoutExercisesIds.map((workoutExerciseId) =>
-        retrieveSets(workoutExerciseId),
-      ),
-    );
+    const setGroups: Awaited<ReturnType<typeof retrieveSets>>[] = [];
+    for (const workoutExerciseId of workout.workoutExercisesIds) {
+      setGroups.push(await retrieveSets(workoutExerciseId));
+    }
 
     if (selectedWorkout.value?.id !== workout.id) {
       return;

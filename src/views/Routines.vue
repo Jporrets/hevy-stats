@@ -497,12 +497,27 @@ async function loadRoutine(): Promise<void> {
   intervalStats.value = null;
 
   try {
-    const [overviewResult, lastTrainedResult, historyResult, densityResult] = await Promise.all([
-      routineOverview(title),
-      routineLastTrained(title),
-      routineGenericHistory(title),
-      routineHourlyDensity(title),
-    ]);
+    let overviewResult!: Awaited<ReturnType<typeof routineOverview>>;
+    let lastTrainedResult!: Awaited<ReturnType<typeof routineLastTrained>>;
+    let historyResult!: Awaited<ReturnType<typeof routineGenericHistory>>;
+    let densityResult!: Awaited<ReturnType<typeof routineHourlyDensity>>;
+
+    for (const index of [0, 1, 2, 3]) {
+      switch (index) {
+        case 0:
+          overviewResult = await routineOverview(title);
+          break;
+        case 1:
+          lastTrainedResult = await routineLastTrained(title);
+          break;
+        case 2:
+          historyResult = await routineGenericHistory(title);
+          break;
+        case 3:
+          densityResult = await routineHourlyDensity(title);
+          break;
+      }
+    }
 
     if (currentRequest !== requestId) {
       return;

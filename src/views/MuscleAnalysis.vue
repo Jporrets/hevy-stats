@@ -382,14 +382,14 @@ async function loadAnalysis(): Promise<void> {
   previousStart.setDate(previousStart.getDate() - period.days);
 
   try {
-    const [current, previous] = await Promise.all([
-      retrieveMetrics(muscleId, period.startSql, period.endSql),
-      retrieveMetrics(
-        muscleId,
-        toSqlDateTime(previousStart),
-        toSqlDateTime(previousEnd),
-      ),
-    ]);
+    const metrics: MuscleMetrics[] = [];
+    for (const range of [
+      [period.startSql, period.endSql],
+      [toSqlDateTime(previousStart), toSqlDateTime(previousEnd)],
+    ]) {
+      metrics.push(await retrieveMetrics(muscleId, range[0], range[1]));
+    }
+    const [current, previous] = metrics;
 
     if (request !== analysisRequest) {
       return;
@@ -416,11 +416,13 @@ async function retrieveMetrics(
   startDate: string,
   endDate: string,
 ): Promise<MuscleMetrics> {
-  const [volume, sets, frequency] = await Promise.all([
-    muscleVolumeExposure(muscleId, startDate, endDate),
-    muscleSetExposure(muscleId, startDate, endDate),
-    muscleFrequencyExposure(muscleId, startDate, endDate),
-  ]);
+  const volume = await muscleVolumeExposure(muscleId, startDate, endDate);
+  const sets = await muscleSetExposure(muscleId, startDate, endDate);
+  const frequency = await muscleFrequencyExposure(
+    muscleId,
+    startDate,
+    endDate,
+  );
 
   return {
     volumeLoad: Number(volume?.muscle_volume ?? 0),
