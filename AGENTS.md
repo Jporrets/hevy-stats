@@ -90,6 +90,7 @@ When editing or writing code, observe the following patterns:
 - Always write queries in the repositories directory (`src/repositories/`).
 - Use parameterized queries (e.g., `$1`, `$2`) to prevent injection.
 - Handle potential `null` results in analytical aggregation queries gracefully, particularly when filtering by date ranges.
+- Do not ever use Promise.all when handling dB access as it leads to unintended behaviour.
 
 ### UI & Styling Guidelines
 
