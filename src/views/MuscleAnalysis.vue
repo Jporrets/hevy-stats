@@ -88,10 +88,10 @@
                 <div>
                   <p class="metric-label">Volume attribuito</p>
                   <strong>
-                    {{ Math.round(currentMetrics.volumeLoad).toLocaleString('it-IT') }} kg
+                    {{ formatKg(currentMetrics.volumeLoad) }}
                   </strong>
                   <small>
-                    {{ Math.round(weeklyMetrics.volumeLoad).toLocaleString('it-IT') }} kg / settimana
+                    {{ formatKg(weeklyMetrics.volumeLoad) }} / settimana
                   </small>
                 </div>
               </div>
@@ -105,10 +105,10 @@
                 <div>
                   <p class="metric-label">Serie ponderate</p>
                   <strong>
-                    {{ currentMetrics.weightedSets.toLocaleString('it-IT', { maximumFractionDigits: 1 }) }}
+                    {{ formatNumber(currentMetrics.weightedSets) }}
                   </strong>
                   <small>
-                    {{ weeklyMetrics.weightedSets.toLocaleString('it-IT', { maximumFractionDigits: 1 }) }} / settimana
+                    {{ formatNumber(weeklyMetrics.weightedSets) }} / settimana
                   </small>
                 </div>
               </div>
@@ -121,9 +121,9 @@
                 <span class="metric-icon"><i class="pi pi-list-check" /></span>
                 <div>
                   <p class="metric-label">Serie coinvolte</p>
-                  <strong>{{ currentMetrics.rawSets.toLocaleString('it-IT') }}</strong>
+                  <strong>{{ formatNumber(currentMetrics.rawSets, 0) }}</strong>
                   <small>
-                    {{ weeklyMetrics.rawSets.toLocaleString('it-IT', { maximumFractionDigits: 1 }) }} / settimana
+                    {{ formatNumber(weeklyMetrics.rawSets) }} / settimana
                   </small>
                 </div>
               </div>
@@ -136,9 +136,9 @@
                 <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
                 <div>
                   <p class="metric-label">Allenamenti diretti</p>
-                  <strong>{{ currentMetrics.directWorkouts.toLocaleString('it-IT') }}</strong>
+                  <strong>{{ formatNumber(currentMetrics.directWorkouts, 0) }}</strong>
                   <small>
-                    {{ weeklyMetrics.directWorkouts.toLocaleString('it-IT', { maximumFractionDigits: 2 }) }} / settimana
+                    {{ formatNumber(weeklyMetrics.directWorkouts, 2) }} / settimana
                   </small>
                 </div>
               </div>
@@ -214,6 +214,7 @@ import {
   Tag,
   Toolbar,
 } from 'primevue';
+import { formatKg, formatNumber } from '../utils/formatters';
 
 // types
 

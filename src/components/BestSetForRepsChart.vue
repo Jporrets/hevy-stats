@@ -4,34 +4,30 @@
   One bar per rep count showing the heaviest recorded set for that rep count.
 -->
 <template>
-  <div class="h-full w-full">
-    <v-chart class="chart" :option="option" autoresize />
-  </div>
+  <Message v-if="!data.length" severity="secondary" :closable="false">Nessun set pesato disponibile.</Message>
+  <v-chart v-else class="chart" :option="option" autoresize />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { BarChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
+import { bestSetForReps } from '../repositories/strenghtAnalysisRepository';
+import { formatKg } from '../utils/formatters';
+import { Message } from 'primevue';
 
 use([CanvasRenderer, BarChart, GridComponent, TooltipComponent]);
 
 const props = defineProps<{ exerciseId: number }>();
 
-// TODO: Replace with bestSetForReps(props.exerciseId)
-// Returns: [{ reps: number, weight_kg: number, rpe, set_type, workout_title, start_time }]
-// Indexed by reps (1..9 for e1RM-eligible sets, but can include more)
-const mockData: { reps: number; weight_kg: number }[] = [
-  { reps: 1, weight_kg: 132 },
-  { reps: 2, weight_kg: 127 },
-  { reps: 3, weight_kg: 122 },
-  { reps: 5, weight_kg: 115 },
-  { reps: 6, weight_kg: 110 },
-  { reps: 8, weight_kg: 102 },
-  { reps: 10, weight_kg: 95 },
-];
+type BestSet = Awaited<ReturnType<typeof bestSetForReps>>[number];
+const data = ref<BestSet[]>([]);
+
+watch(() => props.exerciseId, async (exerciseId) => {
+  data.value = await bestSetForReps([exerciseId]);
+}, { immediate: true });
 
 const option = computed(() => ({
   tooltip: {
@@ -41,13 +37,13 @@ const option = computed(() => ({
     textStyle: { color: '#f8fafc', fontSize: 12 },
     formatter: (params: any) => {
       const p = params[0];
-      return `${p.name} rip.<br><strong>${p.value} kg</strong>`;
+      return `${p.name} rip.<br><strong>${formatKg(Number(p.value))}</strong>`;
     }
   },
   grid: { top: 10, left: 50, right: 10, bottom: 24 },
   xAxis: {
     type: 'category',
-    data: mockData.map(d => d.reps),
+    data: data.value.map(d => d.reps),
     axisLabel: { color: '#64748b', fontSize: 11, formatter: (v: number) => `${v}×` },
     axisLine: { lineStyle: { color: '#334155' } },
     splitLine: { show: false },
@@ -59,7 +55,7 @@ const option = computed(() => ({
     axisLine: { show: false },
   },
   series: [{
-    data: mockData.map(d => d.weight_kg),
+    data: data.value.map(d => d.weight_kg),
     type: 'bar',
     barMaxWidth: 36,
     itemStyle: {

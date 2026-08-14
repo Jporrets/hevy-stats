@@ -83,8 +83,8 @@
         <section aria-labelledby="routine-overview-heading">
           <div class="section-heading">
             <div>
-              <h2 id="routine-overview-heading" class="font-semibold">Storico complessivo</h2>
-              <p class="text-sm text-muted-color">Tutte le esecuzioni registrate con questo titolo</p>
+              <h2 id="routine-overview-heading" class="font-semibold">Riepilogo del periodo</h2>
+              <p class="text-sm text-muted-color">{{ periodLabel }}</p>
             </div>
           </div>
 
@@ -95,8 +95,8 @@
                   <span class="metric-icon"><i class="pi pi-history" /></span>
                   <div>
                     <p class="metric-label">Esecuzioni</p>
-                    <strong>{{ overview.times_performed }}</strong>
-                    <small>allenamenti registrati</small>
+                    <strong>{{ periodSummary.workouts }}</strong>
+                    <small>allenamenti nel periodo</small>
                   </div>
                 </div>
               </template>
@@ -108,8 +108,8 @@
                   <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
                   <div>
                     <p class="metric-label">Ultimo completamento</p>
-                    <strong>{{ lastTrained ? formatItalianDateShort(lastTrained) : '—' }}</strong>
-                    <small>ultima sessione conclusa</small>
+                    <strong>{{ lastPeriodTrained ? formatItalianDateShort(lastPeriodTrained) : '—' }}</strong>
+                    <small>ultima sessione nel periodo</small>
                   </div>
                 </div>
               </template>
@@ -176,11 +176,11 @@
             </div>
             <div class="period-metric">
               <span>Durata media</span>
-              <strong>{{ formatSeconds(periodSummary.averageDuration) }}</strong>
+              <strong>{{ formatDurationFromSeconds(periodSummary.averageDuration) }}</strong>
             </div>
             <div class="period-metric">
               <span>Volume medio</span>
-              <strong>{{ Math.round(periodSummary.averageVolume).toLocaleString('it-IT') }} kg</strong>
+              <strong>{{ formatKg(periodSummary.averageVolume) }}</strong>
             </div>
             <div class="period-metric">
               <span>Serie medie</span>
@@ -200,7 +200,7 @@
         <section class="charts-grid" aria-label="Grafici della routine">
           <RoutinePerformanceTrendChart :history="filteredHistory" :theme="chartTheme" />
           <WorkoutHeatmapChart :heatmap-data="density" title="Quando esegui la routine"
-            subtitle="Distribuzione giorno-orario sull’intero storico" />
+            subtitle="Distribuzione giorno-orario nel periodo selezionato" />
         </section>
 
         <Panel header="Sessioni nel periodo">
@@ -219,14 +219,14 @@
 
             <Column header="Durata" style="min-width: 8rem">
               <template #body="{ data }">
-                <span class="tabular-nums">{{ formatSeconds(data.duration_seconds) }}</span>
+                <span class="tabular-nums">{{ formatDurationFromSeconds(data.duration_seconds) }}</span>
               </template>
             </Column>
 
             <Column header="Volume" style="min-width: 9rem">
               <template #body="{ data }">
                 <span class="tabular-nums">
-                  {{ Math.round(data.volume_load).toLocaleString('it-IT') }} kg
+                  {{ formatKg(data.volume_load) }}
                 </span>
               </template>
             </Column>
@@ -261,8 +261,8 @@
               della routine e sono mostrati secondo la loro posizione tipica.
             </p>
             <p>
-              Il grafico temporale e gli intervalli usano il periodo selezionato; la mappa
-              giorno-orario rappresenta invece tutte le esecuzioni registrate della routine.
+              Il grafico temporale, gli intervalli e la mappa giorno-orario usano il periodo
+              selezionato.
             </p>
             <p>
               Volume e durata sono aggregati dai dati delle singole sessioni; l’RPE medio
@@ -278,13 +278,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import {
+  formatDurationFromSeconds,
+  formatKg,
   formatItalianDateShort,
   formatItalianTimeRange,
 } from '../utils/formatters';
 import {
   routineGenericHistory,
   routineHourlyDensity,
-  routineLastTrained,
   routineOverview,
   workoutRoutineIntervalStats,
 } from '../repositories/workoutAnalysisRepository.ts';
@@ -359,7 +360,6 @@ const pageError = ref<string | null>(null);
 const routineError = ref<string | null>(null);
 
 const overview = ref<RoutineOverview | null>(null);
-const lastTrained = ref('');
 const history = ref<RoutineHistoryEntry[]>([]);
 const density = ref<DensityCell[]>([]);
 const intervalStats = ref<IntervalStats | null>(null);
@@ -367,6 +367,7 @@ const chartTheme = ref<string>();
 
 let requestId = 0;
 let intervalRequestId = 0;
+let densityRequestId = 0;
 
 // computed
 const selectedPeriod = computed(() => {
@@ -455,6 +456,11 @@ const periodSummary = computed(() => {
   };
 });
 
+const lastPeriodTrained = computed(() => {
+  const entries = filteredHistory.value;
+  return entries.length ? entries[entries.length - 1].end_time : null;
+});
+
 // page control
 onMounted(async () => {
   chartTheme.value = document.documentElement.classList.contains('p-dark')
@@ -488,43 +494,28 @@ async function loadRoutine(): Promise<void> {
   }
 
   const currentRequest = ++requestId;
+  densityRequestId++;
   routineLoading.value = true;
   routineError.value = null;
   overview.value = null;
-  lastTrained.value = '';
   history.value = [];
   density.value = [];
   intervalStats.value = null;
 
   try {
-    let overviewResult!: Awaited<ReturnType<typeof routineOverview>>;
-    let lastTrainedResult!: Awaited<ReturnType<typeof routineLastTrained>>;
-    let historyResult!: Awaited<ReturnType<typeof routineGenericHistory>>;
-    let densityResult!: Awaited<ReturnType<typeof routineHourlyDensity>>;
-
-    for (const index of [0, 1, 2, 3]) {
-      switch (index) {
-        case 0:
-          overviewResult = await routineOverview(title);
-          break;
-        case 1:
-          lastTrainedResult = await routineLastTrained(title);
-          break;
-        case 2:
-          historyResult = await routineGenericHistory(title);
-          break;
-        case 3:
-          densityResult = await routineHourlyDensity(title);
-          break;
-      }
-    }
+    const overviewResult = await routineOverview(title);
+    const historyResult = await routineGenericHistory(title);
+    const densityResult = await routineHourlyDensity(
+      title,
+      selectedPeriod.value?.startSql,
+      selectedPeriod.value?.endSql,
+    );
 
     if (currentRequest !== requestId) {
       return;
     }
 
     overview.value = overviewResult ?? null;
-    lastTrained.value = lastTrainedResult;
     history.value = historyResult;
     density.value = densityResult;
 
@@ -574,19 +565,55 @@ async function loadIntervalStats(): Promise<void> {
   }
 }
 
+async function loadDensity(): Promise<void> {
+  const title = selectedRoutineTitle.value;
+  const period = selectedPeriod.value;
+  const currentRequest = ++densityRequestId;
+
+  if (!title || !period) {
+    density.value = [];
+    return;
+  }
+
+  try {
+    const result = await routineHourlyDensity(
+      title,
+      period.startSql,
+      period.endSql,
+    );
+
+    if (currentRequest === densityRequestId) {
+      density.value = result;
+    }
+  } catch (error) {
+    if (currentRequest === densityRequestId) {
+      density.value = [];
+      routineError.value = error instanceof Error
+        ? error.message
+        : 'Impossibile calcolare la distribuzione degli allenamenti.';
+    }
+  }
+}
+
+async function refreshPeriodData(): Promise<void> {
+  await loadIntervalStats();
+  await loadDensity();
+}
+
 // funcs
 function applyPreset(days: number): void {
   dateRange.value = createDateRange(days);
-  void loadIntervalStats();
+  void refreshPeriodData();
 }
 
 function onDateRangeChanged(): void {
   selectedPreset.value = null;
 
   if (selectedPeriod.value) {
-    void loadIntervalStats();
+    void refreshPeriodData();
   } else {
     intervalStats.value = null;
+    density.value = [];
   }
 }
 
@@ -616,17 +643,6 @@ function toSqlDateTime(date: Date): string {
   return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
-function formatSeconds(seconds: number): string {
-  const totalMinutes = Math.round(Math.max(0, seconds) / 60);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours && minutes) {
-    return `${hours} h ${minutes} min`;
-  }
-
-  return hours ? `${hours} h` : `${minutes} min`;
-}
 </script>
 
 <style scoped>

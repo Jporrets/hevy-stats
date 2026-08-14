@@ -288,15 +288,6 @@ let createdExercisesByCsvTitle = ref<Record<string, CreatedExerciseResolution>>(
 const canFinalize = computed(() => {
     if (!csvMap.value) return false;
 
-    for (const title of csvMap.value.unmappedTitles) {
-        const selected = selectedExerciseNodes.value[title];
-        const id = selectedTreeValueToExerciseId(selected);
-
-        console.log(title, selected, id);
-    }
-    console.log('deb' + csvMap.value.unmappedTitles.every((title) => {
-        return selectedTreeValueToExerciseId(selectedExerciseNodes.value[title]) !== null;
-    }))
     return csvMap.value.unmappedTitles.every((title) => {
         return selectedTreeValueToExerciseId(selectedExerciseNodes.value[title]) !== null;
     });
@@ -309,7 +300,6 @@ const progressValue = computed(() => {
     if (total === 0) return 100;
 
     const completed = csvMap.value.unmappedTitles.filter((title) => {
-        console.log('debug123', selectedExerciseNodes.value[title])
         return selectedTreeValueToExerciseId(selectedExerciseNodes.value[title]) !== null;
     }).length;
 
@@ -437,8 +427,6 @@ async function finalizeMappings() {
 
     userResolvedMap.value = manuallyResolvedMap;
     finalResolvedMap.value = completeResolvedMap;
-    console.log('Final resolved map:', finalResolvedMap.value);
-
     // Move to review step
     currentStep.value = "review";
 }
@@ -456,11 +444,11 @@ async function finalizeImport() {
             await updateExerciseAlias(id, newAlias)
         }
         await importCsv(csvRawData.value, finalResolvedMap.value);
-        showCustomToast('Import completed', 'CSV data imported successfully.', 'success');
+        showCustomToast('Importazione completata', 'I dati degli allenamenti sono stati importati.', 'success');
         currentStep.value = 'done';
     } catch (error) {
         console.error(error);
-        showCustomToast('Import failed', 'Could not import CSV data.', 'danger');
+        showCustomToast('Importazione non riuscita', 'I dati degli allenamenti non sono stati modificati.', 'danger');
     }
 }
 

@@ -14,6 +14,32 @@ export function formatReps(value: number | null | undefined) {
     return `${value} reps`;
 }
 
+export function formatNumber(value: number | null | undefined, maximumFractionDigits = 1): string {
+    if (value == null || !Number.isFinite(value)) return '—';
+
+    return new Intl.NumberFormat('it-IT', { maximumFractionDigits }).format(value);
+}
+
+export function formatVolume(value: number | null | undefined): string {
+    if (value == null || !Number.isFinite(value)) return '—';
+    return value >= 1000 ? `${formatNumber(value / 1000, 1)}k` : formatNumber(value, 0);
+}
+
+export function formatDurationSeconds(value: number | null | undefined): string {
+    if (value == null || !Number.isFinite(value)) return '—';
+    return formatNumber(Math.round(value / 60), 0);
+}
+
+export function formatDurationFromSeconds(value: number | null | undefined): string {
+    if (value == null || !Number.isFinite(value)) return '—';
+    const totalMinutes = Math.round(Math.max(0, value) / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours === 0) return `${minutes} min`;
+    if (minutes === 0) return `${hours} h`;
+    return `${hours} h ${minutes} min`;
+}
+
 export function formatEquipment(equipment: EquipmentType): string {
     switch (equipment) {
         case 'Barbell':

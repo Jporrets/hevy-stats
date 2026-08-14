@@ -74,10 +74,7 @@
       <header
         class="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-transparent border-b border-slate-800/50 z-10 backdrop-blur-sm">
         <div class="flex items-center gap-4">
-          <button @click="isSidebarOpen = !isSidebarOpen"
-            class="md:hidden p-2 text-slate-400 hover:text-white focus:outline-none cursor-pointer">
-            <i class="pi pi-bars text-xl"></i>
-          </button>
+          <Button icon="pi pi-bars" text rounded class="md:hidden" aria-label="Apri menu" @click="isSidebarOpen = !isSidebarOpen" />
           <div class="hidden sm:block">
             <h1 class="text-xl font-semibold text-white capitalize">{{ routeNameDisplay }}</h1>
             <p class="text-xs text-slate-400 mt-0.5">Bentornato, traccia i tuoi progressi</p>
@@ -105,6 +102,7 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { Button } from 'primevue';
 
 const isSidebarOpen = ref(false);
 const route = useRoute();

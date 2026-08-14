@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-6">
+  <main class="mx-auto flex w-full max-w-7xl flex-col gap-6">
 
     <!-- Period Selector Header -->
     <div class="flex items-center justify-between flex-wrap gap-4">
@@ -7,14 +7,8 @@
         <h2 class="text-2xl font-semibold text-white tracking-tight">Panoramica</h2>
         <p class="text-sm text-slate-400 mt-0.5">Statistiche aggregate del periodo selezionato</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button v-for="p in periods" :key="p.value" @click="selectedPeriod = p.value as 'month' | '3m' | '6m' | '1y'"
-          class="px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer" :class="selectedPeriod === p.value
-            ? 'bg-blue-600 text-white shadow-sm'
-            : 'bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700'">
-          {{ p.label }}
-        </button>
-      </div>
+      <SelectButton v-model="selectedPeriod" :options="periods" option-label="label" option-value="value"
+        :allow-empty="false" aria-label="Periodo della dashboard" />
     </div>
 
     <!-- KPI Cards -->
@@ -26,7 +20,7 @@
       <OverviewCard title="Allenamenti" :value="data.totalWorkouts.toString()" unit="" iconClass="pi pi-calendar"
         :trendDirection="Number(trends.workouts) > 0 ? 'up' : Number(trends.workouts) === 0 ? 'neutral' : 'down'"
         :trendValue="trends.workouts" trendLabel="vs periodo prec." />
-      <OverviewCard title="Durata Media" :value="formatDuration(data.avgDurationSeconds)" unit="min"
+      <OverviewCard title="Durata Media" :value="formatDurationSeconds(data.avgDurationSeconds)" unit="min"
         iconClass="pi pi-clock" trendDirection="neutral" trendValue="—" trendLabel="stabile" />
       <OverviewCard title="RPE Medio" :value="data.averageRpe.toFixed(1)" unit="/ 10" iconClass="pi pi-bolt"
         :trendDirection="Number(trends.rpe) > 0 ? 'up' : Number(trends.rpe) === 0 ? 'neutral' : 'down'"
@@ -34,55 +28,33 @@
     </div>
 
     <!-- Secondary KPIs row -->
-    <div class="grid grid-cols-3 gap-4">
-      <div class="bg-slate-800 border border-slate-700/60 rounded-xl p-4 flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
-          <i class="pi pi-list text-sm"></i>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <Card v-for="metric in secondaryMetrics" :key="metric.label">
+        <template #content>
+          <div class="flex items-center gap-4">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emphasis text-muted-color">
+          <i :class="metric.icon" class="text-sm"></i>
         </div>
-        <div>
-          <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Serie Totali</p>
-          <p class="text-xl font-bold text-white mt-0.5">{{ data.totalSets }}</p>
-        </div>
-      </div>
-      <div class="bg-slate-800 border border-slate-700/60 rounded-xl p-4 flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
-          <i class="pi pi-sliders-v text-sm"></i>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Serie / Esercizio</p>
-          <p class="text-xl font-bold text-white mt-0.5">{{ data.avgSetsPerExercise.toFixed(1) }}</p>
-        </div>
-      </div>
-      <div class="bg-slate-800 border border-slate-700/60 rounded-xl p-4 flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
-          <i class="pi pi-calendar-plus text-sm"></i>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Frequenza Media</p>
-          <p class="text-xl font-bold text-white mt-0.5">ogni {{ data.avgDaysBetween.toFixed(1) }}gg</p>
-        </div>
-      </div>
+            <div><p class="text-xs text-muted-color">{{ metric.label }}</p><p class="text-xl font-bold mt-1">{{ metric.value }}</p></div>
+          </div>
+        </template>
+      </Card>
     </div>
 
     <!-- Volume Trend Chart -->
-    <div class="bg-slate-800 border border-slate-700/60 rounded-xl p-5 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-sm font-semibold text-white">Andamento Volume</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Volume totale sollevato nel tempo</p>
-        </div>
-      </div>
-      <TrendLineChart :trendData="trendData" />
-    </div>
+    <Card>
+      <template #title>Andamento volume</template>
+      <template #subtitle>Volume totale sollevato nel tempo</template>
+      <template #content><TrendLineChart :trendData="trendData" /></template>
+    </Card>
 
     <!-- PRs + Heatmap Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Recent PRs -->
-      <div class="bg-slate-800 border border-slate-700/60 rounded-xl overflow-hidden shadow-sm">
-        <div class="px-5 py-4 border-b border-slate-700/60">
-          <h3 class="text-sm font-semibold text-white">Ultimi Record Personali</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Miglioramenti nel periodo selezionato</p>
-        </div>
+      <Card>
+        <template #title>Ultimi Record Personali</template>
+        <template #subtitle>Miglioramenti nel periodo selezionato</template>
+        <template #content>
         <ul class="divide-y divide-slate-700/40">
           <li v-if="loading" class="px-5 py-3.5 text-center text-slate-400 text-sm">Caricamento...</li>
           <li v-else-if="!recentPRs.length" class="px-5 py-3.5 text-center text-slate-400 text-sm">Nessun record
@@ -105,7 +77,8 @@
             </div>
           </li>
         </ul>
-      </div>
+        </template>
+      </Card>
 
       <!-- Workout Frequency Heatmap -->
       <WorkoutHeatmapChart :heatmapData="heatmapData" title="Distribuzione Allenamenti"
@@ -114,15 +87,17 @@
 
     </div>
 
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, computed } from 'vue';
 import OverviewCard from '../components/OverviewCard.vue';
 import TrendLineChart from '../components/TrendLineChart.vue';
 import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
 import { getDashboardStats } from '../services/dashboardService';
+import { Card, SelectButton } from 'primevue';
+import { formatDurationSeconds, formatNumber, formatVolume } from '../utils/formatters';
 
 // --- vars ---
 const periods = [
@@ -142,7 +117,9 @@ const data = ref({
   avgSetsPerExercise: 0,
   avgDaysBetween: 0,
 });
-const recentPRs = ref<any[]>([]);
+type DashboardStats = Awaited<ReturnType<typeof getDashboardStats>>;
+type RecentPr = DashboardStats['recentPRs'][number];
+const recentPRs = ref<RecentPr[]>([]);
 const trendData = ref<{ label: string, value: number }[]>([]);
 const heatmapData = ref<{ day_of_week: number, time_period: number, workout_count: number }[]>([]);
 const trends = ref({
@@ -177,13 +154,11 @@ async function loadData() {
   }
 }
 
-function formatVolume(kg: number): string {
-  return kg >= 1000 ? (kg / 1000).toFixed(1) + 'k' : kg.toString();
-} // CHECK should be in formatter
-
-function formatDuration(seconds: number): string {
-  return Math.round(seconds / 60).toString();
-} // CHECK should be in formatter
+const secondaryMetrics = computed(() => [
+  { label: 'Serie totali', value: formatNumber(data.value.totalSets, 0), icon: 'pi pi-list' },
+  { label: 'Serie / esercizio', value: formatNumber(data.value.avgSetsPerExercise), icon: 'pi pi-sliders-v' },
+  { label: 'Frequenza media', value: `ogni ${formatNumber(data.value.avgDaysBetween, 1)} gg`, icon: 'pi pi-calendar-plus' },
+]);
 
 // --- onMounted ---
 onMounted(() => {
