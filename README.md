@@ -15,7 +15,7 @@ Uses prime Vue for components
 
 - [x] PRsystem needs a function to calc prs, e1rm are not the same.
 
-- [ ] stats on equipment type
+- [x] stats on equipment type
 
 - [ ] Handle chart resolution
 

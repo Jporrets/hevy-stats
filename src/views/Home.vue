@@ -48,6 +48,9 @@
       <template #content><TrendLineChart :trendData="trendData" /></template>
     </Card>
 
+    <!-- Equipment distribution -->
+    <EquipmentTrainingChart :stats="equipmentStats" />
+
     <!-- PRs + Heatmap Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Recent PRs -->
@@ -95,6 +98,7 @@ import { ref, watch, onMounted, computed } from 'vue';
 import OverviewCard from '../components/OverviewCard.vue';
 import TrendLineChart from '../components/TrendLineChart.vue';
 import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
+import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 import { getDashboardStats } from '../services/dashboardService';
 import { Card, SelectButton } from 'primevue';
 import { formatDurationSeconds, formatNumber, formatVolume } from '../utils/formatters';
@@ -122,6 +126,7 @@ type RecentPr = DashboardStats['recentPRs'][number];
 const recentPRs = ref<RecentPr[]>([]);
 const trendData = ref<{ label: string, value: number }[]>([]);
 const heatmapData = ref<{ day_of_week: number, time_period: number, workout_count: number }[]>([]);
+const equipmentStats = ref<DashboardStats['equipmentStats']>([]);
 const trends = ref({
   volume: '0%',
   workouts: '0',
@@ -146,6 +151,7 @@ async function loadData() {
     recentPRs.value = stats.recentPRs;
     trendData.value = stats.trendData;
     heatmapData.value = stats.heatmapData;
+    equipmentStats.value = stats.equipmentStats;
     trends.value = stats.trends;
   } catch (error) {
     console.error("Error loading dashboard stats:", error);

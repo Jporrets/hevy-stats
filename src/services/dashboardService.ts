@@ -3,6 +3,7 @@ import { workoutIntervalStats, routineHourlyDensity } from '../repositories/work
 import { prsUntil, volumeLoadTimePeriod } from '../repositories/strenghtAnalysisRepository';
 import { retrieveRawExercises } from '../repositories/retrieves';
 import getDb from '../database/db';
+import { equipmentExerciseStats, equipmentTrainingStats } from '../repositories/equipmentAnalysisRepository';
 
 export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
     const now = new Date();
@@ -73,6 +74,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
     let intervalStats!: Awaited<ReturnType<typeof workoutIntervalStats>>;
     let prevGenericData!: Awaited<ReturnType<typeof genericDataForPeriod>>;
     let heatmapData!: Awaited<ReturnType<typeof routineHourlyDensity>>;
+    let equipmentStats!: Awaited<ReturnType<typeof equipmentTrainingStats>>;
 
     for (const index of [0, 1, 2, 3]) {
         switch (index) {
@@ -89,6 +91,15 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
                 heatmapData = await routineHourlyDensity(undefined, startDate, endDate);
                 break;
         }
+    }
+
+    equipmentStats = await equipmentTrainingStats(startDate, endDate);
+    const equipmentStatsWithExercises = [];
+    for (const equipmentStat of equipmentStats) {
+        equipmentStatsWithExercises.push({
+            ...equipmentStat,
+            exercises: await equipmentExerciseStats(startDate, endDate, equipmentStat.equipment),
+        });
     }
 
     const db = await getDb();
@@ -187,6 +198,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
         recentPRs,
         trendData,
         heatmapData,
+        equipmentStats: equipmentStatsWithExercises,
         trends: {
             volume: volumeTrend,
             workouts: workoutsTrend > 0 ? `+${workoutsTrend}` : `${workoutsTrend}`,
