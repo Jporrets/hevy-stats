@@ -162,6 +162,8 @@
             :previous-period-label="previousPeriodLabel" :theme="chartTheme" />
         </section>
 
+        <EquipmentTrainingChart :stats="equipmentStats" />
+
         <Panel v-model:collapsed="notesCollapsed" header="Come leggere i dati" toggleable>
           <div class="analysis-notes">
             <p>
@@ -196,11 +198,16 @@ import {
   muscleVolumeExposure,
 } from '../repositories/strenghtAnalysisRepository.ts';
 import { retrieveMuscles } from '../repositories/retrieves';
+import {
+  equipmentExerciseStats,
+  equipmentTrainingStats,
+} from '../repositories/equipmentAnalysisRepository';
 import type { Muscle } from '../types/dbTypes';
 
 import MusclePeriodComparisonChart from '../components/MusclePeriodComparisonChart.vue';
 import MuscleSetCompositionChart from '../components/MuscleSetCompositionChart.vue';
 import MuscleWeeklyRateChart from '../components/MuscleWeeklyRateChart.vue';
+import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 
 import {
   Button,
@@ -224,6 +231,10 @@ interface MuscleMetrics {
   weightedSets: number;
   directWorkouts: number;
 }
+
+type EquipmentStatWithExercises = Awaited<ReturnType<typeof equipmentTrainingStats>>[number] & {
+  exercises: Awaited<ReturnType<typeof equipmentExerciseStats>>;
+};
 
 // constants
 const DAY_MS = 86_400_000;
@@ -251,6 +262,7 @@ const analysisError = ref<string | null>(null);
 
 const currentMetrics = ref<MuscleMetrics | null>(null);
 const previousMetrics = ref<MuscleMetrics | null>(null);
+const equipmentStats = ref<EquipmentStatWithExercises[]>([]);
 
 let analysisRequest = 0;
 
@@ -377,6 +389,7 @@ async function loadAnalysis(): Promise<void> {
   analysisError.value = null;
   currentMetrics.value = null;
   previousMetrics.value = null;
+  equipmentStats.value = [];
 
   const previousEnd = new Date(period.startDate);
   const previousStart = new Date(previousEnd);
@@ -398,6 +411,7 @@ async function loadAnalysis(): Promise<void> {
 
     currentMetrics.value = current;
     previousMetrics.value = previous;
+    await loadEquipmentStats(period, muscleId, request);
   } catch (error) {
     if (request === analysisRequest) {
       analysisError.value = error instanceof Error
@@ -408,6 +422,26 @@ async function loadAnalysis(): Promise<void> {
     if (request === analysisRequest) {
       analysisLoading.value = false;
     }
+  }
+}
+
+async function loadEquipmentStats(
+  period: NonNullable<typeof selectedPeriod.value>,
+  muscleId: number,
+  request: number,
+): Promise<void> {
+  const stats = await equipmentTrainingStats(period.startSql, period.endSql, undefined, muscleId);
+  const statsWithExercises: EquipmentStatWithExercises[] = [];
+
+  for (const stat of stats) {
+    statsWithExercises.push({
+      ...stat,
+      exercises: await equipmentExerciseStats(period.startSql, period.endSql, stat.equipment, undefined, muscleId),
+    });
+  }
+
+  if (request === analysisRequest) {
+    equipmentStats.value = statsWithExercises;
   }
 }
 
@@ -450,6 +484,7 @@ function onDateRangeChanged(): void {
   } else {
     currentMetrics.value = null;
     previousMetrics.value = null;
+    equipmentStats.value = [];
   }
 }
 

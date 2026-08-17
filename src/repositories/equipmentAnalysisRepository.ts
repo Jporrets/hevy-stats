@@ -48,6 +48,9 @@ export interface EquipmentExerciseStat {
  *   at or after this value are excluded.
  * @param routine_title - Optional workout title. When provided, only sessions
  *   belonging to that routine are included.
+ * @param muscleId - Optional muscle identifier. When provided, only sets for
+ *   exercises associated with that muscle are included, regardless of whether
+ *   the muscle is a primary or secondary target.
  * @returns A promise resolving to equipment-level training statistics for the
  *   specified workout period.
  */
@@ -55,10 +58,31 @@ export async function equipmentTrainingStats(
     startDate: string,
     endDate: string,
     routine_title?: string,
+    muscleId?: number,
 ): Promise<EquipmentTrainingStat[]> {
+    // validation
+    if (routine_title && muscleId) {
+        throw new Error('Filtering by routine title and muscle id is not currently supported');
+    }
+
     const db = await getDb();
-    const routineFilter = routine_title ? 'AND w.title = $3' : '';
-    const params = routine_title ? [startDate, endDate, routine_title] : [startDate, endDate];
+    const params: (string | number)[] = [startDate, endDate];
+    const filters: string[] = [];
+
+    if (routine_title) {
+        params.push(routine_title);
+        filters.push(`AND w.title = $${params.length}`);
+    }
+
+    if (muscleId != null) {
+        params.push(muscleId);
+        filters.push(`AND EXISTS (
+            SELECT 1
+            FROM exercise_muscles AS em
+            WHERE em.exercise_id = e.id
+              AND em.muscle_id = $${params.length}
+        )`);
+    }
 
     const query = `
         SELECT
@@ -86,7 +110,7 @@ export async function equipmentTrainingStats(
         JOIN sets AS s ON s.workout_exercise_id = we.id
         WHERE w.start_time >= $1
           AND w.start_time < $2
-          ${routineFilter}
+          ${filters.join('\n          ')}
         GROUP BY e.equipment
         ORDER BY total_sets DESC, e.equipment COLLATE NOCASE ASC;
     `;
@@ -118,6 +142,8 @@ export async function equipmentTrainingStats(
  * @param equipment - Equipment category used to filter the exercises.
  * @param routine_title - Optional workout title. When provided, only sessions
  *   belonging to that routine are included.
+ * @param muscleId - Optional muscle identifier. When provided, only exercises
+ *   associated with that muscle are included.
  * @returns A promise resolving to exercise-level statistics for the selected
  *   equipment category and workout period.
  */
@@ -126,12 +152,31 @@ export async function equipmentExerciseStats(
     endDate: string,
     equipment: EquipmentType,
     routine_title?: string,
+    muscleId?: number,
 ): Promise<EquipmentExerciseStat[]> {
+    // validation
+    if (routine_title && muscleId) {
+        throw new Error('Filtering by routine title and muscle id is not currently supported');
+    }
+
     const db = await getDb();
-    const routineFilter = routine_title ? 'AND w.title = $4' : '';
-    const params = routine_title
-        ? [startDate, endDate, equipment, routine_title]
-        : [startDate, endDate, equipment];
+    const params: (string | number)[] = [startDate, endDate, equipment];
+    const filters: string[] = [];
+
+    if (routine_title) {
+        params.push(routine_title);
+        filters.push(`AND w.title = $${params.length}`);
+    }
+
+    if (muscleId != null) {
+        params.push(muscleId);
+        filters.push(`AND EXISTS (
+            SELECT 1
+            FROM exercise_muscles AS em
+            WHERE em.exercise_id = e.id
+              AND em.muscle_id = $${params.length}
+        )`);
+    }
 
     const query = `
         SELECT
@@ -161,7 +206,7 @@ export async function equipmentExerciseStats(
         WHERE w.start_time >= $1
           AND w.start_time < $2
           AND e.equipment = $3
-          ${routineFilter}
+          ${filters.join('\n          ')}
         GROUP BY e.id, e.name, e.alias
         ORDER BY total_sets DESC, exercise_name COLLATE NOCASE ASC;
     `;

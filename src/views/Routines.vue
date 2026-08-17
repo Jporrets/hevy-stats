@@ -203,6 +203,8 @@
             subtitle="Distribuzione giorno-orario nel periodo selezionato" />
         </section>
 
+        <EquipmentTrainingChart :stats="equipmentStats" />
+
         <Panel header="Sessioni nel periodo">
           <DataTable :value="tableHistory" data-key="id" paginator :rows="10" :rows-per-page-options="[10, 20, 50]"
             size="small" scrollable table-style="min-width: 56rem">
@@ -289,8 +291,13 @@ import {
   routineOverview,
   workoutRoutineIntervalStats,
 } from '../repositories/workoutAnalysisRepository.ts';
+import {
+  equipmentExerciseStats,
+  equipmentTrainingStats,
+} from '../repositories/equipmentAnalysisRepository.ts';
 import { retrieveRoutineTitles } from '../repositories/retrieves.ts';
 import RoutinePerformanceTrendChart from '../components/RoutinePerformanceTrendChart.vue';
+import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 import {
   Badge,
   Button,
@@ -340,6 +347,10 @@ interface IntervalStats {
   median_days_between_workouts: number | null;
 }
 
+type EquipmentStatWithExercises = Awaited<ReturnType<typeof equipmentTrainingStats>>[number] & {
+  exercises: Awaited<ReturnType<typeof equipmentExerciseStats>>;
+};
+
 // constants
 const periodOptions = [
   { label: '90 giorni', days: 90 },
@@ -363,11 +374,13 @@ const overview = ref<RoutineOverview | null>(null);
 const history = ref<RoutineHistoryEntry[]>([]);
 const density = ref<DensityCell[]>([]);
 const intervalStats = ref<IntervalStats | null>(null);
+const equipmentStats = ref<EquipmentStatWithExercises[]>([]);
 const chartTheme = ref<string>();
 
 let requestId = 0;
 let intervalRequestId = 0;
 let densityRequestId = 0;
+let equipmentRequestId = 0;
 
 // computed
 const selectedPeriod = computed(() => {
@@ -501,6 +514,7 @@ async function loadRoutine(): Promise<void> {
   history.value = [];
   density.value = [];
   intervalStats.value = null;
+  equipmentStats.value = [];
 
   try {
     const overviewResult = await routineOverview(title);
@@ -520,6 +534,7 @@ async function loadRoutine(): Promise<void> {
     density.value = densityResult;
 
     await loadIntervalStats();
+    await loadEquipmentStats();
   } catch (error) {
     if (currentRequest === requestId) {
       routineError.value = error instanceof Error
@@ -595,9 +610,44 @@ async function loadDensity(): Promise<void> {
   }
 }
 
+async function loadEquipmentStats(): Promise<void> {
+  const title = selectedRoutineTitle.value;
+  const period = selectedPeriod.value;
+  const currentRequest = ++equipmentRequestId;
+
+  if (!title || !period) {
+    equipmentStats.value = [];
+    return;
+  }
+
+  try {
+    const stats = await equipmentTrainingStats(period.startSql, period.endSql, title);
+    const statsWithExercises: EquipmentStatWithExercises[] = [];
+
+    for (const stat of stats) {
+      statsWithExercises.push({
+        ...stat,
+        exercises: await equipmentExerciseStats(period.startSql, period.endSql, stat.equipment, title),
+      });
+    }
+
+    if (currentRequest === equipmentRequestId) {
+      equipmentStats.value = statsWithExercises;
+    }
+  } catch (error) {
+    if (currentRequest === equipmentRequestId) {
+      equipmentStats.value = [];
+      routineError.value = error instanceof Error
+        ? error.message
+        : 'Impossibile calcolare la distribuzione dell’attrezzatura.';
+    }
+  }
+}
+
 async function refreshPeriodData(): Promise<void> {
   await loadIntervalStats();
   await loadDensity();
+  await loadEquipmentStats();
 }
 
 // funcs
@@ -614,6 +664,7 @@ function onDateRangeChanged(): void {
   } else {
     intervalStats.value = null;
     density.value = [];
+    equipmentStats.value = [];
   }
 }
 
