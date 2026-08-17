@@ -32,10 +32,13 @@
       <Card v-for="metric in secondaryMetrics" :key="metric.label">
         <template #content>
           <div class="flex items-center gap-4">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emphasis text-muted-color">
-          <i :class="metric.icon" class="text-sm"></i>
-        </div>
-            <div><p class="text-xs text-muted-color">{{ metric.label }}</p><p class="text-xl font-bold mt-1">{{ metric.value }}</p></div>
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emphasis text-muted-color">
+              <i :class="metric.icon" class="text-sm"></i>
+            </div>
+            <div>
+              <p class="text-xs text-muted-color">{{ metric.label }}</p>
+              <p class="text-xl font-bold mt-1">{{ metric.value }}</p>
+            </div>
           </div>
         </template>
       </Card>
@@ -45,11 +48,10 @@
     <Card>
       <template #title>Andamento volume</template>
       <template #subtitle>Volume totale sollevato nel tempo</template>
-      <template #content><TrendLineChart :trendData="trendData" /></template>
+      <template #content>
+        <TrendLineChart :trendData="trendData" />
+      </template>
     </Card>
-
-    <!-- Equipment distribution -->
-    <EquipmentTrainingChart :stats="equipmentStats" />
 
     <!-- PRs + Heatmap Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -58,28 +60,28 @@
         <template #title>Ultimi Record Personali</template>
         <template #subtitle>Miglioramenti nel periodo selezionato</template>
         <template #content>
-        <ul class="divide-y divide-slate-700/40">
-          <li v-if="loading" class="px-5 py-3.5 text-center text-slate-400 text-sm">Caricamento...</li>
-          <li v-else-if="!recentPRs.length" class="px-5 py-3.5 text-center text-slate-400 text-sm">Nessun record
-            recente.</li>
-          <li v-for="pr in recentPRs" :key="pr.exercise + pr.type"
-            class="px-5 py-3.5 flex items-center justify-between hover:bg-slate-700/20 transition-colors">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300 text-xs font-bold shrink-0">
-                {{ pr.type === 'weight' ? 'W' : pr.type === 'volume' ? 'V' : 'R' }}
+          <ul class="divide-y divide-slate-700/40">
+            <li v-if="loading" class="px-5 py-3.5 text-center text-slate-400 text-sm">Caricamento...</li>
+            <li v-else-if="!recentPRs.length" class="px-5 py-3.5 text-center text-slate-400 text-sm">Nessun record
+              recente.</li>
+            <li v-for="pr in recentPRs" :key="pr.exercise + pr.type"
+              class="px-5 py-3.5 flex items-center justify-between hover:bg-slate-700/20 transition-colors">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300 text-xs font-bold shrink-0">
+                  {{ pr.type === 'weight' ? 'W' : pr.type === 'volume' ? 'V' : 'R' }}
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
+                  <p class="text-xs text-slate-400">{{ pr.date }}</p>
+                </div>
               </div>
-              <div>
-                <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
-                <p class="text-xs text-slate-400">{{ pr.date }}</p>
+              <div class="text-right">
+                <p class="text-sm font-semibold text-white">{{ pr.value }}</p>
+                <p class="text-xs text-emerald-500">▲ PR {{ pr.type }}</p>
               </div>
-            </div>
-            <div class="text-right">
-              <p class="text-sm font-semibold text-white">{{ pr.value }}</p>
-              <p class="text-xs text-emerald-500">▲ PR {{ pr.type }}</p>
-            </div>
-          </li>
-        </ul>
+            </li>
+          </ul>
         </template>
       </Card>
 
@@ -87,8 +89,10 @@
       <WorkoutHeatmapChart :heatmapData="heatmapData" title="Distribuzione Allenamenti"
         subtitle="Densità allenamenti nel periodo (giorno/fascia oraria)" />
 
-
     </div>
+
+    <!-- Equipment distribution -->
+    <EquipmentTrainingChart :stats="equipmentStats" />
 
   </main>
 </template>
