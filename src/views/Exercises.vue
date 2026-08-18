@@ -526,7 +526,6 @@ async function fetchProgressionData() {
 
     for (const date of dates) {
       const e1rmResult = await e1rm([exerciseId], date);
-      console.log('e1rm for date:', date, 'is :', e1rmResult);
       const e1rmValue = e1rmResult[0]?.e1RMepley || null;
 
       const startBound = `${date} 00:00:00`;

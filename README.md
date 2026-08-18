@@ -35,6 +35,8 @@ Uses prime Vue for components
 
 - [ ] The missing data inside Exercises.vue's drawer's progression stage e1rm (eg Panca piana 1yr) is because e1rm filters out warmup sets, is this intended?
 
+- [ ] Exercises.vue's drawer's progression breaks for non weight exercises.
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
