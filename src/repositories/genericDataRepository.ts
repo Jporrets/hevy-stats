@@ -159,5 +159,36 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
     } catch (error) {
         throw new Error('Error in genericDataForPeriod function' + error);
     }
-
 } // CHECK OUTPUT CORRECTNESS.
+
+/**
+ * Retrieves the distinct dates an exercise was performed within a specified time period.
+ * 
+ * Can be optionally filtered by routine_title to only include dates where
+ * the exercise was performed as part of a specific routine.
+ * 
+ * @param exerciseId - The ID of the exercise.
+ * @param startDate - Inclusive start date in YYYY-MM-DD HH:mm:ss format.
+ * @param routineTitle - Optional routine title to filter by.
+ * @returns Array of dates in YYYY-MM-DD format.
+ */
+export async function getExerciseWorkoutDates(exerciseId: number, startDate: string, routineTitle?: string) {
+    const db = await getDb();
+
+    const query = `
+        SELECT DISTINCT substr(w.start_time, 1, 10) as workout_date
+        FROM workouts w
+        JOIN workout_exercises we ON we.workout_id = w.id
+        WHERE we.exercise_id = $1
+          AND w.start_time >= $2
+          AND ($3 IS NULL OR w.title = $3)
+        ORDER BY workout_date ASC;
+    `;
+
+    try {
+        const res: { workout_date: string }[] = await db.select(query, [exerciseId, startDate, routineTitle ?? null]);
+        return res.map(r => r.workout_date);
+    } catch (error) {
+        throw new Error('Error in getExerciseWorkoutDates: ' + error);
+    }
+}

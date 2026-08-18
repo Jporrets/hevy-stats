@@ -11,27 +11,29 @@ import { SetType } from '../types/dbTypes';
 // ----------------- PR SYSTEM -----------------
 
 /**
- * This function runs an estimation of 1-rep max strenght for the given exercises.
- * The e1rm is estimated indirectly using repetition testing on submax loads. Studies demonstrate that the estimation is somewhat reasonable.
+ * This function runs an estimation of 1-rep max strength for the given exercises.
+ * The e1RM is estimated indirectly using repetition testing on submax loads. Studies demonstrate that the estimation is somewhat reasonable.
  * 
  * The estimation is based on three common transformations: Epley (epl), Brzycki (Brz), and Lombardi (lbd).
- * These transformation are amongst the most common. They begin to differ when repetitions surpass 10.
+ * These transformations are amongst the most common. They begin to differ when repetitions surpass 10.
  * Formulas are:
  * - e1RMepley = w(1 + r/30)
  * - e1RMbrzycki = w*36/(37 - r)
  * - e1RMlombardi = w*(r^0.1)
  * - e1RMrpe = w * (1 + (r + RIR)/30) with RIR = 10 - RPE
  * 
- * The sql query looks for sets filtering by the given exercises. Moreover:
+ * The SQL query looks for sets filtering by the given exercises and, if provided, by the specific date. Moreover:
  * - weight > 0 and non null
  * - reps between 1 and 9 (inclusive)
  * - only "normal" and "failure" set_types are considered
+ * - if specificDate is provided, only sets from that day are considered
  * - in the case of a tie: 1/ weight wins 2/ if weight is the same latest wins 3/ highest id wins.
  * 
- * @param exerciseIds
- * @returns Object containing best estimates for every transformation, they default to 0 for if set are not found.
+ * @param exerciseIds IDs of the exercises to estimate e1RM for.
+ * @param specificDate Optional date to filter sets by. If null, sets from all dates are considered.
+ * @returns Object containing best estimates for every transformation, defaulting to 0 if no sets are found.
  */
-export async function e1rm(exerciseIds: number[], upperBoundDate: string | null = null) {
+export async function e1rm(exerciseIds: number[], specificDate?: string) {
     if (exerciseIds.length === 0) {
         return [];
     }
@@ -41,58 +43,71 @@ export async function e1rm(exerciseIds: number[], upperBoundDate: string | null 
     const exerciseIdPlaceholders = exerciseIds
         .map((_, index) => `$${index + 1}`)
         .join(", ");
-    const upperBoundDatePlaceholder = `$${exerciseIds.length + 1}`;
+    const specificDatePlaceholder = `$${exerciseIds.length + 1}`;
+    const nextDatePlaceholder = `$${exerciseIds.length + 2}`;
+
+    const nextDate = specificDate
+        ? new Date(new Date(specificDate).getTime() + 24 * 60 * 60 * 1000)
+            .toISOString()
+            .split("T")[0]
+        : null;
 
     const e1RMquery = `
-            WITH ranked_sets AS (
-                SELECT
-                    we.exercise_id,
-                    s.id AS set_id,
-                    s.weight_kg,
-                    s.reps,
-                    s.rpe,
-                    s.set_type,
-                    w.start_time,
-
-                    ROW_NUMBER() OVER (
-                        PARTITION BY we.exercise_id, s.reps
-                        ORDER BY
-                            s.weight_kg DESC,
-                            w.start_time DESC,
-                            s.id DESC
-                    ) AS performance_rank
-
-                FROM sets AS s
-
-                JOIN workout_exercises AS we
-                    ON we.id = s.workout_exercise_id
-
-                JOIN workouts AS w
-                    ON w.id = we.workout_id
-
-                WHERE
-                    we.exercise_id IN (${exerciseIdPlaceholders})
-                    AND (${upperBoundDatePlaceholder} IS NULL OR w.start_time < ${upperBoundDatePlaceholder})
-                    AND s.weight_kg IS NOT NULL
-                    AND s.weight_kg > 0
-                    AND s.reps BETWEEN 1 AND 9
-                    AND s.set_type IN ('normal', 'failure')
-            )
-
+        WITH ranked_sets AS (
             SELECT
-                exercise_id,
-                set_id,
-                reps,
-                weight_kg,
-                rpe,
-                set_type,
-                start_time
+                we.exercise_id,
+                s.id AS set_id,
+                s.weight_kg,
+                s.reps,
+                s.rpe,
+                s.set_type,
+                w.start_time,
 
-            FROM ranked_sets
+                ROW_NUMBER() OVER (
+                    PARTITION BY we.exercise_id, s.reps
+                    ORDER BY
+                        s.weight_kg DESC,
+                        w.start_time DESC,
+                        s.id DESC
+                ) AS performance_rank
 
-            WHERE performance_rank = 1
+            FROM sets AS s
 
-            ORDER BY exercise_id, reps;
+            JOIN workout_exercises AS we
+                ON we.id = s.workout_exercise_id
+
+            JOIN workouts AS w
+                ON w.id = we.workout_id
+
+            WHERE
+                we.exercise_id IN (${exerciseIdPlaceholders})
+                AND (
+                    ${specificDatePlaceholder} IS NULL
+                    OR (
+                        w.start_time >= ${specificDatePlaceholder}
+                        AND w.start_time < ${nextDatePlaceholder}
+                    )
+                )
+                AND s.weight_kg IS NOT NULL
+                AND s.weight_kg > 0
+                AND s.reps BETWEEN 1 AND 9
+                AND s.set_type IN ('normal', 'failure')
+        )
+
+        SELECT
+            exercise_id,
+            set_id,
+            reps,
+            weight_kg,
+            rpe,
+            set_type,
+            start_time
+
+        FROM ranked_sets
+
+        WHERE performance_rank = 1
+
+        ORDER BY exercise_id, reps;
     `;
 
     try {
@@ -104,7 +119,7 @@ export async function e1rm(exerciseIds: number[], upperBoundDate: string | null 
             rpe: number,
             set_type: SetType,
             start_time: string
-        }[] = await db.select(e1RMquery, [...exerciseIds, upperBoundDate]);
+        }[] = await db.select(e1RMquery, [...exerciseIds, specificDate, nextDate]);
 
         const results = new Map<number, {
             exercise_id: number,
@@ -150,7 +165,7 @@ export async function e1rm(exerciseIds: number[], upperBoundDate: string | null 
         throw new Error('Error while estimating e1RM' + error)
     }
 
-} // Should this fail if not enough data is found? // Should def fail if the exercise does not contain weight in at least one set
+} // Should this fail if not enough data is found?
 
 /**
  * Returns the heaviest recorded set for each repetition count of the requested exercises.
@@ -574,6 +589,58 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
         throw new Error('Error in volumeLoadTimePeriod func' + error);
     }
 } // CHECK OUTPUTS
+
+/**
+ * Calculates the maximum weight lifted for each of the specified exercises.
+ * 
+ * If a date range is specified, only workouts within that period are considered
+ * (start_date is inclusive, end_date is exclusive). If no dates are specified,
+ * the maximum weight is evaluated across the entire history.
+ * 
+ * Exercises without any recorded sets with weight (where weight is null) 
+ * in the specified period are excluded from the returned results.
+ * 
+ * @param exerciseIds - The IDs of the exercises to query.
+ * @param start_date - Optional inclusive start date/time (format: YYYY-MM-DD HH:mm:ss).
+ * @param end_date - Optional exclusive end date/time (format: YYYY-MM-DD HH:mm:ss).
+ * @returns A list of exercises with their corresponding maximum weight.
+ */
+export async function maxWeightExercise(exerciseIds: number[], start_date?: string, end_date?: string) {
+    if (exerciseIds.length === 0) {
+        return [];
+    }
+
+    const db = await getDb();
+
+    const exerciseIdPlaceholders = exerciseIds
+        .map((_, index) => `$${index + 3}`)
+        .join(", ");
+
+    const query = `
+        SELECT
+            we.exercise_id,
+            MAX(s.weight_kg) AS max_weight
+        FROM sets s
+        JOIN workout_exercises we ON s.workout_exercise_id = we.id
+        JOIN workouts w ON we.workout_id = w.id
+        WHERE we.exercise_id IN (${exerciseIdPlaceholders})
+          AND ($1 IS NULL OR w.start_time >= $1)
+          AND ($2 IS NULL OR w.start_time < $2)
+          AND s.weight_kg IS NOT NULL
+        GROUP BY we.exercise_id
+        ORDER BY we.exercise_id;
+    `;
+
+    try {
+        const res: {
+            exercise_id: number,
+            max_weight: number
+        }[] = await db.select(query, [start_date ?? null, end_date ?? null, ...exerciseIds]);
+        return res;
+    } catch (error) {
+        throw new Error('Error in maxWeightExercise: ' + error);
+    }
+}
 
 // ----------------- ********* ------------------
 

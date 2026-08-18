@@ -121,6 +121,7 @@
       <Tabs v-if="selectedExercise" value="overview">
         <TabList>
           <Tab value="overview">Panoramica</Tab>
+          <Tab value="progression">Progressione</Tab>
           <Tab v-if="selectedExercise.prWeight != null" value="reps">Miglior set per reps</Tab>
         </TabList>
 
@@ -279,6 +280,36 @@
             </div>
           </TabPanel>
 
+          <TabPanel value="progression">
+            <div class="pt-2 flex flex-col gap-4">
+              <div class="mb-2">
+                <h3 class="font-semibold">Storico performance</h3>
+                <p class="mt-1 text-sm text-muted-color">
+                  Andamento nel tempo per peso massimo, e1RM e volume di sessione.
+                </p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <SelectButton v-model="progressionMetric" :options="metricOptions" optionLabel="label"
+                  optionValue="value" aria-labelledby="metric-selection" />
+                <SelectButton v-model="progressionTimeframe" :options="timeframeOptions" optionLabel="label"
+                  optionValue="value" aria-labelledby="timeframe-selection" />
+              </div>
+
+              <Card>
+                <template #content>
+                  <div class="relative min-h-[300px]">
+                    <div v-if="isProgressionLoading"
+                      class="absolute inset-0 z-10 flex items-center justify-center bg-surface-0/70 dark:bg-surface-900/70">
+                      <ProgressSpinner class="w-8 h-8" strokeWidth="4" />
+                    </div>
+                    <ExerciseProgressionChart :data="progressionData" :metric="progressionMetric" />
+                  </div>
+                </template>
+              </Card>
+            </div>
+          </TabPanel>
+
           <TabPanel v-if="selectedExercise.prWeight != null" value="reps">
             <div class="pt-2">
               <div class="mb-4">
@@ -303,16 +334,18 @@
 
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import BestSetForRepsChart from '../components/BestSetForRepsChart.vue';
+import ExerciseProgressionChart from '../components/ExerciseProgressionChart.vue';
 import { retrieveEnrichedExercises } from '../repositories/retrieves.ts';
 import type { EnrichedExercises } from '../types/frontendTypes.ts';
 import { formatKg, formatReps, formatEquipment } from '../utils/formatters.ts';
 
 import {
-  Badge, Button, Card, Chip, Column, DataTable, Divider, Drawer, IconField, Image, InputIcon, InputText, Panel, Select, Tab, TabList, TabPanels, TabPanel, Tabs, Toolbar
+  Badge, Button, Card, Chip, Column, DataTable, Divider, Drawer, IconField, Image, InputIcon, InputText, Panel, ProgressSpinner, Select, SelectButton, Tab, TabList, TabPanels, TabPanel, Tabs, Toolbar
 } from 'primevue';
-import { e1rm, prsUntil } from '../repositories/strenghtAnalysisRepository.ts';
+import { e1rm, prsUntil, maxWeightExercise, volumeLoadExercise } from '../repositories/strenghtAnalysisRepository.ts';
+import { getExerciseWorkoutDates } from '../repositories/genericDataRepository.ts';
 
 
 /**
@@ -345,7 +378,28 @@ const muscleOptions = computed(() =>
   ),
 );
 const exerciseRows = ref<ExerciseRow[]>([]);
-
+type PerformanceRecord = {
+  workout_date: string;
+  max_weight: number | null;
+  session_volume: number | null;
+  e1rm_epley: number | null;
+};
+const progressionMetric = ref('max_weight');
+const metricOptions = [
+  { label: 'Peso Max', value: 'max_weight' },
+  { label: 'e1RM (Epley)', value: 'e1rm_epley' },
+  { label: 'Volume', value: 'session_volume' }
+];
+const progressionTimeframe = ref('3m');
+const timeframeOptions = [
+  { label: 'Questo mese', value: '1m' },
+  { label: '3m', value: '3m' },
+  { label: '6m', value: '6m' },
+  { label: '1a', value: '1y' },
+  { label: 'Tutto', value: 'all' }
+];
+const progressionData = ref<PerformanceRecord[]>([]);
+const isProgressionLoading = ref(false);
 
 // onMounted
 
@@ -436,6 +490,77 @@ function clearFilters() {
   searchQuery.value = '';
   filterMuscle.value = null;
 }
+
+// Progression Data Fetching
+async function fetchProgressionData() {
+  if (!selectedExercise.value) {
+    progressionData.value = [];
+    return;
+  }
+
+  isProgressionLoading.value = true;
+  try {
+    const exerciseId = selectedExercise.value.id;
+    let startDateStr = '1970-01-01 00:00:00';
+
+    const now = new Date();
+    if (progressionTimeframe.value !== 'all') {
+      const d = new Date(now);
+      d.setHours(0, 0, 0, 0);
+      if (progressionTimeframe.value === '1m') {
+        d.setDate(1);
+      } else if (progressionTimeframe.value === '3m') {
+        d.setMonth(d.getMonth() - 3);
+      } else if (progressionTimeframe.value === '6m') {
+        d.setMonth(d.getMonth() - 6);
+      } else if (progressionTimeframe.value === '1y') {
+        d.setFullYear(d.getFullYear() - 1);
+      }
+
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      startDateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    const dates = await getExerciseWorkoutDates(exerciseId, startDateStr);
+    const newData: PerformanceRecord[] = [];
+
+    for (const date of dates) {
+      const e1rmResult = await e1rm([exerciseId], date);
+      console.log('e1rm for date:', date, 'is :', e1rmResult);
+      const e1rmValue = e1rmResult[0]?.e1RMepley || null;
+
+      const startBound = `${date} 00:00:00`;
+      const dDate = new Date(date);
+      dDate.setDate(dDate.getDate() + 1);
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const nextDate = `${dDate.getFullYear()}-${pad(dDate.getMonth() + 1)}-${pad(dDate.getDate())}`;
+      const endBound = `${nextDate} 00:00:00`;
+
+      const maxWResult = await maxWeightExercise([exerciseId], startBound, endBound);
+      const maxWValue = maxWResult[0]?.max_weight ?? null;
+
+      const volResult = await volumeLoadExercise([exerciseId], startBound, endBound);
+      const volValue = volResult[0]?.total_volume_load ?? null;
+
+      newData.push({
+        workout_date: date,
+        max_weight: maxWValue,
+        session_volume: volValue,
+        e1rm_epley: e1rmValue
+      });
+    }
+
+    progressionData.value = newData;
+  } finally {
+    isProgressionLoading.value = false;
+  }
+}
+
+watch([selectedExercise, progressionTimeframe], () => {
+  if (selectedExercise.value && detailsVisible.value) {
+    fetchProgressionData();
+  }
+}, { immediate: true });
 
 </script>
 
