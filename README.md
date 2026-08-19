@@ -37,6 +37,10 @@ Uses prime Vue for components
 
 - [ ] Exercises.vue's drawer's progression breaks for non weight exercises.
 
+- [x] Volume charts should converge in Home.vue, Routines.vue
+
+- [ ] Should check that volume chart is Routines.vue is rendering correct data.
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.

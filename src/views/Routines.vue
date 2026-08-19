@@ -198,7 +198,13 @@
         </Message>
 
         <section class="charts-grid" aria-label="Grafici della routine">
-          <RoutinePerformanceTrendChart :history="filteredHistory" :theme="chartTheme" />
+          <Card class="chart-card">
+            <template #title>Andamento volume</template>
+            <template #subtitle>Volume totale sollevato nel tempo</template>
+            <template #content>
+              <TrendLineChart :trendData="routineTrendData" />
+            </template>
+          </Card>
           <WorkoutHeatmapChart :heatmap-data="density" title="Quando esegui la routine"
             subtitle="Distribuzione giorno-orario nel periodo selezionato" />
         </section>
@@ -296,7 +302,7 @@ import {
   equipmentTrainingStats,
 } from '../repositories/equipmentAnalysisRepository.ts';
 import { retrieveRoutineTitles } from '../repositories/retrieves.ts';
-import RoutinePerformanceTrendChart from '../components/RoutinePerformanceTrendChart.vue';
+import TrendLineChart from '../components/TrendLineChart.vue';
 import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 import {
   Badge,
@@ -375,7 +381,6 @@ const history = ref<RoutineHistoryEntry[]>([]);
 const density = ref<DensityCell[]>([]);
 const intervalStats = ref<IntervalStats | null>(null);
 const equipmentStats = ref<EquipmentStatWithExercises[]>([]);
-const chartTheme = ref<string>();
 
 let requestId = 0;
 let intervalRequestId = 0;
@@ -474,12 +479,74 @@ const lastPeriodTrained = computed(() => {
   return entries.length ? entries[entries.length - 1].end_time : null;
 });
 
+const routineTrendData = computed<{ label: string; value: number }[]>(() => {
+  const period = selectedPeriod.value;
+  if (!period) return [];
+
+  const { startDate, endExclusive } = period;
+
+  // Use daily buckets for short ranges (≤ 35 days), monthly for longer ones —
+  // same heuristic as Home.vue's dashboardService.
+  const spanDays = Math.round(
+    (endExclusive.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
+  );
+  const useDaily = spanDays <= 35;
+
+  // filteredHistory is already scoped to the current selectedPeriod
+  const entries = filteredHistory.value.map((e) => ({
+    date: parseDatabaseDate(e.start_time) as Date,
+    volume: e.volume_load,
+  }));
+
+  if (useDaily) {
+    // One point per calendar day
+    const result: { label: string; value: number }[] = [];
+    const iter = new Date(startDate);
+
+    while (iter < endExclusive) {
+      const dayStart = new Date(iter);
+      const dayEnd = new Date(iter);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+
+      const value = entries
+        .filter((e) => e.date >= dayStart && e.date < dayEnd)
+        .reduce((sum, e) => sum + e.volume, 0);
+
+      result.push({
+        label: iter.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }),
+        value,
+      });
+
+      iter.setDate(iter.getDate() + 1);
+    }
+
+    return result;
+  }
+
+  // One point per calendar month
+  const result: { label: string; value: number }[] = [];
+  const iter = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+
+  while (iter < endExclusive) {
+    const monthStart = new Date(iter);
+    const monthEnd = new Date(iter.getFullYear(), iter.getMonth() + 1, 1);
+
+    const value = entries
+      .filter((e) => e.date >= monthStart && e.date < monthEnd)
+      .reduce((sum, e) => sum + e.volume, 0);
+
+    const monthLabel = iter.toLocaleDateString('it-IT', { month: 'long' });
+    const label = `${monthLabel.charAt(0).toUpperCase()}${monthLabel.slice(1)} '${iter.toLocaleDateString('it-IT', { year: '2-digit' })}`;
+    result.push({ label, value });
+
+    iter.setMonth(iter.getMonth() + 1);
+  }
+
+  return result;
+});
+
 // page control
 onMounted(async () => {
-  chartTheme.value = document.documentElement.classList.contains('p-dark')
-    ? 'dark'
-    : undefined;
-
   pageLoading.value = true;
   pageError.value = null;
 
@@ -889,3 +956,4 @@ function toSqlDateTime(date: Date): string {
   }
 }
 </style>
+
