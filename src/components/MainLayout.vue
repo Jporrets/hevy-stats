@@ -42,6 +42,12 @@
             <i class="pi pi-history"></i>
             <span>Cronologia</span>
           </router-link>
+          <router-link to="/measurements"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+            active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <i class="pi pi-chart-pie"></i>
+            <span>Misurazioni</span>
+          </router-link>
           <router-link to="/import-sets"
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
             active-class="bg-blue-500/10 text-blue-400 border border-blue-500/20">
@@ -107,15 +113,22 @@ import { Button } from 'primevue';
 const isSidebarOpen = ref(false);
 const route = useRoute();
 
-// Handle Italian translation for the dynamic header name
+// Map all router route names to their Italian display titles
+const ROUTE_TITLES: Record<string, string> = {
+  home: 'Dashboard',
+  exercises: 'Esercizi',
+  muscleanalysis: 'Analisi muscolare',
+  routines: 'Routines',
+  history: 'Cronologia',
+  measurements: 'Misurazioni',
+  importsets: 'Importa allenamenti',
+  importmeasurements: 'Importa misurazioni',
+  settings: 'Impostazioni',
+};
+
 const routeNameDisplay = computed(() => {
-  if (route.name === 'home') return 'Dashboard';
-  if (route.name === 'exercises') return 'Esercizi';
-  if (route.name === 'history') return 'Cronologia';
-  if (route.name === 'importsets') return 'Importa allenamenti';
-  if (route.name === 'importmeasurements') return 'Importa misurazioni';
-  if (route.name === 'settings') return 'Impostazioni';
-  return route.name;
+  const name = route.name ? String(route.name) : '';
+  return ROUTE_TITLES[name] ?? name;
 });
 
 // Close sidebar on route change on mobile
