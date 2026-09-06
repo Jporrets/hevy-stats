@@ -5,6 +5,8 @@ Uses prime Vue for components
 
 ## NEW TODO
 
+- [ ] Properly update dB based on extracted schema. ~/Projects/temp/hackedExercises.csv is the reference working file. At the end, it should be checked: usure wether it was parsed correctly from ~/Projects/temp/temp/output.js and it this output.js contains every instance of exercise and if it's correct. Original source file is ~/Projects/temp/temp/decompiled.js
+
 - [x] Body measurements input.
 
 - [x] dB README
