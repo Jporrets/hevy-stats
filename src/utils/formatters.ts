@@ -42,27 +42,25 @@ export function formatDurationFromSeconds(value: number | null | undefined): str
 
 export function formatEquipment(equipment: EquipmentType): string {
     switch (equipment) {
-        case 'Barbell':
+        case 'barbell':
             return 'Bilanciere';
-        case 'Bodyweight':
-            return 'Corpo libero';
-        case 'Cable':
+        case 'none':
+            return 'Nessuno';
+        case 'cable':
             return 'Cavi';
-        case 'Dumbbell':
+        case 'dumbbell':
             return 'Manubri';
-        case 'Gymnastics':
-            return 'Ginnastica';
-        case 'Kettlebell':
+        case 'kettlebell':
             return 'Kettlebell';
-        case 'Machine':
+        case 'machine':
             return 'Macchina';
-        case 'Other':
+        case 'other':
             return 'Altro';
-        case 'Plate':
+        case 'plate':
             return 'Disco';
-        case 'Resistance Band':
+        case 'resistance_band':
             return 'Elastico';
-        case 'Suspension':
+        case 'suspension':
             return 'Sospensione';
         default:
             return equipment;

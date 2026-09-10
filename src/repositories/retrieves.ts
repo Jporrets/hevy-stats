@@ -25,7 +25,7 @@ export async function retrieveRawExercises() {
     const query = `SELECT * FROM exercises`;
     const res: Exercise[] = await db.select(query);
     return res;
-} // this function will possibly (it is now) be never used: it only returns raw exercises which need parsing. BETTER: retrieveEnrichedExercises
+}
 
 /**
  * Retrieves exercises enriched with their associated muscle groups.
@@ -114,6 +114,7 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
             : [],
     }));
 }
+
 /**
  * Retrieves a chronologically ordered page of enriched workout summaries.
  *

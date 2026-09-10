@@ -4,25 +4,45 @@
 export type SetType = 'normal' | 'warmup' | 'dropset' | 'failure' | 'other';
 export type MeasurementSource = 'manual' | 'import';
 export type EquipmentType =
-    | 'Barbell'
-    | 'Bodyweight'
-    | 'Cable'
-    | 'Dumbbell'
-    | 'Gymnastics'
-    | 'Kettlebell'
-    | 'Machine'
-    | 'Other'
-    | 'Plate'
-    | 'Resistance Band'
-    | 'Suspension'
+    | 'barbell'
+    | 'dumbbell'
+    | 'kettlebell'
+    | 'machine'
+    | 'none' //NONE?
+    | 'other'
+    | 'plate'
+    | 'resistance_band'
+    | 'suspension'
+    | 'cable'
     ; // Note that if you ever change this, you should update the ImportSets custom exercise logic to allow it and formatters.ts.
+
+export type ExerciseType =
+    | 'bodyweight_assisted_reps'
+    | 'bodyweight_reps'
+    | 'distance_duration'
+    | 'duration'
+    | 'exercise_type'
+    | 'floors_duration'
+    | 'reps_only'
+    | 'short_distance_weight'
+    | 'steps_duration'
+    | 'weight_reps'
+    ; // Note that if you ever change this, you should update the ImportSets custom exercise logic to allow it. Possibly, formatters.ts
 
 // Interfaces used for queries.
 export interface Exercise {
     id: number,
+
     name: string,
     alias?: string,
-    equipment: EquipmentType, // We currently DO enforce a "strong" check of equipment by constricting it to EquipmentType. // Required field //RM comment if everything works
+    exerciseType: ExerciseType,
+    equipment: EquipmentType,
+    volumeDoublingSupported: number,
+    hundredPercentBodyweightExercise: number,
+    comparableExercise: number,
+
+    hevyId?: string,
+    category?: string,
     video?: string,
     thumbnail?: string
 }

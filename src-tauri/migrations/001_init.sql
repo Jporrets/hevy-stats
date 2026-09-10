@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS "exercises" (
     name TEXT NOT NULL UNIQUE,
     alias TEXT UNIQUE, -- ITALIAN TRANSLATION
     exercise_type TEXT NOT NULL,
-    equipment TEXT NOT NULL,
+    equipment TEXT NOT NULL, -- Does not accept none, that is a possible field instead
     volume_doubling_supported INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
     hundred_percent_bodyweight_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
     comparable_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
