@@ -18,9 +18,46 @@ CREATE TABLE IF NOT EXISTS "exercises" (
 
     name TEXT NOT NULL UNIQUE,
     alias TEXT UNIQUE, -- ITALIAN TRANSLATION
+    exercise_type TEXT NOT NULL,
     equipment TEXT NOT NULL,
+    volume_doubling_supported INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+    hundred_percent_bodyweight_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+    comparable_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+
+    hevy_id TEXT, -- decompiled filteredCSV ID field
+    category TEXT, -- This would be smth like: compound, assistance-compound, isolation. Awaits proper implementation, current values are imported from hevy source code
     video TEXT,
-    thumbnail TEXT
+    thumbnail TEXT,
+
+    CHECK ( 
+        exercise_type IN (
+        'bodyweight_assisted_reps',
+        'bodyweight_reps',
+        'distance_duration',
+        'duration',
+        'exercise_type',
+        'floors_duration',
+        'reps_only',
+        'short_distance_weight',
+        'steps_duration',
+        'weight_reps'
+        )
+    ),
+
+    CHECK (
+        equipment IN (
+            'barbell',
+            'dumbbell',
+            'kettlebell',
+            'machine',
+            'none',
+            'other',
+            'plate',
+            'resistance_band',
+            'suspension',
+            'cable' --CUSTOM
+        )
+    )
 );
 
 CREATE TABLE IF NOT EXISTS "exercise_muscles" (

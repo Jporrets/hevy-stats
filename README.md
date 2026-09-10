@@ -43,6 +43,20 @@ Uses prime Vue for components
 
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
 
+- [ ] correctly handle the display of supersets and that in the UI.
+
+- [ ] What muscles am I training the most? Chart showing muscles trained most in dashboard.
+
+- [ ] dB 004_def_exer should be alphabetically ordered
+
+- [ ] handle cases where fields of somethings are not present: eg no thumbnail for exercise
+
+- [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
+
+## Known import issues:
+
+- When importing an italian csv the application itself translates two exercises that are different in english with the same italian translation. This practically obfuscates the exercise: there is no way of knowing beforehand if the exercise was one or the other, since the only field to validate that is the actual name, which the csv returns in italian. Possible solution: use an english csv import. Possible solution2: make the two exercises one effectively for the application, it would cause user distress only if he was performing those two exercises and cared about the separation of the two. Note: study wether the two solutions may coexist. ----- The current solution is the second one. For further information, refer to /src-tauri/migrations/004_default_exercises_inserts.comments.md
+
 ## NOTES
 
 - We should use tailwind for the layout of components within the views. It will only be responsible for layout as the visual design is already owned by primevue.
