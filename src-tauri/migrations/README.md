@@ -11,6 +11,7 @@ flowchart LR
     WE --> S[sets]
     E --> EM[exercise_muscles]
     M[muscles] --> EM
+    E --> EA[exercise_aliases]
     BM[body_measurements] -. bodyweight at workout time .-> S
 ```
 
@@ -21,6 +22,7 @@ A workout contains ordered **exercise occurrences**, and each occurrence contain
 The model separates reusable reference data from recorded history:
 
 - `exercises` and `muscles` describe the exercise catalogue.
+- `exercise_aliases` stores Italian translations and historical aliases for exercises, preserving multiple import titles while marking one preferred active translation per exercise.
 - `exercise_muscles` describes which muscles an exercise targets and whether each target is primary or secondary.
 - `workouts`, `workout_exercises`, and `sets` preserve what the user actually performed.
 - `body_measurements` stores a dated physical-measurement history used independently and in bodyweight volume calculations.
@@ -34,7 +36,8 @@ This separation avoids duplicating exercise metadata on every imported set, supp
 | ------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `settings`          | Application key/value configuration.                                                          | Unique `key`.                                                                         |
 | `muscles`           | Canonical muscle catalogue (Italian names).                                                   | Unique `name`.                                                                        |
-| `exercises`         | Canonical exercise catalogue with equipment, type, media, analytics flags, and Italian alias. | Unique `name` and `alias`; `exercise_type` and `equipment` constrained to enum lists. |
+| `exercises`         | Canonical exercise catalogue with equipment, type, media, and analytics flags.                | Unique `name`; `exercise_type` and `equipment` constrained to enum lists.             |
+| `exercise_aliases`  | Canonical and historical Italian aliases/translations for exercises.                          | Unique `alias`; foreign key to `exercises` with CASCADE; at most one `is_current = 1` per exercise. |
 | `exercise_muscles`  | Many-to-many exercise-to-muscle mapping.                                                      | One row per exercise/muscle pair; role is `primary` or `secondary`.                   |
 | `workouts`          | One completed training session.                                                               | `end_time >= start_time`.                                                             |
 | `workout_exercises` | One ordered occurrence of an exercise inside a workout.                                       | Unique position within each workout.                                                  |
@@ -43,7 +46,7 @@ This separation avoids duplicating exercise metadata on every imported set, supp
 
 ### Reference catalogue
 
-`exercises.name` is the canonical English name. `exercises.alias` holds the Italian translation sourced from the Hevy application and is also used during CSV title resolution. `workout_exercises.source_title` preserves the title as it appeared in the source CSV, even after it has been resolved to a canonical `exercise_id`.
+`exercises.name` is the canonical English name. Italian translations and alternative titles sourced from the Hevy application are managed separately in `exercise_aliases`. Each alias is globally unique, and an exercise can have multiple aliases to support legacy CSV exports, with `is_current = 1` marking the preferred active Italian alias for UI display. `workout_exercises.source_title` preserves the title as it appeared in the source CSV, even after it has been resolved to a canonical `exercise_id`.
 
 An exercise can target multiple muscles through `exercise_muscles`. The role is deliberately limited to:
 
@@ -54,13 +57,12 @@ The role is analytical metadata, not a physiological claim about an exact percen
 
 ### The `exercises` table in detail
 
-The exercises table was substantially extended following inspection of a decompiled Hevy APK. The new fields cover analytics semantics, source-application identifiers, and media assets. The full column list is:
+The exercises table was substantially extended following inspection of a decompiled Hevy APK. The new fields cover analytics semantics, source-application identifiers, and media assets (exercise aliases have been decoupled into the `exercise_aliases` table). The full column list is:
 
 | Column                                | Type    | Description                                                                                                                           |
 | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                                  | INTEGER | Auto-incremented primary key.                                                                                                         |
 | `name`                                | TEXT    | Canonical English exercise name. Unique.                                                                                              |
-| `alias`                               | TEXT    | Italian translation from the Hevy application, used during CSV import matching. Unique, nullable.                                     |
 | `exercise_type`                       | TEXT    | Measurement semantics of the exercise (see below). Not null; constrained to an enum.                                                  |
 | `equipment`                           | TEXT    | Equipment category as a lowercase string (see below). Not null; constrained to an enum.                                               |
 | `volume_doubling_supported`           | INTEGER | Boolean (0/1). When 1, bilateral exercises performed unilaterally may have their volume counted per side. Defaults to 0.              |
@@ -116,6 +118,24 @@ Equipment values are stored as **lowercase strings**, matching the Hevy source d
 **`volume_doubling_supported`** The functionality of this field is unknown. It is possibly legacy hevy code, meaning that it is not used anymore.
 
 **`comparable_exercise`** Might point to the functionality of the hevy app of comparing the strength of two different persons in an exercise. Not every exercise is fit for this comparison.
+
+### The `exercise_aliases` table in detail
+
+Italian translations and historical naming variants are decoupled into `exercise_aliases`. This design accommodates Hevy's translation changes across app versions and prevents CSV import failures when historical workout files use legacy exercise titles.
+
+The full column list is:
+
+| Column        | Type    | Description                                                                                                                   |
+| ------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | INTEGER | Auto-incremented primary key.                                                                                                 |
+| `exercise_id` | INTEGER | Foreign key referencing `exercises(id)`. Cascades on exercise deletion (`ON DELETE CASCADE`).                                 |
+| `alias`       | TEXT    | Italian translation or historical title used during CSV import matching. Unique across all exercises.                         |
+| `is_current`  | INTEGER | Boolean flag (0 or 1). When 1, designates the active preferred translation displayed in the UI. Defaults to 0.              |
+
+Constraints and indexing:
+
+- `alias` is unique across the entire table, ensuring any imported title maps to at most one canonical exercise.
+- A partial unique index (`idx_exercise_aliases_one_current` ON `exercise_aliases(exercise_id) WHERE is_current = 1`) ensures each exercise can have at most one preferred active translation, while multiple legacy/alternative aliases (`is_current = 0`) can coexist.
 
 ### Workout hierarchy and ordering
 
@@ -275,11 +295,13 @@ A full import currently performs replacement rather than append or merge:
 
 Exercise aliases and custom exercise definitions are catalogue setup data and persist independently of a workout import. The import pipeline, schema, and frontend types must be changed together whenever a stored field or constraint changes.
 
-### CSV title resolution and alias conflicts
+### CSV title resolution and aliases
 
-The Italian CSV exported from Hevy uses Italian exercise names. During import, each source title is matched against `exercises.alias`. Because `alias` must be unique, two distinct exercises that share the same Italian translation cannot coexist in the catalogue. The current resolution strategy is to merge them into a single canonical entry. See `004_default_exercises_inserts.comments.md` for the full list of exercises that were audited, merged, or removed for this reason.
+The Italian CSV exported from Hevy uses Italian exercise names. During import, each source title is matched against `exercise_aliases.alias` (falling back to canonical English `exercises.name`). Because `exercise_aliases.alias` is unique across all exercises, each recognized Italian title resolves unambiguously to a single canonical exercise.
 
-## Exercise catalogue seeding (migrations 003 and 004)
+Decoupling aliases into `exercise_aliases` allows multiple alternative or historical names (for example, from earlier Hevy translations) to point to the same exercise without collision, while `is_current = 1` designates the single active name displayed in the UI. When Hevy historically assigned the same Italian translation to distinct exercises, conflicts were resolved during catalogue curation by merging or keeping the primary canonical exercise. See `004_default_exercises_inserts.comments.md` for the full list of audited exercises.
+
+## Exercise catalogue seeding (migrations 003, 004, and 005)
 
 Migration `003_default_muscles_inserts.sql` seeds the `muscles` table with the Italian muscle-group names used throughout the application:
 
@@ -290,11 +312,11 @@ Parte superiore della schiena, Petto, Polpacci, Quadricipiti,
 Spalle, Tendine del ginocchio, Trapezi, Tricipiti, Altro
 ```
 
-Migration `004_default_exercises_inserts.sql` seeds the `exercises` and `exercise_muscles` tables. The exercise data was sourced and cross-referenced from a decompiled Hevy APK, which made it possible to populate `alias` (Italian names), `hevy_id`, `exercise_type`, and `equipment` with high accuracy. Each exercise INSERT specifies all columns:
+Migration `004_default_exercises_inserts.sql` seeds the `exercises` and `exercise_muscles` tables. The exercise data was sourced and cross-referenced from a decompiled Hevy APK, which made it possible to populate `hevy_id`, `exercise_type`, and `equipment` with high accuracy. Each exercise INSERT specifies all columns:
 
 ```sql
 INSERT INTO exercises (
-    name, alias, equipment, video, thumbnail,
+    name, equipment, video, thumbnail,
     exercise_type, volume_doubling_supported,
     hundred_percent_bodyweight_exercise, comparable_exercise,
     hevy_id, category
@@ -302,6 +324,18 @@ INSERT INTO exercises (
 ```
 
 Some exercises required manual auditing; refer to `004_default_exercises_inserts.comments.md` for the full record of removals, merges, and corrections applied to the default dataset.
+
+Migration `005_default_aliases.sql` seeds the `exercise_aliases` table. It populates Italian translations for canonical exercises, distinguishing between current preferred names (`is_current = 1`) and historical or alternative variations (`is_current = 0`) for backwards compatibility with older CSV exports:
+
+```sql
+-- Preferred current translation (used for UI display and matching)
+INSERT INTO exercise_aliases (exercise_id, alias, is_current)
+VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press (Barbell)'), 'Panca Piana (Bilanciere)', 1);
+
+-- Historical / alternate alias (supports legacy CSV imports)
+INSERT INTO exercise_aliases (exercise_id, alias, is_current)
+VALUES ((SELECT id FROM exercises WHERE name = 'Lateral Raise (Dumbbell)'), 'Aperture Laterali (Manubrio)', 0);
+```
 
 ## Indexing strategy
 
@@ -312,7 +346,8 @@ Indexes are defined separately from the schema migration so their performance ro
 - latest routine completion;
 - exercise-specific workout history;
 - reverse lookup from muscle to exercises;
-- bodyweight-as-of-date lookup.
+- bodyweight-as-of-date lookup;
+- preferred alias uniqueness per exercise (`idx_exercise_aliases_one_current` on `exercise_aliases(exercise_id)` where `is_current = 1`).
 
 SQLite already creates indexes for primary keys and unique constraints. In particular, the uniqueness of `(workout_exercise_id, set_index)` already supports retrieving all sets for one occurrence, so a second index on `sets(workout_exercise_id)` would be redundant.
 
@@ -334,7 +369,7 @@ With `exercise_type` as the authoritative classification, PR and volume logic do
 
 ### Imported identity
 
-CSV exercise titles must be resolved to canonical exercise IDs. Aliases make repeat imports deterministic, while `source_title` preserves provenance. Once a new source title is committed as a catalogue mapping, remapping it casually could reinterpret historical imports.
+CSV exercise titles must be resolved to canonical exercise IDs. Aliases in `exercise_aliases` make repeat imports deterministic across different Hevy versions and translations, while `source_title` preserves provenance. Once a new source title is committed as a catalogue mapping, remapping it casually could reinterpret historical imports.
 
 ### Routine identity
 

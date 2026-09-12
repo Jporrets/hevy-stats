@@ -55,9 +55,11 @@ Uses prime Vue for components
 
 - [ ] To fix translation continuity issues with the csv import pipeline, the dB should be updated to allow the user to input their alias which could be different from the decompiled sourced one. Meaning that one exercise may have more than one alias: one should be the priority, others used only for linking purposes. Fuzzy search would only work as a suggestion tool.
 
+- [ ] audit indexes after dB updates.
+
 ## Known import issues:
 
-- When importing an italian csv the application itself translates two exercises that are different in english with the same italian translation. This practically obfuscates the exercise: there is no way of knowing beforehand if the exercise was one or the other, since the only field to validate that is the actual name, which the csv returns in italian. Possible solution: use an english csv import. Possible solution2: make the two exercises one effectively for the application, it would cause user distress only if he was performing those two exercises and cared about the separation of the two. Note: study wether the two solutions may coexist. ----- The current solution is the second one. For further information, refer to /src-tauri/migrations/004_default_exercises_inserts.comments.md
+- When importing an italian csv the application itself translates two exercises that are different in english with the same italian translation. This practically obfuscates the exercise: there is no way of knowing beforehand if the exercise was one or the other, since the only field to validate that is the actual name, which the csv returns in italian. Possible solution: use an english csv import. Possible solution2: make the two exercises one effectively for the application, it would cause user distress only if he was performing those two exercises and cared about the separation of the two. Note: study wether the two solutions may coexist. ----- The current solution is: an exercise_aliases table that handles multiple possible aliases, while retaining alias uniqueness; current and historical aliases are stored for compatibility.
 
 ## NOTES
 

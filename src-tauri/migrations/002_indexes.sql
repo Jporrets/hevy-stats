@@ -134,6 +134,22 @@ ON body_measurements(date DESC, weight_kg)
 WHERE weight_kg IS NOT NULL;
 
 -- ---------------------------------------------------------------------------
+-- Preferred alias uniqueness per exercise
+-- ---------------------------------------------------------------------------
+-- Each exercise may keep multiple historical aliases for import compatibility,
+-- but only one alias should be considered the preferred translation shown in
+-- the UI at any given time.
+--
+-- This partial unique index enforces that invariant without restricting the
+-- number of non-preferred aliases associated with the same exercise.
+--
+-- In practice, rows with is_preferred = 0 may coexist freely, while attempting
+-- to assign a second preferred alias to the same exercise will fail.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_exercise_aliases_one_current
+ON exercise_aliases(exercise_id)
+WHERE is_current = 1;
+
+-- ---------------------------------------------------------------------------
 -- Deliberately omitted indexes
 -- ---------------------------------------------------------------------------
 -- * sets(workout_exercise_id)

@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS "exercises" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
     name TEXT NOT NULL UNIQUE,
-    alias TEXT UNIQUE, -- ITALIAN TRANSLATION
     exercise_type TEXT NOT NULL,
     equipment TEXT NOT NULL, -- Does not accept none, that is a possible field instead
     volume_doubling_supported INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
@@ -58,6 +57,20 @@ CREATE TABLE IF NOT EXISTS "exercises" (
             'cable' --CUSTOM
         )
     )
+);
+
+CREATE TABLE IF NOT EXISTS "exercise_aliases" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    exercise_id INTEGER NOT NULL,
+    alias TEXT NOT NULL UNIQUE,
+
+    is_current INTEGER NOT NULL DEFAULT 0       -- 0 FALSE ; 1 TRUE
+        CHECK (is_current IN (0, 1)),
+
+    FOREIGN KEY (exercise_id)
+        REFERENCES exercises(id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS "exercise_muscles" (
