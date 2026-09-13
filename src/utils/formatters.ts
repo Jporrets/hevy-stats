@@ -1,5 +1,5 @@
 // This file is responsible for format functions.
-import { EquipmentType } from "../types/dbTypes";
+import { EquipmentType, ExerciseType } from "../types/dbTypes";
 
 export function formatKg(value: number | null | undefined) {
     if (value == null) return '—';
@@ -64,6 +64,31 @@ export function formatEquipment(equipment: EquipmentType): string {
             return 'Sospensione';
         default:
             return equipment;
+    }
+}
+
+export function formatExerciseType(exerciseType: ExerciseType): string {
+    switch (exerciseType) {
+        case 'weight_reps':
+            return 'Peso e Ripetizioni';
+        case 'bodyweight_reps':
+            return 'Corpo libero e Ripetizioni';
+        case 'bodyweight_assisted_reps':
+            return 'Corpo libero assistito';
+        case 'distance_duration':
+            return 'Distanza e Durata';
+        case 'duration':
+            return 'Durata';
+        case 'reps_only':
+            return 'Solo Ripetizioni';
+        case 'short_distance_weight':
+            return 'Distanza breve e Peso';
+        case 'steps_duration':
+            return 'Passi e Durata';
+        case 'floors_duration':
+            return 'Piani e Durata';
+        default:
+            return exerciseType;
     }
 }
 

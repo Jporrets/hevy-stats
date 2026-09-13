@@ -97,6 +97,11 @@
                                 <label for="equipmentSelect">Equipaggiamento</label>
                             </IftaLabel>
                             <IftaLabel>
+                                <Select inputId="typeSelect" :options="newExerciseTypeOptions" optionLabel="label"
+                                    optionValue="value" variant="filled" v-model="customExerciseType" />
+                                <label for="typeSelect">Tipo di esercizio</label>
+                            </IftaLabel>
+                            <IftaLabel>
                                 <Select inputId="primaryMuscleSelect" :options="savedMuscles" optionLabel="name"
                                     optionValue="id" variant="filled" v-model="customExercisePrimaryMuscle" />
                                 <label for="primaryMuscleSelect">Muscolo principale</label>
@@ -110,6 +115,17 @@
                             </IftaLabel>
 
                             <Button label="Crea e associa" icon="pi pi-check" @click="finalizeCustomExercise" />
+                        </div>
+                    </Dialog>
+
+                    <!-- Duplicate Mappings Confirmation Dialog -->
+                    <Dialog v-model:visible="isConfirmingDuplicates" modal header="Esercizi duplicati rilevati" :style="{ width: '30rem' }">
+                        <p class="mb-5">
+                            Hai associato più voci del CSV allo stesso esercizio. Se si tratta di varianti dello stesso esercizio (es. "Panca Piana" e "Panca"), puoi procedere. Altrimenti, annulla per modificare la selezione.
+                        </p>
+                        <div class="flex justify-end gap-2">
+                            <Button type="button" label="Annulla" severity="secondary" @click="isConfirmingDuplicates = false" />
+                            <Button type="button" label="Conferma" @click="proceedToReview" />
                         </div>
                     </Dialog>
 
@@ -230,10 +246,11 @@
 <script setup lang="ts">
 import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/sets-import/csvImportService.ts";
 import { open } from "@tauri-apps/plugin-dialog";
-import { getExercisesWithoutAlias, updateExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
+import { getAllExercisesForMapping, addExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
 import { retrieveMuscles, retrieveRawExercises } from "../repositories/retrieves.ts";
 import { Muscle, Exercise } from "../types/dbTypes.ts";
-import { NewExercise, EquipmentType } from "../types/dbTypes.ts";
+import { NewExercise, EquipmentType, ExerciseType } from "../types/dbTypes.ts";
+import { formatEquipment, formatExerciseType } from "../utils/formatters.ts";
 import useAppToast from '../services/toastService.ts';
 
 import { ref, computed, onMounted } from 'vue'
@@ -255,6 +272,9 @@ let savedMuscles = ref<Muscle[]>();
 type ImportStep = 'select' | 'map' | 'review' | 'done';
 let currentStep = ref<ImportStep>('select');
 let isAddingNewExercise = ref<boolean>(false);
+let isConfirmingDuplicates = ref<boolean>(false);
+let pendingManuallyResolvedMap = ref<Record<string, number> | null>(null);
+
 const { showCustomToast } = useAppToast();
 
 // Import VARS
@@ -280,6 +300,7 @@ type CreatedExerciseResolution = {
     csvName: string;
     alias: string;
     equipment: EquipmentType;
+    exerciseType: ExerciseType;
     primaryMuscle: number;
     secondaryMuscle?: number[];
 };
@@ -377,8 +398,8 @@ async function mapFile() {
         ])
     );
 
-    // Gets available exercises that dont have an alias
-    const rows = await getExercisesWithoutAlias();
+    // Gets available exercises for mapping
+    const rows = await getAllExercisesForMapping();
     databaseExercisesToChooseFrom.value = exercisesToTree(rows ?? []);
 
 
@@ -410,23 +431,36 @@ async function finalizeMappings() {
         manuallyResolvedMap[title] = exerciseId;
     }
 
-    // Validation: we only check for duplicates in the user inserted Record<string, number> manuallyResolvedMap.
-    // This is because while importing csv data, mapCsvExercises MAY return
-    // duplicate strings pointing to the same exercise where the first is english and the latter the italian alias. That is consistent with dB setup.
-    // We only want to prevent user from inserting two aliases to an exercise, which is not allowed at dB level.
-    if (new Set(Object.values(manuallyResolvedMap)).size !== Object.values(manuallyResolvedMap).length) {
-        showCustomToast('Ci sono esercizi duplicati', 'Cambiare mapping', 'warn');
+    // Check for duplicate mappings
+    const mappedIds = Object.values(manuallyResolvedMap);
+    if (new Set(mappedIds).size !== mappedIds.length) {
+        pendingManuallyResolvedMap.value = manuallyResolvedMap;
+        isConfirmingDuplicates.value = true;
+        return;
+    }
+
+    pendingManuallyResolvedMap.value = manuallyResolvedMap;
+    proceedToReview();
+}
+
+function proceedToReview() {
+    isConfirmingDuplicates.value = false;
+
+    if (!csvMap.value || !pendingManuallyResolvedMap.value) {
+        showCustomToast('Errore critico!', '', 'danger');
         return;
     }
 
     // Form the complete map, that we will use in dB insert. Assign to relevant variables for later use in finalizeImport()
     const completeResolvedMap: Record<string, number> = {
         ...csvMap.value.resolvedMap,
-        ...manuallyResolvedMap,
+        ...pendingManuallyResolvedMap.value,
     };
 
-    userResolvedMap.value = manuallyResolvedMap;
+    userResolvedMap.value = pendingManuallyResolvedMap.value;
     finalResolvedMap.value = completeResolvedMap;
+    pendingManuallyResolvedMap.value = null;
+
     // Move to review step
     currentStep.value = "review";
 }
@@ -441,7 +475,7 @@ async function finalizeImport() {
 
     try {
         for (const [newAlias, id] of Object.entries(userResolvedMap.value)) {
-            await updateExerciseAlias(id, newAlias)
+            await addExerciseAlias(id, newAlias)
         }
         await importCsv(csvRawData.value, finalResolvedMap.value);
         showCustomToast('Importazione completata', 'I dati degli allenamenti sono stati importati.', 'success');
@@ -512,25 +546,32 @@ type EquipmentOption = {
 
 const customExerciseEquipment = ref<EquipmentType | null>(null);
 
-const newExerciseEquipmentLabels: Record<EquipmentType, string> = {
-    Barbell: 'Bilanciere',
-    Bodyweight: 'Corpo libero',
-    Cable: 'Cavi',
-    Dumbbell: 'Manubri',
-    Gymnastics: 'Ginnastica',
-    Kettlebell: 'Kettlebell',
-    Machine: 'Macchina',
-    Other: 'Altro',
-    Plate: 'Disco',
-    'Resistance Band': 'Elastico',
-    Suspension: 'Sospensione',
+const ALL_EQUIPMENT_TYPES: EquipmentType[] = [
+    'barbell', 'dumbbell', 'kettlebell', 'machine',
+    'none', 'other', 'plate', 'resistance_band', 'suspension', 'cable',
+];
+
+const newExerciseEquipmentOptions: EquipmentOption[] = ALL_EQUIPMENT_TYPES.map((value) => ({
+    label: formatEquipment(value),
+    value,
+}));
+
+type TypeOption = {
+    label: string;
+    value: ExerciseType;
 };
 
-const newExerciseEquipmentOptions: EquipmentOption[] = Object.entries(
-    newExerciseEquipmentLabels
-).map(([value, label]) => ({
-    label,
-    value: value as EquipmentType,
+const customExerciseType = ref<ExerciseType | null>(null);
+
+const ALL_EXERCISE_TYPES: ExerciseType[] = [
+    'weight_reps', 'bodyweight_reps', 'bodyweight_assisted_reps',
+    'distance_duration', 'duration', 'reps_only',
+    'short_distance_weight', 'steps_duration', 'floors_duration'
+];
+
+const newExerciseTypeOptions: TypeOption[] = ALL_EXERCISE_TYPES.map((value) => ({
+    label: formatExerciseType(value),
+    value,
 }));
 
 /**
@@ -550,22 +591,30 @@ const newExerciseEquipmentOptions: EquipmentOption[] = Object.entries(
  */
 async function finalizeCustomExercise() {
     // Validation
-    if (!customExerciseEquipment.value || !customExerciseAlias.value || !customExerciseCsvName.value || !customExercisePrimaryMuscle.value) {
-        console.log(customExerciseCsvName.value, customExerciseAlias.value, customExerciseEquipment.value)
+    if (!customExerciseEquipment.value || !customExerciseType.value || !customExerciseAlias.value || !customExerciseCsvName.value || !customExercisePrimaryMuscle.value) {
+        console.log(customExerciseCsvName.value, customExerciseAlias.value, customExerciseEquipment.value, customExerciseType.value)
         showCustomToast('Compila tutti i campi!', '', 'warn')
         return
     }
 
     // Insertion logic
     try {
-        const customExercise: NewExercise = { name: customExerciseCsvName.value, alias: customExerciseAlias.value, equipment: customExerciseEquipment.value }
-        const customExerciseId = await insertCustomExercise(customExercise, customExercisePrimaryMuscle.value, customExerciseSecondaryMuscle.value)
+        const customExercise: NewExercise = {
+            name: customExerciseCsvName.value,
+            exerciseType: customExerciseType.value,
+            equipment: customExerciseEquipment.value,
+            volumeDoublingSupported: 0,
+            hundredPercentBodyweightExercise: 0,
+            comparableExercise: 0,
+        };
+        const customExerciseId = await insertCustomExercise(customExercise, customExerciseAlias.value, customExercisePrimaryMuscle.value, customExerciseSecondaryMuscle.value)
 
         createdExercisesByCsvTitle.value[customExerciseCsvName.value] = {
             id: customExerciseId,
             csvName: customExerciseCsvName.value,
             alias: customExerciseAlias.value,
             equipment: customExerciseEquipment.value,
+            exerciseType: customExerciseType.value,
             primaryMuscle: customExercisePrimaryMuscle.value,
             secondaryMuscle: customExerciseSecondaryMuscle.value
         };
@@ -586,6 +635,7 @@ function toggleCustomExerciseDialog(b: boolean, csvName?: string) {
     customExerciseCsvName.value = undefined;
     customExerciseAlias.value = undefined;
     customExerciseEquipment.value = null;
+    customExerciseType.value = null;
     customExercisePrimaryMuscle.value = undefined;
     customExerciseSecondaryMuscle.value = [];
 

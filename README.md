@@ -57,6 +57,12 @@ Uses prime Vue for components
 
 - [ ] audit indexes after dB updates.
 
+- [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this. Suggested workflow: query the dB for an exercise per type and then get the expected export csv type and enforce it.
+
+- [ ] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight.
+
+- [ ] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour.
+
 ## Known import issues:
 
 - When importing an italian csv the application itself translates two exercises that are different in english with the same italian translation. This practically obfuscates the exercise: there is no way of knowing beforehand if the exercise was one or the other, since the only field to validate that is the actual name, which the csv returns in italian. Possible solution: use an english csv import. Possible solution2: make the two exercises one effectively for the application, it would cause user distress only if he was performing those two exercises and cared about the separation of the two. Note: study wether the two solutions may coexist. ----- The current solution is: an exercise_aliases table that handles multiple possible aliases, while retaining alias uniqueness; current and historical aliases are stored for compatibility.

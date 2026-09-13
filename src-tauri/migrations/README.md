@@ -353,6 +353,19 @@ SQLite already creates indexes for primary keys and unique constraints. In parti
 
 Indexes improve reads by avoiding full scans and can satisfy ordering directly, but they do not make raw insertion faster. Every insert, update, and delete must also maintain each applicable index. This matters most for `sets`, which is expected to become the largest and most frequently written table. New indexes should therefore be justified with representative data and `EXPLAIN QUERY PLAN`, not added for every filterable column.
 
+## Triggers
+
+The database employs triggers to enforce cross-table naming invariants between `exercises` and `exercise_aliases` that cannot be modeled by simple unique constraints.
+
+Specifically, triggers prevent an `alias` from ever exactly matching a canonical `exercises.name`, and vice versa, during both inserts and updates:
+
+- `prevent_alias_matching_exercise_name` (On insert to `exercise_aliases`)
+- `prevent_alias_update_matching_exercise_name` (On update to `exercise_aliases`)
+- `prevent_exercise_name_matching_alias` (On insert to `exercises`)
+- `prevent_exercise_name_update_matching_alias` (On update to `exercises`)
+
+These ensure that the resolution of a CSV title to a canonical exercise is never ambiguous between an English base name and an Italian alias.
+
 ## Current challenges and design boundaries
 
 ### Measurement comparability

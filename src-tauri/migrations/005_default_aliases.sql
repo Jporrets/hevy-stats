@@ -141,7 +141,6 @@ INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Dumbbell Squeeze Press'), 'Squeeze Press (Manubrio)', 1);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Dumbbell Step Up'), 'Step Up Manubrio', 1);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Elbow to Knee'), 'Gomiti sulle Ginocchia', 1);
-INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Farmers Walk (Distance Duration)'), 'Farmers Walk', 1);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Feet Up Bench Press (Barbell)'), 'Panca Piana Piedi Sollevati (Bilanciere)', 1);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Press (Barbell)'), 'Floor Press (Bilanciere)', 1);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Floor Press (Dumbbell)'), 'Floor Press (Manubrio)', 1);
@@ -387,15 +386,14 @@ INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Triceps Kickback (Dumbbell)'), 'Kickback Tricipiti', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Decline Push Up'), 'Piegamenti Declinato', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Air Bike'), 'Bicicletta ad aria', 0);
-INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Behind the Back Bicep Wrist Curl (Barbell)'), 'Curl di Polsi Dietro la Schiena (Bilanciere)', 0);
+INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Behind the Back Wrist Curl (Barbell)'), 'Curl di Polsi Dietro la Schiena (Bilanciere)', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Behind the Back Curl (Cable)'), 'Curl dietro la schiena (con cavo)', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Belt Squat (Machine)'), 'Squat con cintura (macchina)', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Bench Press - Wide Grip (Barbell)'), 'Panca Piana - Presa Larga ( Bilanciere)', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Bicycle Crunch Raised Legs'), 'Addominali Bicicletta  Gambe Alzate', 0);
-INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Bulgarian Split Squat'), 'Affondo Bulgaro', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Burpee Over the Bar'), 'Burpee Sopra la Barra', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Butterfly (Pec Deck)'), 'Farfalla (Pec Deck)', 0);
-INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Palloff Press'), 'Core Press Cavo', 0);
+INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Core Pallof Press'), 'Core Press Cavo', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Cable Pull Through'), 'Pulley al Cavo Tra le Gambe', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Chest Dip (Weighted)'), 'Dips Petto (Con Peso Aggiunto)', 0);
 INSERT INTO exercise_aliases (exercise_id, alias, is_current) VALUES ((SELECT id FROM exercises WHERE name = 'Chest Press (Band)'), 'Panca Piana (Banda)', 0);

@@ -31,7 +31,7 @@ flowchart LR
 | `csvImportService.ts`               | `getCsvRawData`, `mapCsvExercises`, `importCsv` | Orchestrates file reading, parsing, title resolution, normalization, and insertion. `parseCsv` is private.             |
 | `csvValidationService.ts`           | `validateRow`, `parseItalianDateTime`           | Converts raw strings into application values and applies the Zod row contract.                                         |
 | `csvNormalizationService.ts`        | `normalizeCsvData`                              | Turns flat set rows into nested workouts, exercise occurrences, and sets.                                              |
-| `csvInsertionRepository.ts`         | `insertCsvData`, `getExerciseId`                | Resolves titles against SQLite and persists normalized data. It also has alias/custom-exercise helpers used by the UI. |
+| `csvInsertionRepository.ts`         | `insertCsvData`, `getExerciseId`, `addExerciseAlias`, `getExercisesWithoutAlias`, `insertCustomExercise` | Resolves titles against SQLite and persists normalized data. It also has alias/custom-exercise helpers used by the UI. |
 | `csvRowSchema.ts`                   | `SetCsvRow`                                     | TypeScript shape expected from the raw CSV.                                                                            |
 
 ## CSV nature and parsing
@@ -90,7 +90,7 @@ After validation, each row is a `ParsedCsvSet`:
 
 ## Exercise resolution and user review
 
-`mapCsvExercises(csvData)` deduplicates `exerciseTitle`, then calls `getExerciseId(title)` for each title. The lookup searches `exercises.alias` first (Italian) and `exercises.name` second (English), returning:
+`mapCsvExercises(csvData)` deduplicates `exerciseTitle`, then calls `getExerciseId(title)` for each title. The lookup searches `exercise_aliases.alias` first (Italian) and `exercises.name` second (English), returning:
 
 ```ts
 {
@@ -99,7 +99,7 @@ After validation, each row is a `ParsedCsvSet`:
 }
 ```
 
-The UI requires every unmapped title to be resolved before import. It can attach a title as an alias to an existing exercise (only if its alias is currently `NULL`) or create a custom exercise. An English name and an Italian alias may validly resolve to the same ID. Duplicate IDs are blocked only among manual mappings, because the automatic English/alias case is legitimate.
+The UI requires every unmapped title to be resolved before import. It can attach a title as an alias to an existing exercise (only if the exercise does not already have a preferred `is_current = 1` alias) or create a custom exercise. An English name and an Italian alias may validly resolve to the same ID. Duplicate IDs are blocked only among manual mappings, because the automatic English/alias case is legitimate.
 
 ## Normalization: flat rows to relational hierarchy
 
@@ -183,7 +183,7 @@ When adding a CSV field, update these together:
 1. `SetCsvRow` in `csvRowSchema.ts`.
 2. Transformation and Zod schema in `csvValidationService.ts`.
 3. `ParsedCsvSet` consumers and the normalization output.
-4. Relevant `NewWorkout`, `NewWorkoutExercise`, or `NewSet` types and SQLite schema/migration.
+4. Relevant `NewWorkout`, `NewWorkoutExercise`, `NewSet`, or `NewExerciseAlias` types and SQLite schema/migration (`exercises`, `exercise_aliases`).
 5. `insertCsvData()` columns, placeholders, parameter count, and batch size.
 6. UI review behavior and tests. The project currently has no dedicated automated import tests.
 

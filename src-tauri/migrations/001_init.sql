@@ -34,7 +34,6 @@ CREATE TABLE IF NOT EXISTS "exercises" (
         'bodyweight_reps',
         'distance_duration',
         'duration',
-        'exercise_type',
         'floors_duration',
         'reps_only',
         'short_distance_weight',
@@ -255,3 +254,71 @@ CREATE TABLE IF NOT EXISTS "body_measurements" (
     CHECK (left_calf_cm IS NULL OR left_calf_cm >= 0),
     CHECK (right_calf_cm IS NULL OR right_calf_cm >= 0)
 );
+
+-- ---------------------------------------------------------------------------
+-- Prevent aliases from matching canonical exercise names
+-- ---------------------------------------------------------------------------
+-- Exercise names and aliases share the same lookup namespace. An alias must
+-- therefore not duplicate any canonical name, even when it belongs to that
+-- same exercise.
+CREATE TRIGGER IF NOT EXISTS prevent_alias_matching_exercise_name
+BEFORE INSERT ON exercise_aliases
+WHEN EXISTS (
+    SELECT 1
+    FROM exercises
+    WHERE name = NEW.alias
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Alias cannot match an exercise name');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent updated aliases from matching canonical exercise names
+-- ---------------------------------------------------------------------------
+-- Applies the same combined-namespace rule when an existing alias is renamed.
+CREATE TRIGGER IF NOT EXISTS prevent_alias_update_matching_exercise_name
+BEFORE UPDATE OF alias ON exercise_aliases
+WHEN EXISTS (
+    SELECT 1
+    FROM exercises
+    WHERE name = NEW.alias
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Alias cannot match an exercise name');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent canonical exercise names from matching existing aliases
+-- ---------------------------------------------------------------------------
+-- The alias-side triggers alone are insertion-order dependent. This reverse
+-- check prevents an exercise inserted later from adopting a name that is
+-- already stored as either a current or historical alias.
+CREATE TRIGGER IF NOT EXISTS prevent_exercise_name_matching_alias
+BEFORE INSERT ON exercises
+WHEN EXISTS (
+    SELECT 1
+    FROM exercise_aliases
+    WHERE alias = NEW.name
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Exercise name cannot match an alias');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent updated exercise names from matching existing aliases
+-- ---------------------------------------------------------------------------
+-- Applies the reverse combined-namespace rule when a canonical exercise name
+-- is changed.
+CREATE TRIGGER IF NOT EXISTS prevent_exercise_name_update_matching_alias
+BEFORE UPDATE OF name ON exercises
+WHEN EXISTS (
+    SELECT 1
+    FROM exercise_aliases
+    WHERE alias = NEW.name
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Exercise name cannot match an alias');
+END;
