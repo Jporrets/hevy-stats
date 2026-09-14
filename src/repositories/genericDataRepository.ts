@@ -13,7 +13,7 @@ import getDb from "../database/db"
  * The returned statistics include:
  * - Total training duration in seconds.
  * - Total number of recorded sets.
- * - Total volume load, calculated as `weight_kg * reps`.
+ * - Total volume load, using the shared weighted and full-bodyweight rules.
  * - Average recorded RPE.
  * - Total number of exercise occurrences.
  * - Average number of sets per exercise occurrence.
@@ -65,6 +65,8 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                 s.reps,
                 s.rpe,
                 e.equipment,
+                e.exercise_type,
+                e.hundred_percent_bodyweight_exercise,
                 fw.start_time
             FROM sets AS s
             JOIN period_exercises AS pe
@@ -98,11 +100,13 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                     SELECT SUM(
                         CASE
                             -- Standard weighted volume
-                            WHEN weight_kg IS NOT NULL THEN
+                            WHEN exercise_type = 'weight_reps'
+                                AND weight_kg IS NOT NULL THEN
                                 weight_kg * reps
 
                             -- Bodyweight volume
-                            WHEN equipment = 'Bodyweight'
+                            WHEN exercise_type IN ('bodyweight_reps', 'reps_only')
+                                AND hundred_percent_bodyweight_exercise = 1
                                 AND reps IS NOT NULL THEN
                                 COALESCE(
                                     (
@@ -113,6 +117,24 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                                         ORDER BY bm.date DESC
                                         LIMIT 1
                                     ),
+                                    0
+                                ) * reps
+
+                            -- Assisted-bodyweight volume
+                            WHEN exercise_type = 'bodyweight_assisted_reps'
+                                AND reps IS NOT NULL THEN
+                                MAX(
+                                    COALESCE(
+                                        (
+                                            SELECT bm.weight_kg
+                                            FROM body_measurements bm
+                                            WHERE bm.weight_kg IS NOT NULL
+                                            AND bm.date <= period_sets.start_time
+                                            ORDER BY bm.date DESC
+                                            LIMIT 1
+                                        ),
+                                        0
+                                    ) - COALESCE(weight_kg, 0),
                                     0
                                 ) * reps
 

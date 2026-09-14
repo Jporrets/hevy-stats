@@ -23,7 +23,7 @@ import { SetType } from '../types/dbTypes';
  * - e1RMrpe = w * (1 + (r + RIR)/30) with RIR = 10 - RPE
  * 
  * The SQL query looks for sets filtering by the given exercises and, if provided, by the specific date. Moreover:
- * - weight > 0 and non null
+ * - `weight_reps` exercise type with weight > 0
  * - reps between 1 and 9 (inclusive)
  * - only "normal" and "failure" set_types are considered
  * - if specificDate is provided, only sets from that day are considered
@@ -79,6 +79,9 @@ export async function e1rm(exerciseIds: number[], specificDate?: string) {
             JOIN workouts AS w
                 ON w.id = we.workout_id
 
+            JOIN exercises AS e
+                ON e.id = we.exercise_id
+
             WHERE
                 we.exercise_id IN (${exerciseIdPlaceholders})
                 AND (
@@ -88,6 +91,7 @@ export async function e1rm(exerciseIds: number[], specificDate?: string) {
                         AND w.start_time < ${nextDatePlaceholder}
                     )
                 )
+                AND e.exercise_type = 'weight_reps'
                 AND s.weight_kg IS NOT NULL
                 AND s.weight_kg > 0
                 AND s.reps BETWEEN 1 AND 9
@@ -173,11 +177,13 @@ export async function e1rm(exerciseIds: number[], specificDate?: string) {
  * one (by workout start time) is returned.
  *
  * @param exerciseIds The IDs of the exercises.
+ * Only `weight_reps` exercises are eligible.
+ *
  * @returns A list containing one personal-record set for each repetition count,
  * sorted by ascending repetition count.
  */
 export async function bestSetForReps(exerciseIds: number[], lowerBoundDate: string | null = null, upperBoundDate: string | null = null) {
-    // Validation: check that if you either dont have dates or have them both
+    // Validation: check that if you either don't have dates or have them both
     if ((lowerBoundDate === null) !== (upperBoundDate === null)) {
         throw new Error("Both lowerBoundDate and upperBoundDate must be provided together.");
     }
@@ -224,12 +230,15 @@ export async function bestSetForReps(exerciseIds: number[], lowerBoundDate: stri
                 ON we.id = s.workout_exercise_id
             JOIN workouts w
                 ON w.id = we.workout_id
+            JOIN exercises e
+                ON e.id = we.exercise_id
             WHERE
                 we.exercise_id IN (${exerciseIdPlaceholders})
                 AND (${lowerBoundDatePlaceholder} IS NULL OR w.start_time > ${lowerBoundDatePlaceholder})
                 AND (${upperBoundDatePlaceholder} IS NULL OR w.start_time < ${upperBoundDatePlaceholder})
                 AND s.reps IS NOT NULL
                 AND s.weight_kg IS NOT NULL
+                AND e.exercise_type = 'weight_reps'
         ) ranked
         WHERE ranked.rn = 1
         ORDER BY ranked.exercise_id, ranked.reps;
@@ -254,21 +263,21 @@ export async function bestSetForReps(exerciseIds: number[], lowerBoundDate: stri
 /**
  * Returns the personal records (PRs) achieved before an optional cutoff date.
  *
- * Depending on the exercise, different PR types are computed:
+ * Depending on the exercise, different PR types are computed (refer to pr-rules
+ * for further clarifications):
  *
- * - **Weighted exercises** (those with at least one historical weighted set):
+ * - **`weight_reps` exercises**:
  *   - `weight`: maximum weight lifted in a single set.
  *   - `volume`: maximum single-set volume (`weight × reps`).
  *
- * - **Reps-only exercises** (those with no historical weighted sets):
+ * - **`bodyweight_reps` and `reps_only` exercises**:
  *   - `reps`: maximum repetitions completed in a single set.
  * 
  * This means that bodyweight exercises whose volume normally counts towards volume-load calculations, do not have a volume pr.
  *
- * Exercise classification is based on the user's complete history rather than
- * the cutoff date. This prevents accidentally logged unweighted sets for
- * typically weighted exercises (e.g. forgetting to record the weight on a
- * machine exercise) from producing repetition PRs.
+ * Exercise classification is based on the catalogue's `exercise_type`, rather
+ * than on the presence of historical weights. This prevents incomplete logs
+ * from changing the metric assigned to an exercise.
  *
  * Results are ordered chronologically by when each PR was first achieved.
  *
@@ -294,18 +303,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
         .join(", ");
 
     const query = `
-        WITH weighted_exercises AS (
-            SELECT DISTINCT
-                we.exercise_id
-            FROM workout_exercises AS we
-            JOIN sets AS s
-                ON s.workout_exercise_id = we.id
-            WHERE
-                s.weight_kg IS NOT NULL
-                AND s.weight_kg > 0
-        ),
-
-        eligible_sets AS (
+        WITH eligible_sets AS (
             SELECT
                 s.id AS internal_set_id,
 
@@ -316,13 +314,9 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
                 we.exercise_id,
                 we.workout_id,
                 we.position_within_workout,
+                e.exercise_type,
 
-                w.start_time AS achieved_at,
-
-                CASE
-                    WHEN wx.exercise_id IS NULL THEN 0
-                    ELSE 1
-                END AS is_weighted_exercise
+                w.start_time AS achieved_at
 
             FROM sets AS s
 
@@ -332,8 +326,8 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
             JOIN workouts AS w
                 ON w.id = we.workout_id
 
-            LEFT JOIN weighted_exercises AS wx
-                ON wx.exercise_id = we.exercise_id
+            JOIN exercises AS e
+                ON e.id = we.exercise_id
 
             WHERE
                 ($1 IS NULL OR w.start_time < $1)
@@ -355,7 +349,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
                 internal_set_id
             FROM eligible_sets
             WHERE
-                is_weighted_exercise = 1
+                exercise_type = 'weight_reps'
                 AND weight_kg IS NOT NULL
                 AND weight_kg > 0
 
@@ -372,13 +366,13 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
                 internal_set_id
             FROM eligible_sets
             WHERE
-                is_weighted_exercise = 1
+                exercise_type = 'weight_reps'
                 AND weight_kg IS NOT NULL
                 AND weight_kg > 0
 
             UNION ALL
 
-            -- Repetition PRs (only for exercises that have never had weighted sets)
+            -- Repetition PRs for the supported repetitions-only exercise types.
             SELECT
                 exercise_id,
                 'reps' AS pr_type,
@@ -389,7 +383,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
                 internal_set_id
             FROM eligible_sets
             WHERE
-                is_weighted_exercise = 0
+                exercise_type IN ('bodyweight_reps', 'reps_only')
         ),
 
         ranked_prs AS (
@@ -441,8 +435,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
  * Calculates the total volume load performed across all exercises within a
  * time period.
  *
- * Volume load is computed as:
- * `Σ(weight_kg × reps)`
+ * Volume follows the shared rules.
  *
  * @param start_date Inclusive lower bound of the workout start time.
  * @param end_date Exclusive upper bound of the workout start time.
@@ -460,11 +453,13 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
             SUM(
                 CASE
                     -- Standard weighted volume
-                    WHEN s.weight_kg IS NOT NULL THEN
+                    WHEN e.exercise_type = 'weight_reps'
+                        AND s.weight_kg IS NOT NULL THEN
                         s.weight_kg * s.reps
 
                     -- Bodyweight exercises
-                    WHEN e.equipment = 'Bodyweight'
+                    WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                        AND e.hundred_percent_bodyweight_exercise = 1
                         AND s.reps IS NOT NULL THEN
                         COALESCE(
                             (
@@ -475,6 +470,24 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
                                 ORDER BY bm.date DESC
                                 LIMIT 1
                             ),
+                            0
+                        ) * s.reps
+
+                    -- Assisted-bodyweight volume
+                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                        AND s.reps IS NOT NULL THEN
+                        MAX(
+                            COALESCE(
+                                (
+                                    SELECT bm.weight_kg
+                                    FROM body_measurements bm
+                                    WHERE bm.weight_kg IS NOT NULL
+                                    AND bm.date <= w.start_time
+                                    ORDER BY bm.date DESC
+                                    LIMIT 1
+                                ),
+                                0
+                            ) - COALESCE(s.weight_kg, 0),
                             0
                         ) * s.reps
 
@@ -507,8 +520,7 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
 /**
  * Calculates the total volume load for the requested exercises within a time period.
  *
- * Volume load is computed as:
- * `Σ(weight_kg × reps)`
+ * Volume follows the shared rules.
  *
  * @param exerciseIds The IDs of the exercises.
  * @param start_date Inclusive lower bound of the workout start time.
@@ -535,11 +547,13 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
                 SUM(
                     CASE
                         -- Standard weighted volume
-                        WHEN s.weight_kg IS NOT NULL THEN
+                        WHEN e.exercise_type = 'weight_reps'
+                            AND s.weight_kg IS NOT NULL THEN
                             s.weight_kg * s.reps
 
                         -- Bodyweight volume
-                        WHEN e.equipment = 'Bodyweight'
+                        WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                            AND e.hundred_percent_bodyweight_exercise = 1
                             AND s.reps IS NOT NULL THEN
                             COALESCE(
                                 (
@@ -553,6 +567,24 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
                                 0
                             ) * s.reps
 
+                        -- Assisted-bodyweight volume
+                        WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                            AND s.reps IS NOT NULL THEN
+                            MAX(
+                                COALESCE(
+                                    (
+                                        SELECT bm.weight_kg
+                                        FROM body_measurements bm
+                                        WHERE bm.weight_kg IS NOT NULL
+                                        AND bm.date <= w.start_time
+                                        ORDER BY bm.date DESC
+                                        LIMIT 1
+                                    ),
+                                    0
+                                ) - COALESCE(s.weight_kg, 0),
+                                0
+                            ) * s.reps
+
                         ELSE
                             0
                     END
@@ -562,7 +594,7 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
         FROM sets s
         JOIN workout_exercises we ON s.workout_exercise_id = we.id
         JOIN workouts w ON we.workout_id = w.id
-        JOIN exercises e ON we.exercise_id = e.id
+        JOIN exercises e ON e.id = we.exercise_id
         WHERE w.start_time >= $1
         AND w.start_time < $2
         AND we.exercise_id IN (${exerciseIdPlaceholders})
@@ -623,10 +655,12 @@ export async function maxWeightExercise(exerciseIds: number[], start_date?: stri
         FROM sets s
         JOIN workout_exercises we ON s.workout_exercise_id = we.id
         JOIN workouts w ON we.workout_id = w.id
+        JOIN exercises e ON e.id = we.exercise_id
         WHERE we.exercise_id IN (${exerciseIdPlaceholders})
           AND ($1 IS NULL OR w.start_time >= $1)
           AND ($2 IS NULL OR w.start_time < $2)
           AND s.weight_kg IS NOT NULL
+          AND e.exercise_type = 'weight_reps'
         GROUP BY we.exercise_id
         ORDER BY we.exercise_id;
     `;
@@ -659,8 +693,8 @@ export async function maxWeightExercise(exerciseIds: number[], start_date?: stri
  * Computes the total weighted training volume attributed to a muscle over a
  * specified date range.
  *
- * For each set, volume is calculated as `weight_kg × reps`. The volume is then
- * attributed to the specified muscle using the following multipliers:
+ * Each set's shared volume contribution is attributed to the specified muscle
+ * using the following multipliers:
  * - Primary muscle: 1.0×
  * - Secondary muscle: 0.5×
  *
@@ -686,11 +720,13 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
                     (
                         CASE
                             -- Standard weighted volume
-                            WHEN s.weight_kg IS NOT NULL THEN
+                            WHEN e.exercise_type = 'weight_reps'
+                                AND s.weight_kg IS NOT NULL THEN
                                 s.weight_kg * s.reps
 
                             -- Bodyweight volume
-                            WHEN e.equipment = 'Bodyweight'
+                            WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                                AND e.hundred_percent_bodyweight_exercise = 1
                                 AND s.reps IS NOT NULL THEN
                                 COALESCE(
                                     (
@@ -701,6 +737,24 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
                                         ORDER BY bm.date DESC
                                         LIMIT 1
                                     ),
+                                    0
+                                ) * s.reps
+
+                            -- Assisted-bodyweight volume
+                            WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                                AND s.reps IS NOT NULL THEN
+                                MAX(
+                                    COALESCE(
+                                        (
+                                            SELECT bm.weight_kg
+                                            FROM body_measurements bm
+                                            WHERE bm.weight_kg IS NOT NULL
+                                            AND bm.date <= w.start_time
+                                            ORDER BY bm.date DESC
+                                            LIMIT 1
+                                        ),
+                                        0
+                                    ) - COALESCE(s.weight_kg, 0),
                                     0
                                 ) * s.reps
 

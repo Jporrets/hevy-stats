@@ -61,7 +61,13 @@ Uses prime Vue for components
 
 - [ ] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight.
 
-- [ ] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour.
+- [ ] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour. --After audit, update migrations readme
+
+- [ ] make use of rust side strsim.
+
+- [ ] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
+
+- [ ] resolve strenghtAnalysisRepository comments.
 
 ## Known import issues:
 
@@ -98,11 +104,14 @@ The following invariants are enforced:
 - Weight cannot be combined with distance or duration.
 - Reps cannot be combined with distance or duration.
 
-Still to implement:
+Volume is computed only for meaningful kilogram-repetition profiles:
 
-Therefore, a solution could be: we compute volume as normal if we have (weight, reps). If the exercise has bodyweight equipment, then reps \* bodyweight at time. Other kinds dont count towards volume computation. // IMPLEMENTED
+- `weight_reps`: `weight_kg × reps` when weight is recorded.
+- Flagged `bodyweight_reps` and `reps_only`: bodyweight at the workout time × reps.
+- `bodyweight_assisted_reps`: `(bodyweight at the workout time − assistance_kg) × reps`, never below zero.
+- All other exercise types contribute zero to volume.
 
-In the case of prs, it gets a bit more complicated: we count volume and weight prs for (weight, reps) combos. we count reps prs for bodyweight (dont matter if if you gain or lose weight) and general work that dont have weight or is in bodyweight exercise type (equipment = bodyweight). Currently, no options for duration or distance prs.
+Personal records are driven by the catalogue `exercise_type`, not by whether a historical set happened to have a weight. `weight_reps` produces weight and single-set-volume PRs; `bodyweight_reps` and `reps_only` produce repetition PRs. Duration and distance exercise types do not have PR metrics.
 
 ## TODO OLD
 

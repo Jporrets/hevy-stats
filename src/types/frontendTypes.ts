@@ -2,17 +2,21 @@
 // It differs from dbTypes.ts as it holds possibly enriched versions of those types.
 
 //
-import { EquipmentType } from "./dbTypes"
+import { EquipmentType, Exercise } from "./dbTypes"
+
+export type ExerciseWithCurrentAlias = Exercise & {
+    currentAlias?: string
+}
 
 export interface EnrichedExercises {
     id: number,
     name: string,
-    alias?: string,
+    currentAlias?: string,
     equipment?: EquipmentType,
     video?: string,
     thumbnail?: string,
 
-    primaryMuscle: string, // works as dB enforces muscle name to be unique.
+    primaryMuscle: string,
     secondaryMuscles: string[]
 }
 

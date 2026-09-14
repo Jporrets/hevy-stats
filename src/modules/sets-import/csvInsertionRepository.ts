@@ -221,8 +221,9 @@ export async function addExerciseAlias(exerciseId: number, alias: string): Promi
 }
 
 /**
- * Retrieves all exercises grouped by their primary muscle, preferring the active
- * Italian alias (`is_current = 1`) for display if available.
+ * Retrieves all exercises grouped by their primary muscle, preferring the
+ * active Italian alias (`is_current = 1`) and falling back to the earliest
+ * historical alias for display.
  *
  * Used to populate the TreeSelect in the mapping UI, so the user can map any
  * unknown CSV title to any existing exercise.
@@ -235,20 +236,34 @@ export async function getAllExercisesForMapping(): Promise<{ muscle_id: number, 
 
     try {
         const query = `
+            WITH resolved_aliases AS (
+                SELECT exercise_id, alias
+                FROM (
+                    SELECT
+                        exercise_id,
+                        alias,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY exercise_id
+                            ORDER BY is_current DESC, id ASC
+                        ) AS alias_rank
+                    FROM exercise_aliases
+                )
+                WHERE alias_rank = 1
+            )
             SELECT
                 m.id   AS muscle_id,
                 m.name AS muscle_name,
                 e.id   AS exercise_id,
-                COALESCE(ea.alias, e.name) AS exercise_name
+                COALESCE(ra.alias, e.name) AS exercise_name
             FROM muscles m
             JOIN exercise_muscles em
                 ON em.muscle_id = m.id
             JOIN exercises e
                 ON e.id = em.exercise_id
-            LEFT JOIN exercise_aliases ea
-                ON ea.exercise_id = e.id AND ea.is_current = 1
+            LEFT JOIN resolved_aliases ra
+                ON ra.exercise_id = e.id
             WHERE em.role = 'primary'
-            ORDER BY m.name, COALESCE(ea.alias, e.name) COLLATE NOCASE ASC;
+            ORDER BY m.name, COALESCE(ra.alias, e.name) COLLATE NOCASE ASC;
         `;
 
         const rows = await db.select<{ muscle_id: number, muscle_name: string, exercise_id: number, exercise_name: string }[]>(query);

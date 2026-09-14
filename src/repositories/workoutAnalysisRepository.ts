@@ -7,7 +7,7 @@ import getDb from '../database/db'
  * Computes aggregate statistics for a single workout.
  *
  * The returned metrics include:
- * - Total training volume (Σ weight × reps).
+ * - Total training volume using the shared weighted and full-bodyweight rules.
  * - Workout duration in seconds.
  * - Total number of performed sets.
  * - Muscle distribution, expressed as the percentage of weighted sets
@@ -26,7 +26,7 @@ import getDb from '../database/db'
  * @returns An object containing:
  * - `workoutId`: Workout identifier.
  * - `workoutTitle`: Workout title.
- * - `totalVolume`: Total volume load (kg × reps).
+ * - `totalVolume`: Total volume load under the shared volume rules.
  * - `trainingTimeSeconds`: Workout duration in seconds.
  * - `totalSets`: Number of performed sets.
  * - `muscleDistribution`: Mapping of muscle names to their percentage of the
@@ -48,11 +48,13 @@ export async function workoutGenericData(workoutId: number) {
                     SUM(
                         CASE
                             -- Standard weighted volume
-                            WHEN s.weight_kg IS NOT NULL THEN
+                            WHEN e.exercise_type = 'weight_reps'
+                                AND s.weight_kg IS NOT NULL THEN
                                 s.weight_kg * s.reps
 
                             -- Bodyweight volume
-                            WHEN e.equipment = 'Bodyweight'
+                            WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                                AND e.hundred_percent_bodyweight_exercise = 1
                                 AND s.reps IS NOT NULL THEN
                                 COALESCE(
                                     (
@@ -63,6 +65,24 @@ export async function workoutGenericData(workoutId: number) {
                                         ORDER BY bm.date DESC
                                         LIMIT 1
                                     ),
+                                    0
+                                ) * s.reps
+
+                            -- Assisted-bodyweight volume
+                            WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                                AND s.reps IS NOT NULL THEN
+                                MAX(
+                                    COALESCE(
+                                        (
+                                            SELECT bm.weight_kg
+                                            FROM body_measurements bm
+                                            WHERE bm.weight_kg IS NOT NULL
+                                            AND bm.date <= w.start_time
+                                            ORDER BY bm.date DESC
+                                            LIMIT 1
+                                        ),
+                                        0
+                                    ) - COALESCE(s.weight_kg, 0),
                                     0
                                 ) * s.reps
 
@@ -314,7 +334,7 @@ export async function routineLastTrained(routine_title: string) {
  * Each returned record includes:
  * - Workout start and end times
  * - Workout duration (seconds)
- * - Total volume load (weight × reps)
+ * - Total volume load under the shared volume rules
  * - Total number of sets
  * - Average RPE
  * - Number of exercises performed
@@ -345,11 +365,13 @@ export async function routineGenericHistory(routine_title: string) {
                 SUM(
                     CASE
                         -- Standard weighted volume
-                        WHEN s.weight_kg IS NOT NULL THEN
+                        WHEN e.exercise_type = 'weight_reps'
+                            AND s.weight_kg IS NOT NULL THEN
                             s.weight_kg * s.reps
 
                         -- Bodyweight volume
-                        WHEN e.equipment = 'Bodyweight'
+                        WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                            AND e.hundred_percent_bodyweight_exercise = 1
                             AND s.reps IS NOT NULL THEN
                             COALESCE(
                                 (
@@ -360,6 +382,24 @@ export async function routineGenericHistory(routine_title: string) {
                                     ORDER BY bm.date DESC
                                     LIMIT 1
                                 ),
+                                0
+                            ) * s.reps
+
+                        -- Assisted-bodyweight volume
+                        WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                            AND s.reps IS NOT NULL THEN
+                            MAX(
+                                COALESCE(
+                                    (
+                                        SELECT bm.weight_kg
+                                        FROM body_measurements bm
+                                        WHERE bm.weight_kg IS NOT NULL
+                                        AND bm.date <= w.start_time
+                                        ORDER BY bm.date DESC
+                                        LIMIT 1
+                                    ),
+                                    0
+                                ) - COALESCE(s.weight_kg, 0),
                                 0
                             ) * s.reps
 

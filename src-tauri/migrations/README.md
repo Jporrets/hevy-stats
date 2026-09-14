@@ -32,21 +32,21 @@ This separation avoids duplicating exercise metadata on every imported set, supp
 
 ## Schema overview
 
-| Table               | Responsibility                                                                                | Important constraints                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `settings`          | Application key/value configuration.                                                          | Unique `key`.                                                                         |
-| `muscles`           | Canonical muscle catalogue (Italian names).                                                   | Unique `name`.                                                                        |
-| `exercises`         | Canonical exercise catalogue with equipment, type, media, and analytics flags.                | Unique `name`; `exercise_type` and `equipment` constrained to enum lists.             |
-| `exercise_aliases`  | Canonical and historical Italian aliases/translations for exercises.                          | Unique `alias`; foreign key to `exercises` with CASCADE; at most one `is_current = 1` per exercise. |
-| `exercise_muscles`  | Many-to-many exercise-to-muscle mapping.                                                      | One row per exercise/muscle pair; role is `primary` or `secondary`.                   |
-| `workouts`          | One completed training session.                                                               | `end_time >= start_time`.                                                             |
-| `workout_exercises` | One ordered occurrence of an exercise inside a workout.                                       | Unique position within each workout.                                                  |
-| `sets`              | One performed set and its measurements.                                                       | Unique set index within an exercise occurrence; valid measurement profile required.   |
-| `body_measurements` | Dated bodyweight, body-fat, and circumference history.                                        | Unique date; source is `manual` or `import`; values cannot be negative.               |
+| Table               | Responsibility                                                                 | Important constraints                                                                               |
+| ------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `settings`          | Application key/value configuration.                                           | Unique `key`.                                                                                       |
+| `muscles`           | Canonical muscle catalogue (Italian names).                                    | Unique `name`.                                                                                      |
+| `exercises`         | Canonical exercise catalogue with equipment, type, media, and analytics flags. | Unique `name`; `exercise_type` and `equipment` constrained to enum lists.                           |
+| `exercise_aliases`  | Canonical and historical Italian aliases/translations for exercises.           | Unique `alias`; foreign key to `exercises` with CASCADE; at most one `is_current = 1` per exercise. |
+| `exercise_muscles`  | Many-to-many exercise-to-muscle mapping.                                       | One row per exercise/muscle pair; role is `primary` or `secondary`.                                 |
+| `workouts`          | One completed training session.                                                | `end_time >= start_time`.                                                                           |
+| `workout_exercises` | One ordered occurrence of an exercise inside a workout.                        | Unique position within each workout.                                                                |
+| `sets`              | One performed set and its measurements.                                        | Unique set index within an exercise occurrence; valid measurement profile required.                 |
+| `body_measurements` | Dated bodyweight, body-fat, and circumference history.                         | Unique date; source is `manual` or `import`; values cannot be negative.                             |
 
 ### Reference catalogue
 
-`exercises.name` is the canonical English name. Italian translations and alternative titles sourced from the Hevy application are managed separately in `exercise_aliases`. Each alias is globally unique, and an exercise can have multiple aliases to support legacy CSV exports, with `is_current = 1` marking the preferred active Italian alias for UI display. `workout_exercises.source_title` preserves the title as it appeared in the source CSV, even after it has been resolved to a canonical `exercise_id`.
+`exercises.name` is the canonical English name. Italian translations and alternative titles sourced from the Hevy application are managed separately in `exercise_aliases`. Each alias is globally unique, and an exercise can have multiple aliases to support legacy CSV exports. The UI displays the `is_current = 1` alias when present; otherwise, it deterministically falls back to the earliest historical alias. `workout_exercises.source_title` preserves the title as it appeared in the source CSV, even after it has been resolved to a canonical `exercise_id`.
 
 An exercise can target multiple muscles through `exercise_muscles`. The role is deliberately limited to:
 
@@ -113,9 +113,9 @@ Equipment values are stored as **lowercase strings**, matching the Hevy source d
 
 #### Analytics flags in detail
 
-**`hundred_percent_bodyweight_exercise`** is the most analytically significant boolean flag. It distinguishes exercises where the full body mass is the external load (e.g. pull-ups, dips) from exercises where only a limb or partial body segment is involved (e.g. crunches, leg raises). This distinction matters for bodyweight volume calculation and is the authoritative gate for whether a bodyweight-type set contributes to volume load. See the Volume load section below.
+**`hundred_percent_bodyweight_exercise`** is the most analytically significant boolean flag. It distinguishes exercises where the full body mass is the external load (e.g. pull-ups, dips) from exercises where only a limb or partial body segment is involved (e.g. crunches, leg raises). For `bodyweight_reps` and `reps_only`, it is the authoritative gate for bodyweight volume. See the Volume load section below.
 
-**`volume_doubling_supported`** The functionality of this field is unknown. It is possibly legacy hevy code, meaning that it is not used anymore.
+**`volume_doubling_supported`** The functionality of this field is unknown. It is possibly legacy hevy code, for dumbbell exercises that need their volume doubled; this was probably resolved by telling user to double the load.
 
 **`comparable_exercise`** Might point to the functionality of the hevy app of comparing the strength of two different persons in an exercise. Not every exercise is fit for this comparison.
 
@@ -125,12 +125,12 @@ Italian translations and historical naming variants are decoupled into `exercise
 
 The full column list is:
 
-| Column        | Type    | Description                                                                                                                   |
-| ------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | INTEGER | Auto-incremented primary key.                                                                                                 |
-| `exercise_id` | INTEGER | Foreign key referencing `exercises(id)`. Cascades on exercise deletion (`ON DELETE CASCADE`).                                 |
-| `alias`       | TEXT    | Italian translation or historical title used during CSV import matching. Unique across all exercises.                         |
-| `is_current`  | INTEGER | Boolean flag (0 or 1). When 1, designates the active preferred translation displayed in the UI. Defaults to 0.              |
+| Column        | Type    | Description                                                                                                    |
+| ------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`          | INTEGER | Auto-incremented primary key.                                                                                  |
+| `exercise_id` | INTEGER | Foreign key referencing `exercises(id)`. Cascades on exercise deletion (`ON DELETE CASCADE`).                  |
+| `alias`       | TEXT    | Italian translation or historical title used during CSV import matching. Unique across all exercises.          |
+| `is_current`  | INTEGER | Boolean flag (0 or 1). When 1, designates the active preferred translation displayed in the UI. Defaults to 0. |
 
 Constraints and indexing:
 
@@ -227,15 +227,24 @@ For a **weighted set** (`exercise_type = 'weight_reps'`, `weight_kg` present):
 volume = weight_kg × reps
 ```
 
-For a **full-bodyweight set** (`exercise_type = 'bodyweight_reps'` AND `hundred_percent_bodyweight_exercise = 1`):
+For a **full-bodyweight set** (`exercise_type` is `bodyweight_reps` or `reps_only`, AND `hundred_percent_bodyweight_exercise = 1`):
 
 ```text
 volume = bodyweight_at_workout_time × reps
 ```
 
-The `hundred_percent_bodyweight_exercise` flag is the gate for bodyweight volume. It ensures that only exercises where the whole body mass is the load (pull-ups, dips, bodyweight squats, etc.) contribute bodyweight volume. Exercises with `exercise_type = 'bodyweight_reps'` but `hundred_percent_bodyweight_exercise = 0` (e.g. crunches, leg raises) do **not** contribute to volume, because their effective load fraction is indeterminate.
+The `hundred_percent_bodyweight_exercise` flag is the gate for bodyweight volume on `bodyweight_reps` and `reps_only` exercises. It ensures that only exercises where the whole body mass is the load (pull-ups, dips, etc.) contribute bodyweight volume. Exercises of either type with the flag set to `0` (e.g. crunches, leg raises) do **not** contribute because their effective load fraction is indeterminate.
 
-Duration-only, distance-only, and distance-plus-duration sets do not currently contribute to volume load. This is intentional: adding unrelated units to kilogram-repetitions would produce a number without a coherent interpretation.
+For an **assisted bodyweight set** (`exercise_type = 'bodyweight_assisted_reps'`):
+
+```text
+effective_load = max(bodyweight_at_workout_time − assistance_kg, 0)
+volume = effective_load × reps
+```
+
+`sets.weight_kg` is the machine assistance for this exercise type, not load added to the user. A missing assistance value is treated as zero. The effective load is clamped to zero so a malformed assistance value cannot produce negative volume.
+
+Duration-only, distance-only, and distance-plus-duration sets do not currently contribute to volume load or have PR metrics. This is intentional: adding unrelated units to kilogram-repetitions would produce a number without a coherent interpretation.
 
 Bodyweight volume is useful for workload summaries, but it does not necessarily define how bodyweight personal records should be ranked. A user's changing body mass should not automatically replace a better repetition performance.
 
@@ -255,7 +264,7 @@ PR classification is driven by `exercise_type`, not inferred from the historical
 
 The RPE-aware 1RM estimate is available only when RPE was recorded. Missing RPE is not fabricated; the non-RPE estimates remain available in that case.
 
-The `comparable_exercise` flag further controls which exercises are surfaced in progression analysis. Non-comparable exercises may be excluded from PR queries where cross-workout comparison is not analytically meaningful.
+`comparable_exercise` is retained from the Hevy catalogue but is not yet used to include or exclude exercises from progression or PR queries.
 
 ### Muscle exposure
 

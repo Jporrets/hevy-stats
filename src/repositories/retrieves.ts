@@ -1,7 +1,7 @@
 // This repository is responsible for generic retrieves.
 import getDb from "../database/db";
-import { Muscle, Exercise, SetType, EquipmentType, Set } from "../types/dbTypes";
-import { EnrichedExercises, EnrichedWorkouts } from "../types/frontendTypes";
+import { Muscle, SetType, EquipmentType, Set } from "../types/dbTypes";
+import { EnrichedExercises, EnrichedWorkouts, ExerciseWithCurrentAlias } from "../types/frontendTypes";
 
 /**
  * This function retrieves all muscles from dB.
@@ -19,11 +19,43 @@ export async function retrieveMuscles() {
  * This function retrieves all exercises from dB.
  * @returns an array of Exercise objects
  */
-export async function retrieveRawExercises() {
+export async function retrieveRawExercises(): Promise<ExerciseWithCurrentAlias[]> {
     const db = await getDb()
 
-    const query = `SELECT * FROM exercises`;
-    const res: Exercise[] = await db.select(query);
+    const query = `
+        WITH resolved_aliases AS (
+            SELECT exercise_id, alias
+            FROM (
+                SELECT
+                    exercise_id,
+                    alias,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY exercise_id
+                        ORDER BY is_current DESC, id ASC
+                    ) AS alias_rank
+                FROM exercise_aliases
+            )
+            WHERE alias_rank = 1
+        )
+        SELECT
+            e.id,
+            e.name,
+            e.exercise_type AS exerciseType,
+            e.equipment,
+            e.volume_doubling_supported AS volumeDoublingSupported,
+            e.hundred_percent_bodyweight_exercise AS hundredPercentBodyweightExercise,
+            e.comparable_exercise AS comparableExercise,
+            e.hevy_id AS hevyId,
+            e.category,
+            e.video,
+            e.thumbnail,
+            ra.alias AS currentAlias
+        FROM exercises AS e
+        LEFT JOIN resolved_aliases AS ra
+            ON ra.exercise_id = e.id
+        ORDER BY COALESCE(ra.alias, e.name) COLLATE NOCASE ASC;
+    `;
+    const res: ExerciseWithCurrentAlias[] = await db.select(query);
     return res;
 }
 
@@ -54,12 +86,27 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
                 ON s.workout_exercise_id = we.id
 
             GROUP BY we.exercise_id
+        ),
+
+        resolved_aliases AS (
+            SELECT exercise_id, alias
+            FROM (
+                SELECT
+                    exercise_id,
+                    alias,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY exercise_id
+                        ORDER BY is_current DESC, id ASC
+                    ) AS alias_rank
+                FROM exercise_aliases
+            )
+            WHERE alias_rank = 1
         )
 
         SELECT
             e.id,
             e.name,
-            e.alias,
+            ra.alias AS currentAlias,
             e.equipment,
             e.video,
             e.thumbnail,
@@ -84,6 +131,9 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
         LEFT JOIN exercise_muscles AS em
             ON em.exercise_id = e.id
 
+        LEFT JOIN resolved_aliases AS ra
+            ON ra.exercise_id = e.id
+
         LEFT JOIN muscles AS m
             ON m.id = em.muscle_id
 
@@ -93,13 +143,13 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
 
         ORDER BY
             eu.set_count DESC,
-            COALESCE(e.alias, e.name) COLLATE NOCASE ASC;
+            COALESCE(ra.alias, e.name) COLLATE NOCASE ASC;
     `;
 
     const res: {
         id: number;
         name: string;
-        alias?: string;
+        currentAlias?: string;
         equipment: EquipmentType;
         video?: string;
         thumbnail: string;
@@ -133,12 +183,8 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
  * - Ordered workout-exercise occurrence IDs.
  * - Ordered user-facing exercise names.
  *
- * Volume load is calculated using the same rules as `workoutGenericData`:
- *
- * - Weighted sets contribute `weight_kg × reps`.
- * - Unweighted bodyweight sets contribute
- *   `historical bodyweight × reps`.
- * - Reps-only, duration-only and distance-based sets contribute zero.
+ * Volume load is calculated using the rules defined in the volume-rules.md
+ * file.
  *
  * Muscle distribution is calculated from the number of sets performed:
  *
@@ -201,14 +247,21 @@ export async function retrieveEnrichedWorkouts(
             OFFSET $2
         ),
 
-        /*
-         * General workout statistics.
-         *
-         * Volume follows the existing workoutGenericData behavior:
-         * - recorded weight × reps for weighted sets;
-         * - historical bodyweight × reps for unweighted bodyweight sets;
-         * - zero for other measurement profiles.
-         */
+        resolved_aliases AS (
+            SELECT exercise_id, alias
+            FROM (
+                SELECT
+                    exercise_id,
+                    alias,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY exercise_id
+                        ORDER BY is_current DESC, id ASC
+                    ) AS alias_rank
+                FROM exercise_aliases
+            )
+            WHERE alias_rank = 1
+        ),
+
         workout_stats AS (
             SELECT
                 sw.id AS workout_id,
@@ -218,11 +271,13 @@ export async function retrieveEnrichedWorkouts(
                         SUM(
                             CASE
                                 -- Standard weighted volume
-                                WHEN s.weight_kg IS NOT NULL THEN
+                                WHEN e.exercise_type = 'weight_reps'
+                                    AND s.weight_kg IS NOT NULL THEN
                                     s.weight_kg * s.reps
 
                                 -- Bodyweight volume
-                                WHEN e.equipment = 'Bodyweight'
+                                WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                                    AND e.hundred_percent_bodyweight_exercise = 1
                                     AND s.reps IS NOT NULL THEN
                                     COALESCE(
                                         (
@@ -234,6 +289,25 @@ export async function retrieveEnrichedWorkouts(
                                             ORDER BY bm.date DESC
                                             LIMIT 1
                                         ),
+                                        0
+                                    ) * s.reps
+
+                                -- Assisted-bodyweight volume
+                                WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                                    AND s.reps IS NOT NULL THEN
+                                    MAX(
+                                        COALESCE(
+                                            (
+                                                SELECT bm.weight_kg
+                                                FROM body_measurements AS bm
+                                                WHERE
+                                                    bm.weight_kg IS NOT NULL
+                                                    AND bm.date <= sw.start_time
+                                                ORDER BY bm.date DESC
+                                                LIMIT 1
+                                            ),
+                                            0
+                                        ) - COALESCE(s.weight_kg, 0),
                                         0
                                     ) * s.reps
 
@@ -358,7 +432,7 @@ export async function retrieveEnrichedWorkouts(
 
                 json_group_array(
                     COALESCE(
-                        NULLIF(TRIM(e.alias), ''),
+                        NULLIF(TRIM(ra.alias), ''),
                         e.name
                     )
                 ) OVER (
@@ -383,6 +457,9 @@ export async function retrieveEnrichedWorkouts(
 
             JOIN exercises AS e
                 ON e.id = we.exercise_id
+
+            LEFT JOIN resolved_aliases AS ra
+                ON ra.exercise_id = e.id
         ),
 
         workout_exercise_lists AS (

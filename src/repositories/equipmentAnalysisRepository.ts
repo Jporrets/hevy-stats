@@ -26,13 +26,7 @@ export interface EquipmentExerciseStat {
  * For each equipment category, the returned statistics include:
  * - the total number of performed sets;
  * - the number of distinct exercises performed; and
- * - the total volume load, calculated as weight (kg) × repetitions.
- *
- * For weighted sets, the set's recorded weight is used. For bodyweight sets
- * without a recorded weight, the most recent body measurement available at or
- * before the workout start time is used as the bodyweight. Sets for which
- * neither a usable weight nor repetitions are available contribute zero to
- * the volume load.
+ * - the total volume load using the shared volume rules.
  *
  * Results are ordered by total sets in descending order, followed by
  * equipment name alphabetically using case-insensitive collation.
@@ -91,8 +85,10 @@ export async function equipmentTrainingStats(
             COUNT(DISTINCT e.id) AS exercise_count,
             ROUND(COALESCE(SUM(
                 CASE
-                    WHEN s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    WHEN e.equipment = 'Bodyweight' AND s.reps IS NOT NULL THEN
+                    WHEN e.exercise_type = 'weight_reps' AND s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
+                    WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                        AND e.hundred_percent_bodyweight_exercise = 1
+                        AND s.reps IS NOT NULL THEN
                         COALESCE((
                             SELECT bm.weight_kg
                             FROM body_measurements AS bm
@@ -101,6 +97,16 @@ export async function equipmentTrainingStats(
                             ORDER BY bm.date DESC
                             LIMIT 1
                         ), 0) * s.reps
+                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                        AND s.reps IS NOT NULL THEN
+                        MAX(COALESCE((
+                            SELECT bm.weight_kg
+                            FROM body_measurements AS bm
+                            WHERE bm.weight_kg IS NOT NULL
+                              AND bm.date <= w.start_time
+                            ORDER BY bm.date DESC
+                            LIMIT 1
+                        ), 0) - COALESCE(s.weight_kg, 0), 0) * s.reps
                     ELSE 0
                 END
             ), 0), 2) AS volume_load
@@ -124,15 +130,10 @@ export async function equipmentTrainingStats(
  *
  * The result is grouped by exercise and includes:
  * - the exercise identifier;
- * - the display name, preferring a non-empty user alias over the canonical name;
+ * - the display name, preferring the current alias over the canonical name;
  * - the total number of performed sets;
  * - the number of distinct workouts containing the exercise; and
- * - the total volume load, calculated as weight (kg) × repetitions.
- *
- * For weighted sets, the recorded weight is used. For bodyweight sets without
- * a recorded weight, the most recent body measurement available at or before
- * the workout start time is used as the bodyweight. Sets without usable weight
- * or repetitions contribute zero to the volume load.
+ * - the total volume load using the shared volume rules.
  *
  * Results are ordered by total sets in descending order, then by exercise name
  * alphabetically using case-insensitive collation.
@@ -179,15 +180,31 @@ export async function equipmentExerciseStats(
     }
 
     const query = `
+        WITH resolved_aliases AS (
+            SELECT exercise_id, alias
+            FROM (
+                SELECT
+                    exercise_id,
+                    alias,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY exercise_id
+                        ORDER BY is_current DESC, id ASC
+                    ) AS alias_rank
+                FROM exercise_aliases
+            )
+            WHERE alias_rank = 1
+        )
         SELECT
             e.id AS exercise_id,
-            COALESCE(NULLIF(TRIM(e.alias), ''), e.name) AS exercise_name,
+            COALESCE(NULLIF(TRIM(ra.alias), ''), e.name) AS exercise_name,
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT w.id) AS workout_count,
             ROUND(COALESCE(SUM(
                 CASE
-                    WHEN s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    WHEN e.equipment = 'Bodyweight' AND s.reps IS NOT NULL THEN
+                    WHEN e.exercise_type = 'weight_reps' AND s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
+                    WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                        AND e.hundred_percent_bodyweight_exercise = 1
+                        AND s.reps IS NOT NULL THEN
                         COALESCE((
                             SELECT bm.weight_kg
                             FROM body_measurements AS bm
@@ -196,18 +213,30 @@ export async function equipmentExerciseStats(
                             ORDER BY bm.date DESC
                             LIMIT 1
                         ), 0) * s.reps
+                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
+                        AND s.reps IS NOT NULL THEN
+                        MAX(COALESCE((
+                            SELECT bm.weight_kg
+                            FROM body_measurements AS bm
+                            WHERE bm.weight_kg IS NOT NULL
+                              AND bm.date <= w.start_time
+                            ORDER BY bm.date DESC
+                            LIMIT 1
+                        ), 0) - COALESCE(s.weight_kg, 0), 0) * s.reps
                     ELSE 0
                 END
             ), 0), 2) AS volume_load
         FROM workouts AS w
         JOIN workout_exercises AS we ON we.workout_id = w.id
         JOIN exercises AS e ON e.id = we.exercise_id
+        LEFT JOIN resolved_aliases AS ra
+          ON ra.exercise_id = e.id
         JOIN sets AS s ON s.workout_exercise_id = we.id
         WHERE w.start_time >= $1
           AND w.start_time < $2
           AND e.equipment = $3
           ${filters.join('\n          ')}
-        GROUP BY e.id, e.name, e.alias
+        GROUP BY e.id, e.name, ra.alias
         ORDER BY total_sets DESC, exercise_name COLLATE NOCASE ASC;
     `;
 

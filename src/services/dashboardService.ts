@@ -125,7 +125,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
 
         recentPRs = periodPrs.slice(0, 5).map(pr => {
             const ex = allExercises.find((e: any) => e.id === pr.exercise_id);
-            const exName = ex ? ((ex.alias && ex.alias.trim() !== '') ? ex.alias : ex.name) : 'Sconosciuto';
+            const exName = ex?.currentAlias?.trim() || ex?.name || 'Sconosciuto';
             return {
                 exercise: exName,
                 type: pr.pr_type,

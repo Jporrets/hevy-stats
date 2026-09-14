@@ -474,7 +474,7 @@ const hasActiveFilters = computed(
 );
 
 function displayExerciseName(exercise: EnrichedExercises) {
-  return exercise.alias?.trim() || exercise.name;
+  return exercise.currentAlias?.trim() || exercise.name;
 }
 
 function openExerciseDetails(exercise: ExerciseRow) {

@@ -201,7 +201,8 @@
                             </Column>
                             <Column field="target" header="Database">
                                 <template #body="{ data }">
-                                    <span>{{savedExercises.find(ex => ex.id === data.id)?.name ||
+                                    <span>{{ savedExercises.find(ex => ex.id === data.id)?.currentAlias ||
+                                        savedExercises.find(ex => ex.id === data.id)?.name ||
                                         createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
                                 </template>
                             </Column>
@@ -248,8 +249,9 @@ import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/sets-impor
 import { open } from "@tauri-apps/plugin-dialog";
 import { getAllExercisesForMapping, addExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
 import { retrieveMuscles, retrieveRawExercises } from "../repositories/retrieves.ts";
-import { Muscle, Exercise } from "../types/dbTypes.ts";
+import { Muscle } from "../types/dbTypes.ts";
 import { NewExercise, EquipmentType, ExerciseType } from "../types/dbTypes.ts";
+import { ExerciseWithCurrentAlias } from "../types/frontendTypes.ts";
 import { formatEquipment, formatExerciseType } from "../utils/formatters.ts";
 import useAppToast from '../services/toastService.ts';
 
@@ -265,7 +267,7 @@ onMounted(async () => {
 })
 
 // General vars
-let savedExercises = ref<Exercise[]>([]);
+let savedExercises = ref<ExerciseWithCurrentAlias[]>([]);
 let savedMuscles = ref<Muscle[]>();
 
 // Var for page control
