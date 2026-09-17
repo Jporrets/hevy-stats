@@ -275,8 +275,38 @@ export async function retrieveEnrichedWorkouts(
                                     AND s.weight_kg IS NOT NULL THEN
                                     s.weight_kg * s.reps
 
-                                -- Bodyweight volume
-                                WHEN e.exercise_type IN ('bodyweight_reps', 'reps_only')
+                                -- Short distance weight volume
+                                WHEN e.exercise_type = 'short_distance_weight'
+                                    AND s.weight_kg IS NOT NULL
+                                    AND s.distance_km IS NOT NULL THEN
+                                    s.weight_kg * (s.distance_km * 1000)
+
+                                -- Bodyweight reps volume
+                                WHEN e.exercise_type = 'bodyweight_reps'
+                                    AND s.reps IS NOT NULL THEN
+                                    MAX(
+                                        CASE
+                                            WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
+                                                COALESCE(
+                                                    (
+                                                        SELECT bm.weight_kg
+                                                        FROM body_measurements AS bm
+                                                        WHERE
+                                                            bm.weight_kg IS NOT NULL
+                                                            AND bm.date <= sw.start_time
+                                                        ORDER BY bm.date DESC
+                                                        LIMIT 1
+                                                    ),
+                                                    0
+                                                ) + COALESCE(s.weight_kg, 0)
+                                            ELSE
+                                                COALESCE(s.weight_kg, 0)
+                                        END,
+                                        0
+                                    ) * s.reps
+
+                                -- Reps only volume
+                                WHEN e.exercise_type = 'reps_only'
                                     AND e.hundred_percent_bodyweight_exercise = 1
                                     AND s.reps IS NOT NULL THEN
                                     COALESCE(
@@ -598,7 +628,7 @@ export async function retrieveSets(workoutExerciseId: number): Promise<Set[]> {
         console.error("Failed to retrieve sets:" + error);
         throw error;
     }
-}
+} // needs JSDOC
 
 /**
  * Returns the distinct workout titles that can be analysed as routines.

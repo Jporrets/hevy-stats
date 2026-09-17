@@ -168,15 +168,17 @@ The database allows these measurement profiles:
 | Weight + reps       | Bench press      |
 | Reps only           | Pull-up, crunch  |
 | Duration only       | Plank            |
-| Distance only       | Walk             |
 | Distance + duration | Running, cycling |
+| Weight + distance   | Farmers Walk     |
 
 The schema enforces these invariants:
 
-- At least one of weight, reps, distance, or duration must be present.
-- Weight requires reps.
-- Weight cannot be combined with distance or duration.
-- Reps cannot be combined with distance or duration.
+- A set must strictly match one of the following measurement combinations:
+  - Reps only
+  - Weight + reps
+  - Distance + duration
+  - Duration only
+  - Weight + distance
 - Reps and duration are integral values.
 - Measurements cannot be negative.
 - RPE, when recorded, must be between 0 and 10.

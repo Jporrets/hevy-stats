@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
     --   • Weight + Reps      (e.g. Bench Press)
     --   • Reps only          (e.g. Pull Up, Crunch)
     --   • Duration only      (e.g. Plank)
-    --   • Distance only      (e.g. Walk)
+    --   • Weight + distance  (e.g. Farmers Walk)
     --   • Distance + Duration (e.g. Running, Cycling)
     --
     -- The following invariants are enforced:
@@ -159,42 +159,45 @@ CREATE TABLE IF NOT EXISTS "sets" (
     --   • Weight cannot be combined with distance or duration.
     --   • Reps cannot be combined with distance or duration.
     
-    CHECK (
-        (weight_kg IS NULL OR reps IS NOT NULL)
-    ),
 
     CHECK (
-        (weight_kg IS NULL OR (
-            distance_km IS NULL
-            AND duration_seconds IS NULL
-        ))
-    ),
+        -- reps
+        (reps IS NOT NULL
+            AND weight_kg IS NULL
+            AND distance_km IS NULL
+            AND duration_seconds IS NULL)
 
-    CHECK (
-        NOT (
-            reps IS NOT NULL
-            AND (
-                distance_km IS NOT NULL
-                OR duration_seconds IS NOT NULL
-            )
-        )
-    ),
+        OR
 
-    CHECK (
-        NOT (
-            distance_km IS NOT NULL
-            AND (
-                weight_kg IS NOT NULL
-                OR reps IS NOT NULL
-            )
-        )
-    ),
+        -- weight + reps
+        (weight_kg IS NOT NULL
+            AND reps IS NOT NULL
+            AND distance_km IS NULL
+            AND duration_seconds IS NULL)
 
-    CHECK (
-        weight_kg IS NOT NULL
-        OR reps IS NOT NULL
-        OR distance_km IS NOT NULL
-        OR duration_seconds IS NOT NULL
+        OR
+
+        -- distance + duration
+        (distance_km IS NOT NULL
+            AND duration_seconds IS NOT NULL
+            AND weight_kg IS NULL
+            AND reps IS NULL)
+
+        OR
+
+        -- duration
+        (duration_seconds IS NOT NULL
+            AND weight_kg IS NULL
+            AND reps IS NULL
+            AND distance_km IS NULL)
+
+        OR
+
+        -- weight + distance
+        (weight_kg IS NOT NULL
+            AND distance_km IS NOT NULL
+            AND reps IS NULL
+            AND duration_seconds IS NULL)
     )
 );
 

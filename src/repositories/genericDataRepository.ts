@@ -64,6 +64,7 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                 s.weight_kg,
                 s.reps,
                 s.rpe,
+                s.distance_km,
                 e.equipment,
                 e.exercise_type,
                 e.hundred_percent_bodyweight_exercise,
@@ -104,8 +105,37 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                                 AND weight_kg IS NOT NULL THEN
                                 weight_kg * reps
 
-                            -- Bodyweight volume
-                            WHEN exercise_type IN ('bodyweight_reps', 'reps_only')
+                            -- Short distance weight volume
+                            WHEN exercise_type = 'short_distance_weight'
+                                AND weight_kg IS NOT NULL
+                                AND distance_km IS NOT NULL THEN
+                                weight_kg * (distance_km * 1000)
+
+                            -- Bodyweight reps volume
+                            WHEN exercise_type = 'bodyweight_reps'
+                                AND reps IS NOT NULL THEN
+                                MAX(
+                                    CASE
+                                        WHEN hundred_percent_bodyweight_exercise = 1 THEN
+                                            COALESCE(
+                                                (
+                                                    SELECT bm.weight_kg
+                                                    FROM body_measurements bm
+                                                    WHERE bm.weight_kg IS NOT NULL
+                                                    AND bm.date <= period_sets.start_time
+                                                    ORDER BY bm.date DESC
+                                                    LIMIT 1
+                                                ),
+                                                0
+                                            ) + COALESCE(weight_kg, 0)
+                                        ELSE
+                                            COALESCE(weight_kg, 0)
+                                    END,
+                                    0
+                                ) * reps
+
+                            -- Reps only volume
+                            WHEN exercise_type = 'reps_only'
                                 AND hundred_percent_bodyweight_exercise = 1
                                 AND reps IS NOT NULL THEN
                                 COALESCE(

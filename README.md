@@ -53,11 +53,47 @@ Uses prime Vue for components
 
 - [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
-- [ ] To fix translation continuity issues with the csv import pipeline, the dB should be updated to allow the user to input their alias which could be different from the decompiled sourced one. Meaning that one exercise may have more than one alias: one should be the priority, others used only for linking purposes. Fuzzy search would only work as a suggestion tool.
+- [x] To fix translation continuity issues with the csv import pipeline, the dB should be updated to allow the user to input their alias which could be different from the decompiled sourced one. Meaning that one exercise may have more than one alias: one should be the priority, others used only for linking purposes. Fuzzy search would only work as a suggestion tool.
 
-- [ ] audit indexes after dB updates.
+- [x] audit indexes after dB updates.
 
-- [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this. Suggested workflow: query the dB for an exercise per type and then get the expected export csv type and enforce it.
+- [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this. Suggested workflow: query the dB for an exercise per type and then get the expected export csv type and enforce it. -- Note: the current dev_workouts.csv suggests that bodyweights_reps exercises that have weights attached should count towards volume calculations as weight \* reps, as if the bodyweight was not a factor, thus overriding the bodyweight_reps field. This needs further inspections, such as searching thru the big export csv for bodyweight_reps exercises and inspecting the volume calculation.
+
+temp:
++--------------------------+------------------------------------------+
+| exercise_type | name |
++--------------------------+------------------------------------------+
+| bodyweight_assisted_reps | Chest Dip (Assisted) |
+| bodyweight_reps | Back Extension (Weighted Hyperextension) |
+| distance_duration | Cycling |
+| duration | Aerobics |
+| floors_duration | Stair Machine (Floors) |
+| reps_only | Ab Scissors |
+| short_distance_weight | Farmers Walk |
+| steps_duration | Stair Machine (Steps) |
+| weight_reps | 21s Bicep Curl |
++--------------------------+------------------------------------------+
+
+NOTES to include in commit: sets dB CHECKS have been audited to allow new set types to fit in.
+
+TODO: update dB readme. The new allowed types need to be handled by the rest of the application. handle case of bodyweight exercises that have hundred% = 0. but have weight so volume counts.
+The data reveals (after further inspection) new rules for volume regarding "bodyweight_reps":
+
+- If exercise type is "bodyweight_reps" and "hundred_percent_bodyweight_exercise" = 1; total weight is (bodyweight + weight).
+- If exercise type is "bodyweight_reps" and "hundred_percent_bodyweight_exercise" = 0; total weight is only weight.
+
+The data reveals the rule for exercise type = "bodyweight_assisted_reps":
+
+- The total weight is (bodyweight - weight (found in the csv as positive)); can't be less than 0. That total weight is used for volume calculation.
+
+The data reveals the rule for exercise_type = "short_distance_weight":
+
+- The volume equals weight*kg * distance*km but converted to meters. So eg 10kg * 25m. This renders volume. Therefore, distance_km has to be converted.
+  Note that there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
+
+******\******* UPDATE UI SHOWING SERIE NEW TYPES
+
+---
 
 - [ ] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight.
 
@@ -68,6 +104,10 @@ Uses prime Vue for components
 - [ ] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
 
 - [ ] resolve strenghtAnalysisRepository comments.
+
+- [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
+
+- [ ] Should warn the user that "short_distance_weight" is not handled correctly by the export csv: there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
 
 ## Known import issues:
 
