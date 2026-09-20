@@ -276,6 +276,38 @@ export async function getAllExercisesForMapping(): Promise<{ muscle_id: number, 
 }
 
 /**
+ * Fetches all exercise titles (both canonical names and aliases) for string matching purposes.
+ * @returns An array of objects containing exercise IDs and their corresponding titles.
+ * @throws {Error} If the database query fails.
+ */
+export async function getTitlesForStringMatching(): Promise<{ id: string, text: string }[]> {
+    const db = await getDb();
+
+    try {
+        const query = `
+            SELECT
+                CAST(id AS TEXT) AS id,
+                name AS text
+            FROM exercises
+            WHERE name IS NOT NULL
+
+            UNION ALL
+
+            SELECT
+                CAST(exercise_id AS TEXT) AS id,
+                alias AS text
+            FROM exercise_aliases
+            WHERE alias IS NOT NULL;
+        `;
+
+        const res = await db.select<{ id: string, text: string }[]>(query);
+        return res
+    } catch (error) {
+        throw new Error('Error in getTitlesForStringMatching, csvInsertionRepository: ' + error);
+    }
+}
+
+/**
  * Inserts a new custom exercise into the database and links it to worked muscles,
  * then records the user-supplied Italian alias in `exercise_aliases` as the
  * active preferred alias (`is_current = 1`).

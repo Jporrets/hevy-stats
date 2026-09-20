@@ -80,6 +80,17 @@
                                 </template>
                             </TreeSelect>
                         </div>
+                        <Message v-if="suggestedExercises[exerciseToMap] && !selectedExerciseNodes[exerciseToMap]"
+                            severity="secondary" :closable="false" class="mt-3">
+                            <div class="flex items-center justify-between gap-3 w-full">
+                                <span>
+                                    <i class="pi pi-sparkles mr-1"></i>
+                                    Suggerimento: <strong>{{ suggestedExercises[exerciseToMap].label }}</strong>
+                                </span>
+                                <Button label="Accetta" icon="pi pi-check" size="small" text
+                                    @click="acceptSuggestion(exerciseToMap)" />
+                            </div>
+                        </Message>
                     </Panel>
 
                     <!-- Dialog modal -->
@@ -119,12 +130,16 @@
                     </Dialog>
 
                     <!-- Duplicate Mappings Confirmation Dialog -->
-                    <Dialog v-model:visible="isConfirmingDuplicates" modal header="Esercizi duplicati rilevati" :style="{ width: '30rem' }">
+                    <Dialog v-model:visible="isConfirmingDuplicates" modal header="Esercizi duplicati rilevati"
+                        :style="{ width: '30rem' }">
                         <p class="mb-5">
-                            Hai associato più voci del CSV allo stesso esercizio. Se si tratta di varianti dello stesso esercizio (es. "Panca Piana" e "Panca"), puoi procedere. Altrimenti, annulla per modificare la selezione.
+                            Hai associato più voci del CSV allo stesso esercizio. Se si tratta di varianti dello stesso
+                            esercizio (es.
+                            "Panca Piana" e "Panca"), puoi procedere. Altrimenti, annulla per modificare la selezione.
                         </p>
                         <div class="flex justify-end gap-2">
-                            <Button type="button" label="Annulla" severity="secondary" @click="isConfirmingDuplicates = false" />
+                            <Button type="button" label="Annulla" severity="secondary"
+                                @click="isConfirmingDuplicates = false" />
                             <Button type="button" label="Conferma" @click="proceedToReview" />
                         </div>
                     </Dialog>
@@ -201,7 +216,7 @@
                             </Column>
                             <Column field="target" header="Database">
                                 <template #body="{ data }">
-                                    <span>{{ savedExercises.find(ex => ex.id === data.id)?.currentAlias ||
+                                    <span>{{savedExercises.find(ex => ex.id === data.id)?.currentAlias ||
                                         savedExercises.find(ex => ex.id === data.id)?.name ||
                                         createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
                                 </template>
@@ -247,12 +262,13 @@
 <script setup lang="ts">
 import { importCsv, mapCsvExercises, getCsvRawData } from "../modules/sets-import/csvImportService.ts";
 import { open } from "@tauri-apps/plugin-dialog";
-import { getAllExercisesForMapping, addExerciseAlias, insertCustomExercise } from "../modules/sets-import/csvInsertionRepository.ts";
+import { getAllExercisesForMapping, addExerciseAlias, insertCustomExercise, getTitlesForStringMatching } from "../modules/sets-import/csvInsertionRepository.ts";
 import { retrieveMuscles, retrieveRawExercises } from "../repositories/retrieves.ts";
 import { Muscle } from "../types/dbTypes.ts";
 import { NewExercise, EquipmentType, ExerciseType } from "../types/dbTypes.ts";
 import { ExerciseWithCurrentAlias } from "../types/frontendTypes.ts";
 import { formatEquipment, formatExerciseType } from "../utils/formatters.ts";
+import { invoke } from "@tauri-apps/api/core";
 import useAppToast from '../services/toastService.ts';
 
 import { ref, computed, onMounted } from 'vue'
@@ -290,6 +306,7 @@ let csvMap = ref<CsvMapResult | null>(null);
 
 type TreeSelectSelection = Record<string, boolean> | null;
 let selectedExerciseNodes = ref<Record<string, TreeSelectSelection>>({}); // This record keeps track of user selected mappings from dB
+let suggestedExercises = ref<Record<string, { id: number; label: string }>>({}); // Holds matcher suggestions before user acceptance
 let databaseExercisesToChooseFrom = ref<TreeNode[]>();
 
 // vars for map stage validation and review / confirm. IMPORTANT these vars hold the final mapping data, do not interfere.
@@ -348,6 +365,7 @@ async function selectFile() {
     // Clear old data
     csvMap.value = null;
     selectedExerciseNodes.value = {};
+    suggestedExercises.value = {};
     createdExercisesByCsvTitle.value = {};
     databaseExercisesToChooseFrom.value = [];
 
@@ -404,9 +422,31 @@ async function mapFile() {
     const rows = await getAllExercisesForMapping();
     databaseExercisesToChooseFrom.value = exercisesToTree(rows ?? []);
 
+    // Suggest exercises via fuzzy matcher — stored separately so the user must explicitly accept
+    const availableTitlesForMatching = await getTitlesForStringMatching();
+    suggestedExercises.value = {};
 
+    const titlesToMatch = csvMap.value.unmappedTitles.filter(t => !selectedExerciseNodes.value[t]);
+    if (titlesToMatch.length > 0) {
+        const results: ({ id: string; unmapped_title: string; score: number } | null)[] = await invoke('exercise_matcher', { exerciseTitles: titlesToMatch, availableExercises: availableTitlesForMatching });
+        for (const r of results) {
+            if (!r) continue;
+            const matchId = Number(r.id);
+            const matchedExercise = savedExercises.value.find(ex => ex.id === matchId);
+            const label = matchedExercise?.currentAlias || matchedExercise?.name || r.unmapped_title;
+            suggestedExercises.value[r.unmapped_title] = { id: matchId, label };
+            console.log(`string matcher suggests for title ${r.unmapped_title} → ${label} (id: ${matchId}, score: ${r.score})`);
+        }
+    }
 
     currentStep.value = "map";
+}
+
+function acceptSuggestion(csvTitle: string) {
+    const suggestion = suggestedExercises.value[csvTitle];
+    if (!suggestion) return;
+    selectedExerciseNodes.value[csvTitle] = { [suggestion.id]: true };
+    delete suggestedExercises.value[csvTitle];
 }
 
 async function finalizeMappings() {

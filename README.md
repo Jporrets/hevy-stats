@@ -5,19 +5,11 @@ Uses prime Vue for components
 
 ## NEW TODO
 
-- [ ] Properly update dB based on extracted schema. ~/Projects/temp/hackedExercises.csv is the reference working file. At the end, it should be checked: usure wether it was parsed correctly from ~/Projects/temp/temp/output.js and it this output.js contains every instance of exercise and if it's correct. Original source file is ~/Projects/temp/temp/decompiled.js
-
-- [x] Body measurements input.
-
-- [x] dB README
+- [x] Properly update dB based on extracted schema.
 
 - [x] Handling of bodyweight exercises.
 
 - [x] Better sql indexing based off of funcs
-
-- [x] PRsystem needs a function to calc prs, e1rm are not the same.
-
-- [x] stats on equipment type
 
 - [ ] Handle chart resolution
 
@@ -65,7 +57,7 @@ Uses prime Vue for components
 
 - [ ] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour. --After audit, update migrations readme
 
-- [ ] make use of rust side strsim.
+- [x] make use of rust side strsim.
 
 - [ ] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
 
