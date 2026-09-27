@@ -236,7 +236,8 @@
                         <Button label="Modifica mapping" icon="pi pi-pencil" severity="secondary" outlined
                             @click="currentStep = 'map'" />
 
-                        <Button label="Importa dati" icon="pi pi-upload" severity="success" @click="finalizeImport" />
+                        <Button label="Importa dati" icon="pi pi-upload" severity="success" :loading="isImporting"
+                            @click="finalizeImport" />
                     </div>
                 </div>
             </template>
@@ -292,6 +293,7 @@ let currentStep = ref<ImportStep>('select');
 let isAddingNewExercise = ref<boolean>(false);
 let isConfirmingDuplicates = ref<boolean>(false);
 let pendingManuallyResolvedMap = ref<Record<string, number> | null>(null);
+let isImporting = ref<boolean>(false);
 
 const { showCustomToast } = useAppToast();
 
@@ -325,6 +327,7 @@ type CreatedExerciseResolution = {
 };
 let createdExercisesByCsvTitle = ref<Record<string, CreatedExerciseResolution>>({});
 
+// computed
 const canFinalize = computed(() => {
     if (!csvMap.value) return false;
 
@@ -508,6 +511,8 @@ function proceedToReview() {
 }
 
 async function finalizeImport() {
+    isImporting.value = true;
+
     // 
     if (!userResolvedMap.value || !finalResolvedMap.value || !csvRawData.value) {
         showCustomToast('Errore critico!', '', 'danger');
@@ -525,6 +530,8 @@ async function finalizeImport() {
     } catch (error) {
         console.error(error);
         showCustomToast('Importazione non riuscita', 'I dati degli allenamenti non sono stati modificati.', 'danger');
+    } finally {
+        isImporting.value = false;
     }
 }
 

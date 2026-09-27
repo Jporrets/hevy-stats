@@ -19,7 +19,7 @@ Uses prime Vue for components
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
-- [ ] Should not allow user to click more than one time the 'Importa Dati' button in the insertion stages, this would allow more than one func to be fired, not good as it will break the insertion process. Possibly, add a loading stage thing to the button, like disable it and show it's charging.
+- [x] Should not allow user to click more than one time the 'Importa Dati' button in the insertion stages, this would allow more than one func to be fired, not good as it will break the insertion process. Possibly, add a loading stage thing to the button, like disable it and show it's charging.
 
 - [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
 
