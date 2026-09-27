@@ -19,6 +19,10 @@ Uses prime Vue for components
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
 
+- [ ] Should not allow user to click more than one time the 'Importa Dati' button in the insertion stages, this would allow more than one func to be fired, not good as it will break the insertion process. Possibly, add a loading stage thing to the button, like disable it and show it's charging.
+
+- [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
+
 - [ ] Should clear vars after csv insertion to keep light.
 
 - [x] Allign weektime charts in routine and dahsboad to converge to dashboard.
@@ -53,13 +57,13 @@ Uses prime Vue for components
 
 - [ ] UPDATE UI SHOWING "SERIE" NEW TYPES
 
-- [ ] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight.
+- [x] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight. -- Found no reference to the use of this field in either 3.0.2 or 3.1.13. Therefore, it is assumed that it is actually a legacy field and that it should not be used. It will be kept only as reference. Do update the readme.
 
 - [ ] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour. --After audit, update migrations readme
 
 - [x] make use of rust side strsim.
 
-- [ ] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
+- [x] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
 
 - [ ] resolve strenghtAnalysisRepository comments.
 

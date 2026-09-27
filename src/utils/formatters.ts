@@ -65,7 +65,7 @@ export function formatEquipment(equipment: EquipmentType): string {
         default:
             return equipment;
     }
-}
+} // Note: if ever changing this, update ALL_EQUIPMENT_TYPES in ImportSets.vue
 
 export function formatExerciseType(exerciseType: ExerciseType): string {
     switch (exerciseType) {
