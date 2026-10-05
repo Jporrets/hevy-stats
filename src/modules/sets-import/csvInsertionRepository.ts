@@ -344,13 +344,14 @@ export async function insertCustomExercise(
         // Insert the canonical exercise row (no alias column here)
         await db.execute(
             `INSERT INTO exercises
-                (name, exercise_type, equipment, video, thumbnail)
+                (name, exercise_type, equipment, hundred_percent_bodyweight_exercise, video, thumbnail)
              VALUES
-                ($1, $2, $3, $4, $5)`,
+                ($1, $2, $3, $4, $5, $6)`,
             [
                 customExercise.name,
                 customExercise.exerciseType,
                 customExercise.equipment,
+                customExercise.hundredPercentBodyweightExercise,
                 customExercise.video ?? null,
                 customExercise.thumbnail ?? null,
             ]

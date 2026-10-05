@@ -4,6 +4,7 @@ import { router } from './router/index.ts'
 
 import PrimeVue from 'primevue/config';
 import ToastService from "primevue/toastservice";
+import Tooltip from "primevue/tooltip";
 
 import VChart from 'vue-echarts';
 
@@ -28,6 +29,7 @@ app.use(PrimeVue, {
   }
 })
 app.use(ToastService);
+app.directive('tooltip', Tooltip);
 
 app.component('v-chart', VChart)
 

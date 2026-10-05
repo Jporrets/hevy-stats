@@ -21,7 +21,6 @@ export type ExerciseType =
     | 'bodyweight_reps'
     | 'distance_duration'
     | 'duration'
-    | 'exercise_type'
     | 'floors_duration'
     | 'reps_only'
     | 'short_distance_weight'

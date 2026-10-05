@@ -112,6 +112,16 @@
                                     optionValue="value" variant="filled" v-model="customExerciseType" />
                                 <label for="typeSelect">Tipo di esercizio</label>
                             </IftaLabel>
+
+                            <div v-if="showBodyweightToggle" class="flex items-center justify-between gap-3">
+                                <label for="bodyweightSwitch" class="text-sm">
+                                    Esercizio a corpo libero completo
+                                    <i class="pi pi-info-circle ml-1 text-xs"
+                                        v-tooltip="'Attiva se tutto il peso corporeo viene sollevato (es. trazioni, dip). Influisce sul calcolo del volume.'" />
+                                </label>
+                                <ToggleSwitch inputId="bodyweightSwitch" v-model="customExerciseIsFullBodyweight" />
+                            </div>
+
                             <IftaLabel>
                                 <Select inputId="primaryMuscleSelect" :options="savedMuscles" optionLabel="name"
                                     optionValue="id" variant="filled" v-model="customExercisePrimaryMuscle" />
@@ -272,9 +282,9 @@ import { formatEquipment, formatExerciseType } from "../utils/formatters.ts";
 import { invoke } from "@tauri-apps/api/core";
 import useAppToast from '../services/toastService.ts';
 
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import {
-    Button, Card, ProgressBar, TreeSelect, Message, DataTable, Dialog, InputText, IftaLabel, Select, MultiSelect, Column, Panel, Stepper, Tag, StepList, Step, Divider
+    Button, Card, ProgressBar, TreeSelect, Message, DataTable, Dialog, InputText, IftaLabel, Select, MultiSelect, Column, Panel, Stepper, Tag, StepList, Step, Divider, ToggleSwitch
 } from "primevue";
 
 // onMounted
@@ -587,6 +597,8 @@ let customExerciseCsvName = ref<string | undefined>();
 let customExerciseAlias = ref<string | undefined>();
 let customExercisePrimaryMuscle = ref<number>();
 let customExerciseSecondaryMuscle = ref<number[]>([]);
+let customExerciseType = ref<ExerciseType | null>(null);
+let customExerciseIsFullBodyweight = ref<boolean>(false);
 
 type EquipmentOption = {
     label: string;
@@ -610,7 +622,16 @@ type TypeOption = {
     value: ExerciseType;
 };
 
-const customExerciseType = ref<ExerciseType | null>(null);
+const showBodyweightToggle = computed(() => {
+    const type = customExerciseType.value;
+    return type === 'reps_only' || type === 'bodyweight_assisted_reps' || type === 'bodyweight_reps';
+});
+
+watch(customExerciseType, (newType: ExerciseType | null) => {
+    if (newType !== 'reps_only' && newType !== 'bodyweight_assisted_reps' && newType !== 'bodyweight_reps') {
+        customExerciseIsFullBodyweight.value = false;
+    }
+});
 
 const ALL_EXERCISE_TYPES: ExerciseType[] = [
     'weight_reps', 'bodyweight_reps', 'bodyweight_assisted_reps',
@@ -652,12 +673,13 @@ async function finalizeCustomExercise() {
             name: customExerciseCsvName.value,
             exerciseType: customExerciseType.value,
             equipment: customExerciseEquipment.value,
+            hundredPercentBodyweightExercise: customExerciseIsFullBodyweight.value ? 1 : 0,
             volumeDoublingSupported: 0,
-            hundredPercentBodyweightExercise: 0,
             comparableExercise: 0,
         };
         const customExerciseId = await insertCustomExercise(customExercise, customExerciseAlias.value, customExercisePrimaryMuscle.value, customExerciseSecondaryMuscle.value)
 
+        // The following object is used to display the newly created exercise to the user.
         createdExercisesByCsvTitle.value[customExerciseCsvName.value] = {
             id: customExerciseId,
             csvName: customExerciseCsvName.value,

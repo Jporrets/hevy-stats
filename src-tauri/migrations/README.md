@@ -77,18 +77,17 @@ The exercises table was substantially extended following inspection of a decompi
 
 `exercise_type` captures the measurement semantics of an exercise as defined by the Hevy application. It drives PR classification, volume calculation eligibility, and UI display logic. The allowed values are:
 
-| Value                      | Measurement profile used     | Example exercises                       |
-| -------------------------- | ---------------------------- | --------------------------------------- |
-| `weight_reps`              | Weight + reps                | Bench Press, Squat, Deadlift            |
-| `bodyweight_reps`          | Reps only (bodyweight load)  | Pull-up, Dip, Push-up                   |
-| `bodyweight_assisted_reps` | Reps only (assisted machine) | Assisted Pull-up Machine                |
-| `reps_only`                | Reps only (non-bodyweight)   | Crunch, Ab Scissors                     |
-| `duration`                 | Duration only                | Plank, Wall Sit                         |
-| `distance_duration`        | Distance + duration          | Running, Cycling                        |
-| `floors_duration`          | Floors + duration            | Stair climbing machines                 |
-| `steps_duration`           | Steps + duration             | Step-counting cardio                    |
-| `short_distance_weight`    | Weight + short distance      | Sled pulls                              |
-| `exercise_type`            | Reserved / unknown type      | Internal sentinel from Hevy source code |
+| Value                      | Measurement profile used     | Example exercises            |
+| -------------------------- | ---------------------------- | ---------------------------- |
+| `weight_reps`              | Weight + reps                | Bench Press, Squat, Deadlift |
+| `bodyweight_reps`          | Reps only (bodyweight load)  | Pull-up, Dip, Push-up        |
+| `bodyweight_assisted_reps` | Reps only (assisted machine) | Assisted Pull-up Machine     |
+| `reps_only`                | Reps only (non-bodyweight)   | Crunch, Ab Scissors          |
+| `duration`                 | Duration only                | Plank, Wall Sit              |
+| `distance_duration`        | Distance + duration          | Running, Cycling             |
+| `floors_duration`          | Floors + duration            | Stair climbing machines      |
+| `steps_duration`           | Steps + duration             | Step-counting cardio         |
+| `short_distance_weight`    | Weight + short distance      | Sled pulls                   |
 
 > **Note**: `exercise_type` as a _value_ of the `exercise_type` _column_ is a sentinel carried over directly from the Hevy source code. It is not a meaningful exercise classification and should not be assigned to real exercises.
 
