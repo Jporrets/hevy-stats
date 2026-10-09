@@ -473,6 +473,14 @@ export async function retrieveEnrichedWorkouts(
                         AND UNBOUNDED FOLLOWING
                 ) AS workout_exercise_names,
 
+                json_group_array(we.superset_id) OVER (
+                    PARTITION BY we.workout_id
+                    ORDER BY we.position_within_workout ASC
+                    ROWS BETWEEN
+                        UNBOUNDED PRECEDING
+                        AND UNBOUNDED FOLLOWING
+                ) AS workout_exercise_supersets,
+
                 ROW_NUMBER() OVER (
                     PARTITION BY we.workout_id
                     ORDER BY
@@ -496,7 +504,8 @@ export async function retrieveEnrichedWorkouts(
             SELECT
                 workout_id,
                 workout_exercise_ids,
-                workout_exercise_names
+                workout_exercise_names,
+                workout_exercise_supersets
 
             FROM workout_exercise_lists_ranked
 
@@ -527,7 +536,10 @@ export async function retrieveEnrichedWorkouts(
                 AS workout_exercise_ids,
 
             COALESCE(wel.workout_exercise_names, '[]')
-                AS workout_exercise_names
+                AS workout_exercise_names,
+
+            COALESCE(wel.workout_exercise_supersets, '[]')
+                AS workout_exercise_supersets
 
         FROM selected_workouts AS sw
 
@@ -558,6 +570,7 @@ export async function retrieveEnrichedWorkouts(
             muscle_distribution: string;
             workout_exercise_ids: string;
             workout_exercise_names: string;
+            workout_exercise_supersets: string;
         }[] = await db.select(query, [rows, first]);
 
         return res.map(row => ({
@@ -582,6 +595,10 @@ export async function retrieveEnrichedWorkouts(
             workoutExercisesNames: JSON.parse(
                 row.workout_exercise_names || '[]'
             ) as string[],
+
+            workoutExercisesSupersetIds: JSON.parse(
+                row.workout_exercise_supersets || '[]'
+            ) as (number | null)[],
         }));
     } catch (error) {
         throw new Error(

@@ -5,12 +5,6 @@ Uses prime Vue for components
 
 ## NEW TODO
 
-- [x] Properly update dB based on extracted schema.
-
-- [x] Handling of bodyweight exercises.
-
-- [x] Better sql indexing based off of funcs
-
 - [ ] Handle chart resolution
 
 - [ ] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
@@ -18,8 +12,6 @@ Uses prime Vue for components
 - [ ] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
 
 - [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
-
-- [x] Should not allow user to click more than one time the 'Importa Dati' button in the insertion stages, this would allow more than one func to be fired, not good as it will break the insertion process. Possibly, add a loading stage thing to the button, like disable it and show it's charging.
 
 - [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
 
@@ -37,6 +29,8 @@ Uses prime Vue for components
 
 - [x] Volume charts should converge in Home.vue, Routines.vue
 
+- [ ] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
+
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
 
 - [ ] correctly handle the display of supersets and that in the UI.
@@ -49,21 +43,9 @@ Uses prime Vue for components
 
 - [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
-- [x] To fix translation continuity issues with the csv import pipeline, the dB should be updated to allow the user to input their alias which could be different from the decompiled sourced one. Meaning that one exercise may have more than one alias: one should be the priority, others used only for linking purposes. Fuzzy search would only work as a suggestion tool.
-
-- [x] audit indexes after dB updates.
-
 - [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this.
 
 - [ ] UPDATE UI SHOWING "SERIE" NEW TYPES
-
-- [x] Inspect volume_doubling_supported field in the dB. Possibility: the field is a legacy field for dumbbell exercises exercises. Now the app simply suggests user to input double the weight. -- Found no reference to the use of this field in either 3.0.2 or 3.1.13. Therefore, it is assumed that it is actually a legacy field and that it should not be used. It will be kept only as reference. Do update the readme.
-
-- [x] Properly handle fields volume_doubling_supported and hundred_percent_bodyweight_exercise during custom insertion of an exercise. The value is, as of now, suspected to be not inferable: we will have to ask the user to input the value. Currently those values are defaulted to 0, which will lead to unintended behaviour. --After audit, update migrations readme
-
-- [x] make use of rust side strsim.
-
-- [x] does the assisted bodyweight volume maths work? Is the export csv weight field positive or negative in this case?
 
 - [ ] resolve strenghtAnalysisRepository comments.
 

@@ -294,86 +294,7 @@
             <Badge :value="selectedWorkoutDetails.exercises.length" severity="secondary" />
           </div>
 
-          <Accordion v-if="selectedWorkoutDetails.exercises.length" value="0">
-            <AccordionPanel v-for="(exercise, exerciseIndex) in selectedWorkoutDetails.exercises"
-              :key="exercise.workoutExerciseId" :value="String(exerciseIndex)">
-              <AccordionHeader>
-                <span class="exercise-accordion-header">
-                  <Badge :value="exerciseIndex + 1" severity="secondary" />
-
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate font-semibold">
-                      {{ exercise.name }}
-                    </span>
-                    <span class="mt-0.5 block truncate text-xs font-normal text-muted-color">
-                      {{ exercise.sets.length }} serie
-                    </span>
-                  </span>
-                </span>
-              </AccordionHeader>
-
-              <AccordionContent>
-                <div class="pt-1">
-                  <DataTable :value="exercise.sets" data-key="id" size="small" scrollable table-style="min-width: 36rem"
-                    class="sets-table">
-                    <Column header="Serie" style="width: 5rem">
-                      <template #body="{ data: set }">
-                        <Badge :value="set.setIndex + 1" severity="secondary" />
-                      </template>
-                    </Column>
-
-                    <Column header="Tipo" style="min-width: 8rem">
-                      <template #body="{ data: set }">
-                        <Tag :value="setTypeLabels[set.setType as SetType]"
-                          :severity="setTypeSeverities[set.setType as SetType]" />
-                      </template>
-                    </Column>
-
-                    <Column header="Prestazione" style="min-width: 13rem">
-                      <template #body="{ data: set }">
-                        <span v-if="set.weightKg != null && set.reps != null" class="font-semibold tabular-nums">
-                          {{ set.weightKg }} kg × {{ set.reps }}
-                        </span>
-                        <span v-else-if="set.reps != null" class="font-semibold tabular-nums">
-                          {{ set.reps }} reps
-                        </span>
-                        <span v-else-if="set.distanceKm != null && set.durationSeconds != null"
-                          class="font-semibold tabular-nums">
-                          {{ set.distanceKm }} km · {{ formatSetDuration(set.durationSeconds) }}
-                        </span>
-                        <span v-else-if="set.distanceKm != null" class="font-semibold tabular-nums">
-                          {{ set.distanceKm }} km
-                        </span>
-                        <span v-else-if="set.durationSeconds != null" class="font-semibold tabular-nums">
-                          {{ formatSetDuration(set.durationSeconds) }}
-                        </span>
-                        <span v-else class="text-muted-color">—</span>
-                      </template>
-                    </Column>
-
-                    <Column header="RPE" style="width: 6rem">
-                      <template #body="{ data: set }">
-                        <span v-if="set.rpe != null" class="font-medium tabular-nums">
-                          {{ set.rpe }}
-                        </span>
-                        <span v-else class="text-muted-color">—</span>
-                      </template>
-                    </Column>
-
-                    <template #empty>
-                      <div class="py-6 text-center text-sm text-muted-color">
-                        Nessuna serie registrata.
-                      </div>
-                    </template>
-                  </DataTable>
-                </div>
-              </AccordionContent>
-            </AccordionPanel>
-          </Accordion>
-
-          <Message v-else severity="secondary" :closable="false">
-            Nessun esercizio registrato per questo allenamento.
-          </Message>
+          <WorkoutExercisesAccordion :exercises="selectedWorkoutDetails.exercises" />
         </section>
       </div>
     </Drawer>
@@ -389,20 +310,15 @@ import {
   formatItalianTimeRange,
 } from '../utils/formatters';
 import { retrieveEnrichedWorkouts, retrieveSets } from '../repositories/retrieves';
+import WorkoutExercisesAccordion from '../components/WorkoutExercisesAccordion.vue';
 import type { EnrichedWorkouts } from '../types/frontendTypes';
 import type { SetType } from '../types/dbTypes';
 
 import {
-  Accordion,
-  AccordionContent,
-  AccordionHeader,
-  AccordionPanel,
   Badge,
   Button,
   Card,
   Chip,
-  Column,
-  DataTable,
   DatePicker,
   Divider,
   Drawer,
@@ -419,7 +335,7 @@ import {
 } from 'primevue';
 
 // types
-interface WorkoutHistorySet {
+export interface WorkoutHistorySet {
   id: number;
   setIndex: number;
   setType: SetType;
@@ -430,9 +346,10 @@ interface WorkoutHistorySet {
   rpe: number | null;
 }
 
-interface WorkoutHistoryExercise {
+export interface WorkoutHistoryExercise {
   workoutExerciseId: number;
   name: string;
+  supersetId?: number,
   sets: WorkoutHistorySet[];
 }
 
@@ -461,22 +378,6 @@ type RetrievedSetRow = RetrievedSet & {
 // constants
 const PAGE_SIZE = 50;
 const PREFETCH_THRESHOLD = 8;
-
-const setTypeLabels: Record<SetType, string> = {
-  normal: 'Normale',
-  warmup: 'Riscaldamento',
-  dropset: 'Drop set',
-  failure: 'Cedimento',
-  other: 'Altro',
-};
-
-const setTypeSeverities = {
-  normal: 'secondary',
-  warmup: 'warn',
-  dropset: 'info',
-  failure: 'danger',
-  other: 'contrast',
-} as const;
 
 // vars
 const enrichedWorkouts = ref<EnrichedWorkouts[]>([]);
@@ -644,6 +545,8 @@ async function openWorkoutDetails(
         name:
           workout.workoutExercisesNames[exerciseIndex]?.trim() ||
           `Esercizio ${exerciseIndex + 1}`,
+        supersetId:
+          workout.workoutExercisesSupersetIds?.[exerciseIndex] ?? undefined,
         sets: (setGroups[exerciseIndex] ?? [])
           .map(normalizeSet)
           .sort((first, second) => first.setIndex - second.setIndex),
@@ -719,23 +622,6 @@ function muscleDistributionEntries(
     .filter(([, percentage]) => percentage > 0)
     .map(([name, percentage]) => ({ name, percentage }))
     .sort((first, second) => second.percentage - first.percentage);
-}
-
-function formatSetDuration(seconds: number): string {
-  const totalSeconds = Math.max(0, Math.round(seconds));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const remainingSeconds = totalSeconds % 60;
-
-  if (hours > 0) {
-    return `${hours} h${minutes > 0 ? ` ${minutes} min` : ''}`;
-  }
-
-  if (minutes > 0) {
-    return `${minutes} min${remainingSeconds > 0 ? ` ${remainingSeconds} sec` : ''}`;
-  }
-
-  return `${remainingSeconds} sec`;
 }
 
 function parseDatabaseDate(value: string): Date | null {
@@ -970,18 +856,6 @@ function errorMessage(error: unknown, fallback: string): string {
 .muscle-distribution-row {
   display: grid;
   gap: 0.4rem;
-}
-
-.exercise-accordion-header {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.sets-table :deep(.p-datatable-tbody > tr) {
-  background: transparent;
 }
 
 @media (min-width: 640px) {

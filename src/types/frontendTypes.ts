@@ -34,4 +34,5 @@ export interface EnrichedWorkouts {
 
     workoutExercisesIds: number[];
     workoutExercisesNames: string[];
+    workoutExercisesSupersetIds: (number | null)[];
 }
