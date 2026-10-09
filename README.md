@@ -7,7 +7,7 @@ Uses prime Vue for components
 
 - [ ] Handle chart resolution
 
-- [ ] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
+- [x] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
 
 - [ ] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
 
@@ -33,7 +33,7 @@ Uses prime Vue for components
 
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
 
-- [ ] correctly handle the display of supersets and that in the UI.
+- [x] correctly handle the display of supersets and that in the UI. --done for history.vue (thru the reference component)
 
 - [ ] What muscles am I training the most? Chart showing muscles trained most in dashboard.
 
