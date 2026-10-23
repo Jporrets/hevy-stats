@@ -1,5 +1,5 @@
 import getDb from '../database/db';
-import { EquipmentType } from '../types/dbTypes';
+import { EquipmentType, ExerciseType } from '../types/dbTypes';
 
 export interface EquipmentTrainingStat {
     equipment: EquipmentType;
@@ -11,6 +11,7 @@ export interface EquipmentTrainingStat {
 export interface EquipmentExerciseStat {
     exercise_id: number;
     exercise_name: string;
+    exercise_type: ExerciseType;
     total_sets: number;
     workout_count: number;
     volume_load: number;
@@ -224,6 +225,7 @@ export async function equipmentExerciseStats(
         SELECT
             e.id AS exercise_id,
             COALESCE(NULLIF(TRIM(ra.alias), ''), e.name) AS exercise_name,
+            e.exercise_type AS exercise_type,
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT w.id) AS workout_count,
             ROUND(COALESCE(SUM(
@@ -291,7 +293,7 @@ export async function equipmentExerciseStats(
           AND w.start_time < $2
           AND e.equipment = $3
           ${filters.join('\n          ')}
-        GROUP BY e.id, e.name, ra.alias
+        GROUP BY e.id, e.name, e.exercise_type, ra.alias
         ORDER BY total_sets DESC, exercise_name COLLATE NOCASE ASC;
     `;
 

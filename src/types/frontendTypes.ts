@@ -2,7 +2,7 @@
 // It differs from dbTypes.ts as it holds possibly enriched versions of those types.
 
 //
-import { EquipmentType, Exercise } from "./dbTypes"
+import { EquipmentType, Exercise, ExerciseType } from "./dbTypes"
 
 export type ExerciseWithCurrentAlias = Exercise & {
     currentAlias?: string
@@ -12,7 +12,9 @@ export interface EnrichedExercises {
     id: number,
     name: string,
     currentAlias?: string,
+    exerciseType: ExerciseType,
     equipment?: EquipmentType,
+    hundredPercentBodyweightExercise?: number,
     video?: string,
     thumbnail?: string,
 
@@ -35,4 +37,5 @@ export interface EnrichedWorkouts {
     workoutExercisesIds: number[];
     workoutExercisesNames: string[];
     workoutExercisesSupersetIds: (number | null)[];
+    workoutExercisesTypes: ExerciseType[];
 }

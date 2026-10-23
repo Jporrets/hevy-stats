@@ -128,6 +128,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
             const exName = ex?.currentAlias?.trim() || ex?.name || 'Sconosciuto';
             return {
                 exercise: exName,
+                exerciseType: ex?.exerciseType,
                 type: pr.pr_type,
                 value: pr.pr_type === 'weight' ? `${pr.pr_value} kg` : (pr.pr_type === 'volume' ? `${pr.pr_value} kg` : `${pr.pr_value} reps`),
                 date: new Date(pr.achieved_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })

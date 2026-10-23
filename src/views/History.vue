@@ -312,7 +312,7 @@ import {
 import { retrieveEnrichedWorkouts, retrieveSets } from '../repositories/retrieves';
 import WorkoutExercisesAccordion from '../components/WorkoutExercisesAccordion.vue';
 import type { EnrichedWorkouts } from '../types/frontendTypes';
-import type { SetType } from '../types/dbTypes';
+import type { SetType, ExerciseType } from '../types/dbTypes';
 
 import {
   Badge,
@@ -349,7 +349,8 @@ export interface WorkoutHistorySet {
 export interface WorkoutHistoryExercise {
   workoutExerciseId: number;
   name: string;
-  supersetId?: number,
+  exerciseType?: ExerciseType;
+  supersetId?: number;
   sets: WorkoutHistorySet[];
 }
 
@@ -545,6 +546,8 @@ async function openWorkoutDetails(
         name:
           workout.workoutExercisesNames[exerciseIndex]?.trim() ||
           `Esercizio ${exerciseIndex + 1}`,
+        exerciseType:
+          workout.workoutExercisesTypes?.[exerciseIndex],
         supersetId:
           workout.workoutExercisesSupersetIds?.[exerciseIndex] ?? undefined,
         sets: (setGroups[exerciseIndex] ?? [])

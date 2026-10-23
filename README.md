@@ -45,7 +45,7 @@ Uses prime Vue for components
 
 - [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this.
 
-- [ ] UPDATE UI SHOWING "SERIE" NEW TYPES
+- [x] UPDATE UI SHOWING "SERIE" NEW TYPES
 
 - [ ] resolve strenghtAnalysisRepository comments.
 

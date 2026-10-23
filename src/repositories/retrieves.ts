@@ -1,6 +1,6 @@
 // This repository is responsible for generic retrieves.
 import getDb from "../database/db";
-import { Muscle, SetType, EquipmentType, Set } from "../types/dbTypes";
+import { Muscle, SetType, EquipmentType, Set, ExerciseType } from "../types/dbTypes";
 import { EnrichedExercises, EnrichedWorkouts, ExerciseWithCurrentAlias } from "../types/frontendTypes";
 
 /**
@@ -106,6 +106,8 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
         SELECT
             e.id,
             e.name,
+            e.exercise_type AS exerciseType,
+            e.hundred_percent_bodyweight_exercise AS hundredPercentBodyweightExercise,
             ra.alias AS currentAlias,
             e.equipment,
             e.video,
@@ -139,6 +141,13 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
 
         GROUP BY
             e.id,
+            e.name,
+            e.exercise_type,
+            e.hundred_percent_bodyweight_exercise,
+            ra.alias,
+            e.equipment,
+            e.video,
+            e.thumbnail,
             eu.set_count
 
         ORDER BY
@@ -150,6 +159,8 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
         id: number;
         name: string;
         currentAlias?: string;
+        exerciseType: ExerciseType;
+        hundredPercentBodyweightExercise: number;
         equipment: EquipmentType;
         video?: string;
         thumbnail: string;
@@ -481,6 +492,14 @@ export async function retrieveEnrichedWorkouts(
                         AND UNBOUNDED FOLLOWING
                 ) AS workout_exercise_supersets,
 
+                json_group_array(e.exercise_type) OVER (
+                    PARTITION BY we.workout_id
+                    ORDER BY we.position_within_workout ASC
+                    ROWS BETWEEN
+                        UNBOUNDED PRECEDING
+                        AND UNBOUNDED FOLLOWING
+                ) AS workout_exercise_types,
+
                 ROW_NUMBER() OVER (
                     PARTITION BY we.workout_id
                     ORDER BY
@@ -505,7 +524,8 @@ export async function retrieveEnrichedWorkouts(
                 workout_id,
                 workout_exercise_ids,
                 workout_exercise_names,
-                workout_exercise_supersets
+                workout_exercise_supersets,
+                workout_exercise_types
 
             FROM workout_exercise_lists_ranked
 
@@ -539,7 +559,10 @@ export async function retrieveEnrichedWorkouts(
                 AS workout_exercise_names,
 
             COALESCE(wel.workout_exercise_supersets, '[]')
-                AS workout_exercise_supersets
+                AS workout_exercise_supersets,
+
+            COALESCE(wel.workout_exercise_types, '[]')
+                AS workout_exercise_types
 
         FROM selected_workouts AS sw
 
@@ -571,6 +594,7 @@ export async function retrieveEnrichedWorkouts(
             workout_exercise_ids: string;
             workout_exercise_names: string;
             workout_exercise_supersets: string;
+            workout_exercise_types: string;
         }[] = await db.select(query, [rows, first]);
 
         return res.map(row => ({
@@ -599,6 +623,10 @@ export async function retrieveEnrichedWorkouts(
             workoutExercisesSupersetIds: JSON.parse(
                 row.workout_exercise_supersets || '[]'
             ) as (number | null)[],
+
+            workoutExercisesTypes: JSON.parse(
+                row.workout_exercise_types || '[]'
+            ) as ExerciseType[],
         }));
     } catch (error) {
         throw new Error(

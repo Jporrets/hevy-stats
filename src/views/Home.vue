@@ -72,8 +72,11 @@
                   {{ pr.type === 'weight' ? 'W' : pr.type === 'volume' ? 'V' : 'R' }}
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
-                  <p class="text-xs text-slate-400">{{ pr.date }}</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
+                    <Tag v-if="pr.exerciseType" :value="formatExerciseType(pr.exerciseType)" severity="secondary" class="text-xs" />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">{{ pr.date }}</p>
                 </div>
               </div>
               <div class="text-right">
@@ -104,8 +107,8 @@ import TrendLineChart from '../components/TrendLineChart.vue';
 import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
 import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 import { getDashboardStats } from '../services/dashboardService';
-import { Card, SelectButton } from 'primevue';
-import { formatDurationSeconds, formatNumber, formatVolume } from '../utils/formatters';
+import { Card, SelectButton, Tag } from 'primevue';
+import { formatDurationSeconds, formatExerciseType, formatNumber, formatVolume } from '../utils/formatters';
 
 // --- vars ---
 const periods = [

@@ -40,6 +40,14 @@ export function formatDurationFromSeconds(value: number | null | undefined): str
     return `${hours} h ${minutes} min`;
 }
 
+export function formatDistance(distanceKm: number | null | undefined): string {
+    if (distanceKm == null || !Number.isFinite(distanceKm)) return '—';
+    if (distanceKm < 1) {
+        return `${Math.round(distanceKm * 1000)} m`;
+    }
+    return `${new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(distanceKm)} km`;
+}
+
 export function formatEquipment(equipment: EquipmentType): string {
     switch (equipment) {
         case 'barbell':

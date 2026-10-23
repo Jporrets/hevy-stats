@@ -10,10 +10,11 @@
           <Badge :value="exerciseIndex + 1" severity="secondary" />
 
           <span class="min-w-0 flex-1">
-            <span class="flex items-center gap-2">
+            <span class="flex flex-wrap items-center gap-2">
               <span class="truncate font-semibold">
                 {{ exercise.name }}
               </span>
+              <Tag v-if="exercise.exerciseType" :value="formatExerciseType(exercise.exerciseType)" severity="secondary" />
               <Tag v-if="exercise.supersetId != null" :value="`Superset ${getSupersetLabel(exercise.supersetId)}`"
                 icon="pi pi-link" :style="getSupersetTagStyle(exercise.supersetId)" />
             </span>
@@ -41,23 +42,37 @@
               </template>
             </Column>
 
-            <Column header="Prestazione" style="min-width: 13rem">
+            <Column header="Prestazione" style="min-width: 14rem">
               <template #body="{ data: set }">
                 <span v-if="set.weightKg != null && set.reps != null" class="font-semibold tabular-nums">
-                  {{ set.weightKg }} kg × {{ set.reps }}
+                  <template v-if="exercise.exerciseType === 'bodyweight_assisted_reps'">
+                    -{{ set.weightKg }} kg × {{ set.reps }}
+                  </template>
+                  <template v-else-if="exercise.exerciseType === 'bodyweight_reps'">
+                    +{{ set.weightKg }} kg × {{ set.reps }}
+                  </template>
+                  <template v-else>
+                    {{ set.weightKg }} kg × {{ set.reps }}
+                  </template>
+                </span>
+                <span v-else-if="set.weightKg != null && set.distanceKm != null" class="font-semibold tabular-nums">
+                  {{ set.weightKg }} kg × {{ formatDistance(set.distanceKm) }}
                 </span>
                 <span v-else-if="set.reps != null" class="font-semibold tabular-nums">
                   {{ set.reps }} reps
                 </span>
                 <span v-else-if="set.distanceKm != null && set.durationSeconds != null"
                   class="font-semibold tabular-nums">
-                  {{ set.distanceKm }} km · {{ formatSetDuration(set.durationSeconds) }}
+                  {{ formatDistance(set.distanceKm) }} · {{ formatSetDuration(set.durationSeconds) }}
                 </span>
                 <span v-else-if="set.distanceKm != null" class="font-semibold tabular-nums">
-                  {{ set.distanceKm }} km
+                  {{ formatDistance(set.distanceKm) }}
                 </span>
                 <span v-else-if="set.durationSeconds != null" class="font-semibold tabular-nums">
                   {{ formatSetDuration(set.durationSeconds) }}
+                </span>
+                <span v-else-if="set.weightKg != null" class="font-semibold tabular-nums">
+                  {{ set.weightKg }} kg
                 </span>
                 <span v-else class="text-muted-color">—</span>
               </template>
@@ -103,6 +118,7 @@ import {
 } from 'primevue';
 import type { SetType } from '../types/dbTypes';
 import { WorkoutHistoryExercise } from '../views/History.vue';
+import { formatExerciseType, formatDistance } from '../utils/formatters';
 
 const props = defineProps<{
   exercises: WorkoutHistoryExercise[];

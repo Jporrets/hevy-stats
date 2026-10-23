@@ -231,6 +231,11 @@
                                         createdExercisesByCsvTitle[data.name]?.alias || 'N/D'}}</span>
                                 </template>
                             </Column>
+                            <Column header="Tipo">
+                                <template #body="{ data }">
+                                    <Tag v-if="getMappedExerciseType(data)" :value="formatExerciseType(getMappedExerciseType(data)!)" severity="secondary" />
+                                </template>
+                            </Column>
                             <Column header="Modalità">
                                 <template #body="{ data }">
                                     <Tag :severity="selectedExerciseNodes[data.name] ? 'warn' : createdExercisesByCsvTitle[data.name] ? 'info' : 'success'"
@@ -713,6 +718,10 @@ function toggleCustomExerciseDialog(b: boolean, csvName?: string) {
     // open or close dialog
     customExerciseCsvName.value = csvName ?? undefined
     isAddingNewExercise.value = b
+}
+
+function getMappedExerciseType(data: { name: string; id: number }): ExerciseType | undefined {
+    return savedExercises.value.find(ex => ex.id === data.id)?.exerciseType || createdExercisesByCsvTitle.value[data.name]?.exerciseType;
 }
 
 </script>
