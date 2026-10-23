@@ -50,7 +50,7 @@
 
     <template v-if="pageLoading">
       <section class="overview-grid" aria-label="Caricamento routine">
-        <Skeleton v-for="index in 4" :key="index" height="8.5rem" />
+        <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
       </section>
       <section class="charts-grid">
         <Skeleton v-for="index in 2" :key="index" height="25rem" />
@@ -72,7 +72,7 @@
 
       <template v-if="routineLoading && !overview">
         <section class="overview-grid" aria-label="Caricamento analisi routine">
-          <Skeleton v-for="index in 4" :key="index" height="8.5rem" />
+          <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
         </section>
         <section class="charts-grid">
           <Skeleton v-for="index in 2" :key="index" height="25rem" />
@@ -80,12 +80,14 @@
       </template>
 
       <template v-else-if="overview">
-        <section aria-labelledby="routine-overview-heading">
-          <div class="section-heading">
-            <div>
-              <h2 id="routine-overview-heading" class="font-semibold">Riepilogo del periodo</h2>
-              <p class="text-sm text-muted-color">{{ periodLabel }}</p>
-            </div>
+        <Message v-if="!filteredHistory.length" severity="secondary" icon="pi pi-info-circle" :closable="false">
+          La routine non è stata eseguita nell’intervallo selezionato.
+        </Message>
+
+        <section aria-labelledby="routine-overview-heading" class="overview-section">
+          <div class="overview-header">
+            <h2 id="routine-overview-heading" class="overview-title">Riepilogo del periodo</h2>
+            <span class="text-xs text-muted-color">{{ periodLabel }}</span>
           </div>
 
           <div class="overview-grid">
@@ -93,10 +95,9 @@
               <template #content>
                 <div class="metric-card-content">
                   <span class="metric-icon"><i class="pi pi-history" /></span>
-                  <div>
+                  <div class="min-w-0">
                     <p class="metric-label">Esecuzioni</p>
                     <strong>{{ periodSummary.workouts }}</strong>
-                    <small>allenamenti nel periodo</small>
                   </div>
                 </div>
               </template>
@@ -106,10 +107,9 @@
               <template #content>
                 <div class="metric-card-content">
                   <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
-                  <div>
+                  <div class="min-w-0">
                     <p class="metric-label">Ultimo completamento</p>
                     <strong>{{ lastPeriodTrained ? formatItalianDateShort(lastPeriodTrained) : '—' }}</strong>
-                    <small>ultima sessione nel periodo</small>
                   </div>
                 </div>
               </template>
@@ -119,14 +119,13 @@
               <template #content>
                 <div class="metric-card-content">
                   <span class="metric-icon"><i class="pi pi-arrows-h" /></span>
-                  <div>
+                  <div class="min-w-0">
                     <p class="metric-label">Intervallo medio</p>
                     <strong>
                       {{ intervalStats?.average_days_between_workouts != null
                         ? `${intervalStats.average_days_between_workouts.toFixed(1)} giorni`
                         : '—' }}
                     </strong>
-                    <small>nel periodo selezionato</small>
                   </div>
                 </div>
               </template>
@@ -136,14 +135,13 @@
               <template #content>
                 <div class="metric-card-content">
                   <span class="metric-icon"><i class="pi pi-chart-bar" /></span>
-                  <div>
+                  <div class="min-w-0">
                     <p class="metric-label">Intervallo mediano</p>
                     <strong>
                       {{ intervalStats?.median_days_between_workouts != null
                         ? `${intervalStats.median_days_between_workouts.toFixed(1)} giorni`
                         : '—' }}
                     </strong>
-                    <small>meno sensibile agli intervalli anomali</small>
                   </div>
                 </div>
               </template>
@@ -151,14 +149,19 @@
           </div>
         </section>
 
-        <Panel header="Esercizi principali">
-          <div v-if="mainExercises.length" class="main-exercises">
-            <Chip v-for="exercise in mainExercises" :key="exercise" :label="exercise" />
-          </div>
-          <p v-else class="text-sm text-muted-color">
-            Non ci sono ancora esercizi presenti in almeno l’80% delle esecuzioni.
-          </p>
-        </Panel>
+        <section class="charts-grid" aria-label="Grafici della routine">
+          <Card class="chart-card">
+            <template #title>Andamento volume</template>
+            <template #subtitle>Volume totale sollevato nel tempo</template>
+            <template #content>
+              <TrendLineChart :trendData="routineTrendData" />
+            </template>
+          </Card>
+          <WorkoutHeatmapChart :heatmap-data="density" title="Quando esegui la routine"
+            subtitle="Distribuzione giorno-orario nel periodo selezionato" />
+        </section>
+
+        <EquipmentTrainingChart :stats="equipmentStats" />
 
         <section aria-labelledby="period-summary-heading">
           <div class="section-heading">
@@ -193,23 +196,14 @@
           </div>
         </section>
 
-        <Message v-if="!filteredHistory.length" severity="secondary" icon="pi pi-info-circle" :closable="false">
-          La routine non è stata eseguita nell’intervallo selezionato.
-        </Message>
-
-        <section class="charts-grid" aria-label="Grafici della routine">
-          <Card class="chart-card">
-            <template #title>Andamento volume</template>
-            <template #subtitle>Volume totale sollevato nel tempo</template>
-            <template #content>
-              <TrendLineChart :trendData="routineTrendData" />
-            </template>
-          </Card>
-          <WorkoutHeatmapChart :heatmap-data="density" title="Quando esegui la routine"
-            subtitle="Distribuzione giorno-orario nel periodo selezionato" />
-        </section>
-
-        <EquipmentTrainingChart :stats="equipmentStats" />
+        <Panel header="Esercizi principali">
+          <div v-if="mainExercises.length" class="main-exercises">
+            <Chip v-for="exercise in mainExercises" :key="exercise" :label="exercise" />
+          </div>
+          <p v-else class="text-sm text-muted-color">
+            Non ci sono ancora esercizi presenti in almeno l’80% delle esecuzioni.
+          </p>
+        </Panel>
 
         <Panel header="Sessioni nel periodo">
           <DataTable :value="tableHistory" data-key="id" paginator :rows="10" :rows-per-page-options="[10, 20, 50]"
@@ -801,6 +795,26 @@ function toSqlDateTime(date: Date): string {
   font-weight: 600;
 }
 
+.overview-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.overview-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-text-muted-color);
+}
+
 .section-heading {
   margin-bottom: 0.65rem;
   display: flex;
@@ -812,7 +826,7 @@ function toSqlDateTime(date: Date): string {
 .overview-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .metric-card,
@@ -820,43 +834,41 @@ function toSqlDateTime(date: Date): string {
   min-width: 0;
 }
 
+.metric-card :deep(.p-card-body) {
+  padding: 0.65rem 0.85rem;
+}
+
 .metric-card-content {
-  min-height: 5.25rem;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.75rem;
 }
 
 .metric-icon {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 50%;
+  border-radius: var(--p-border-radius-md);
+  background: var(--p-content-hover-background);
   color: var(--p-primary-color);
+  font-size: 0.95rem;
 }
 
 .metric-label,
 .period-metric span {
   color: var(--p-text-muted-color);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .metric-card strong {
   display: block;
-  margin-top: 0.15rem;
-  font-size: 1.25rem;
+  margin-top: 0.1rem;
+  font-size: 1.15rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-}
-
-.metric-card small {
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--p-text-muted-color);
 }
 
 .main-exercises {

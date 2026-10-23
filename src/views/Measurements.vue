@@ -21,7 +21,7 @@
 
     <template v-else-if="!loading">
       <!-- Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" v-if="latestMeasurement">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" v-if="latestMeasurement">
         <OverviewCard title="Peso Attuale" :value="latestMeasurement.weightKg?.toString() || '-'" unit="kg"
           iconClass="pi pi-user" trendDirection="neutral" trendValue="-" trendLabel="Ultima rilevazione" />
         <OverviewCard title="Grasso Corporeo" :value="latestMeasurement.fatPercent?.toString() || '-'" unit="%"

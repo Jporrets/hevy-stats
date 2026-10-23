@@ -12,7 +12,7 @@
     </div>
 
     <!-- KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <OverviewCard title="Volume Totale" :value="formatVolume(data.totalVolumeLoad)" unit="kg"
         iconClass="pi pi-chart-bar"
         :trendDirection="trends.volume.startsWith('+') ? 'up' : trends.volume === '0%' ? 'neutral' : 'down'"
@@ -28,16 +28,16 @@
     </div>
 
     <!-- Secondary KPIs row -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Card v-for="metric in secondaryMetrics" :key="metric.label">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Card v-for="metric in secondaryMetrics" :key="metric.label" class="secondary-kpi-card">
         <template #content>
-          <div class="flex items-center gap-4">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emphasis text-muted-color">
-              <i :class="metric.icon" class="text-sm"></i>
+          <div class="flex items-center gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emphasis text-primary text-xs">
+              <i :class="metric.icon"></i>
             </div>
-            <div>
+            <div class="min-w-0">
               <p class="text-xs text-muted-color">{{ metric.label }}</p>
-              <p class="text-xl font-bold mt-1">{{ metric.value }}</p>
+              <p class="text-base font-semibold text-white tabular-nums mt-0.5">{{ metric.value }}</p>
             </div>
           </div>
         </template>
@@ -182,3 +182,9 @@ watch(selectedPeriod, () => {
   loadData();
 });
 </script>
+
+<style scoped>
+.secondary-kpi-card :deep(.p-card-body) {
+  padding: 0.55rem 0.85rem;
+}
+</style>
