@@ -5,6 +5,8 @@ Uses prime Vue for components
 
 ## NEW TODO
 
+- [ ] In cases of negative weighs, how are prs managed?
+
 - [ ] Handle chart resolution
 
 - [x] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component

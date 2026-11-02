@@ -310,8 +310,9 @@ import {
   formatItalianTimeRange,
 } from '../utils/formatters';
 import { retrieveEnrichedWorkouts, retrieveSets } from '../repositories/retrieves';
+import { prsForWorkout } from '../repositories/strenghtAnalysisRepository';
 import WorkoutExercisesAccordion from '../components/WorkoutExercisesAccordion.vue';
-import type { EnrichedWorkouts } from '../types/frontendTypes';
+import type { EnrichedWorkouts, PrType } from '../types/frontendTypes';
 import type { SetType, ExerciseType } from '../types/dbTypes';
 
 import {
@@ -335,6 +336,7 @@ import {
 } from 'primevue';
 
 // types
+
 export interface WorkoutHistorySet {
   id: number;
   setIndex: number;
@@ -344,6 +346,7 @@ export interface WorkoutHistorySet {
   distanceKm: number | null;
   durationSeconds: number | null;
   rpe: number | null;
+  prTypes: PrType[];
 }
 
 export interface WorkoutHistoryExercise {
@@ -352,6 +355,7 @@ export interface WorkoutHistoryExercise {
   exerciseType?: ExerciseType;
   supersetId?: number;
   sets: WorkoutHistorySet[];
+  hasPr: boolean;
 }
 
 interface WorkoutHistoryDetails extends EnrichedWorkouts {
@@ -536,24 +540,49 @@ async function openWorkoutDetails(
       setGroups.push(await retrieveSets(workoutExerciseId));
     }
 
+    const prEntries = await prsForWorkout(workout.id);
+
     if (selectedWorkout.value?.id !== workout.id) {
       return;
     }
 
+    // Build a map: set_id → list of PR types
+    const prMap = new Map<number, PrType[]>();
+    for (const entry of prEntries) {
+      const existing = prMap.get(entry.set_id);
+      if (existing) {
+        existing.push(entry.pr_type);
+      } else {
+        prMap.set(entry.set_id, [entry.pr_type]);
+      }
+    }
+
     const exercises = workout.workoutExercisesIds.map(
-      (workoutExerciseId, exerciseIndex): WorkoutHistoryExercise => ({
-        workoutExerciseId,
-        name:
-          workout.workoutExercisesNames[exerciseIndex]?.trim() ||
-          `Esercizio ${exerciseIndex + 1}`,
-        exerciseType:
-          workout.workoutExercisesTypes?.[exerciseIndex],
-        supersetId:
-          workout.workoutExercisesSupersetIds?.[exerciseIndex] ?? undefined,
-        sets: (setGroups[exerciseIndex] ?? [])
+      (workoutExerciseId, exerciseIndex): WorkoutHistoryExercise => {
+        const sets = (setGroups[exerciseIndex] ?? [])
           .map(normalizeSet)
-          .sort((first, second) => first.setIndex - second.setIndex),
-      }),
+          .sort((first, second) => first.setIndex - second.setIndex);
+
+        // Annotate each set with its PR types
+        for (const set of sets) {
+          set.prTypes = prMap.get(set.id) ?? [];
+        }
+
+        const hasPr = sets.some(s => s.prTypes.length > 0);
+
+        return {
+          workoutExerciseId,
+          name:
+            workout.workoutExercisesNames[exerciseIndex]?.trim() ||
+            `Esercizio ${exerciseIndex + 1}`,
+          exerciseType:
+            workout.workoutExercisesTypes?.[exerciseIndex],
+          supersetId:
+            workout.workoutExercisesSupersetIds?.[exerciseIndex] ?? undefined,
+          sets,
+          hasPr,
+        };
+      },
     );
 
     const details: WorkoutHistoryDetails = {
@@ -615,6 +644,7 @@ function normalizeSet(rawSet: RetrievedSet, fallbackIndex: number): WorkoutHisto
     distanceKm: set.distanceKm ?? set.distance_km ?? null,
     durationSeconds: set.durationSeconds ?? set.duration_seconds ?? null,
     rpe: set.rpe ?? null,
+    prTypes: [],
   };
 }
 

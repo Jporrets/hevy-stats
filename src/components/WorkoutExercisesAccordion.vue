@@ -14,7 +14,10 @@
               <span class="truncate font-semibold">
                 {{ exercise.name }}
               </span>
-              <Tag v-if="exercise.exerciseType" :value="formatExerciseType(exercise.exerciseType)" severity="secondary" />
+              <i v-if="exercise.hasPr" class="pi pi-trophy pr-header-icon" aria-hidden="true"
+                title="Record personale" />
+              <Tag v-if="exercise.exerciseType" :value="formatExerciseType(exercise.exerciseType)"
+                severity="secondary" />
               <Tag v-if="exercise.supersetId != null" :value="`Superset ${getSupersetLabel(exercise.supersetId)}`"
                 icon="pi pi-link" :style="getSupersetTagStyle(exercise.supersetId)" />
             </span>
@@ -44,37 +47,44 @@
 
             <Column header="Prestazione" style="min-width: 14rem">
               <template #body="{ data: set }">
-                <span v-if="set.weightKg != null && set.reps != null" class="font-semibold tabular-nums">
-                  <template v-if="exercise.exerciseType === 'bodyweight_assisted_reps'">
-                    -{{ set.weightKg }} kg × {{ set.reps }}
-                  </template>
-                  <template v-else-if="exercise.exerciseType === 'bodyweight_reps'">
-                    +{{ set.weightKg }} kg × {{ set.reps }}
-                  </template>
-                  <template v-else>
-                    {{ set.weightKg }} kg × {{ set.reps }}
-                  </template>
+                <span class="inline-flex items-center gap-1.5">
+                  <span v-if="set.weightKg != null && set.reps != null" class="font-semibold tabular-nums">
+                    <template v-if="exercise.exerciseType === 'bodyweight_assisted_reps'">
+                      -{{ set.weightKg }} kg × {{ set.reps }}
+                    </template>
+                    <template v-else-if="exercise.exerciseType === 'bodyweight_reps'">
+                      +{{ set.weightKg }} kg × {{ set.reps }}
+                    </template>
+                    <template v-else>
+                      {{ set.weightKg }} kg × {{ set.reps }}
+                    </template>
+                  </span>
+                  <span v-else-if="set.weightKg != null && set.distanceKm != null" class="font-semibold tabular-nums">
+                    {{ set.weightKg }} kg × {{ formatDistance(set.distanceKm) }}
+                  </span>
+                  <span v-else-if="set.reps != null" class="font-semibold tabular-nums">
+                    {{ set.reps }} reps
+                  </span>
+                  <span v-else-if="set.distanceKm != null && set.durationSeconds != null"
+                    class="font-semibold tabular-nums">
+                    {{ formatDistance(set.distanceKm) }} · {{ formatSetDuration(set.durationSeconds) }}
+                  </span>
+                  <span v-else-if="set.distanceKm != null" class="font-semibold tabular-nums">
+                    {{ formatDistance(set.distanceKm) }}
+                  </span>
+                  <span v-else-if="set.durationSeconds != null" class="font-semibold tabular-nums">
+                    {{ formatSetDuration(set.durationSeconds) }}
+                  </span>
+                  <span v-else-if="set.weightKg != null" class="font-semibold tabular-nums">
+                    {{ set.weightKg }} kg
+                  </span>
+                  <span v-else class="text-muted-color">—</span>
+
+                  <span v-if="set.prTypes?.length" class="pr-badge" :title="prTooltip(set.prTypes)">
+                    <i class="pi pi-trophy" aria-hidden="true" />
+                    <span class="pr-badge-label">{{ prLabel(set.prTypes) }}</span>
+                  </span>
                 </span>
-                <span v-else-if="set.weightKg != null && set.distanceKm != null" class="font-semibold tabular-nums">
-                  {{ set.weightKg }} kg × {{ formatDistance(set.distanceKm) }}
-                </span>
-                <span v-else-if="set.reps != null" class="font-semibold tabular-nums">
-                  {{ set.reps }} reps
-                </span>
-                <span v-else-if="set.distanceKm != null && set.durationSeconds != null"
-                  class="font-semibold tabular-nums">
-                  {{ formatDistance(set.distanceKm) }} · {{ formatSetDuration(set.durationSeconds) }}
-                </span>
-                <span v-else-if="set.distanceKm != null" class="font-semibold tabular-nums">
-                  {{ formatDistance(set.distanceKm) }}
-                </span>
-                <span v-else-if="set.durationSeconds != null" class="font-semibold tabular-nums">
-                  {{ formatSetDuration(set.durationSeconds) }}
-                </span>
-                <span v-else-if="set.weightKg != null" class="font-semibold tabular-nums">
-                  {{ set.weightKg }} kg
-                </span>
-                <span v-else class="text-muted-color">—</span>
               </template>
             </Column>
 
@@ -117,6 +127,7 @@ import {
   Tag,
 } from 'primevue';
 import type { SetType } from '../types/dbTypes';
+import type { PrType } from '../types/frontendTypes';
 import { WorkoutHistoryExercise } from '../views/History.vue';
 import { formatExerciseType, formatDistance } from '../utils/formatters';
 
@@ -213,6 +224,25 @@ function formatSetDuration(seconds: number): string {
 
   return `${remainingSeconds} sec`;
 }
+
+const prTypeLabels: Record<PrType, string> = {
+  weight: 'Peso',
+  volume: 'Volume',
+  reps: 'Reps',
+};
+
+function prLabel(types: PrType[]): string {
+  return types.map(t => prTypeLabels[t]).join(' · ');
+}
+
+function prTooltip(types: PrType[]): string {
+  const descriptions: Record<PrType, string> = {
+    weight: 'Record peso massimo',
+    volume: 'Record volume massimo',
+    reps: 'Record ripetizioni massime',
+  };
+  return types.map(t => descriptions[t]).join('\n');
+}
 </script>
 
 <style scoped>
@@ -231,5 +261,29 @@ function formatSetDuration(seconds: number): string {
 
 .sets-table :deep(.p-datatable-tbody > tr) {
   background: transparent;
+}
+
+.pr-header-icon {
+  font-size: 0.85rem;
+  color: #f59e0b;
+}
+
+.pr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.pr-badge .pi {
+  font-size: 0.65rem;
 }
 </style>

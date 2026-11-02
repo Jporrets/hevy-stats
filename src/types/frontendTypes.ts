@@ -39,3 +39,5 @@ export interface EnrichedWorkouts {
     workoutExercisesSupersetIds: (number | null)[];
     workoutExercisesTypes: ExerciseType[];
 }
+
+export type PrType = 'weight' | 'volume' | 'reps';

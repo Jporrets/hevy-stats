@@ -432,6 +432,201 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
 } // ADD duration handler (not weight case)
 
 /**
+ * Identifies which sets within a single workout are personal records (PRs).
+ *
+ * Implements the PR rules specified in `src/repositories/pr-rules.md`:
+ *
+ * 1. PR Eligibility by Exercise Catalogue:
+ *    - `weight_reps`: `weight` PR (highest weight_kg) and `volume` PR (weight_kg × reps).
+ *      Only sets with weight_kg > 0 and reps > 0 are considered.
+ *    - `bodyweight_reps` & `reps_only`: `reps` PR (highest reps).
+ *      Only sets with reps > 0 are considered.
+ *    - Other exercise types: no PRs currently.
+ *
+ * 2. Strict Improvement:
+ *    A set achieves a PR if its value strictly exceeds all values recorded
+ *    for that exercise and PR type across all prior workouts.
+ *    If no prior records exist for the exercise, the best qualifying set in the
+ *    workout achieves the initial PR.
+ *
+ * 3. Tie-breaking Order (earliest achievement wins):
+ *    1. highest PR value
+ *    2. earliest workout start time
+ *    3. lowest workout id
+ *    4. lowest exercise position within workout
+ *    5. lowest set id
+ *
+ *    Within the workout, if multiple sets tie for the best value, only the
+ *    earliest set (lowest position_within_workout, then lowest set id) is
+ *    awarded the PR.
+ *
+ * @param workoutId The ID of the workout to inspect.
+ * @returns An array of PR entries: `{ set_id: number, pr_type: "weight" | "volume" | "reps" }`.
+ */
+export async function prsForWorkout(workoutId: number) {
+    const db = await getDb();
+
+    const query = `
+        WITH
+
+        /* ── 1. Target workout metadata ────────────────────────────── */
+        target_workout AS (
+            SELECT id, start_time
+            FROM workouts
+            WHERE id = $1
+        ),
+
+        /* ── 2. All eligible sets in history up to target workout ──── */
+        eligible_sets AS (
+            SELECT
+                s.id AS internal_set_id,
+                s.weight_kg,
+                s.reps,
+                s.weight_kg * s.reps AS volume,
+                we.exercise_id,
+                we.workout_id,
+                we.position_within_workout,
+                e.exercise_type,
+                w.start_time AS achieved_at
+            FROM sets AS s
+            JOIN workout_exercises AS we
+                ON we.id = s.workout_exercise_id
+            JOIN workouts AS w
+                ON w.id = we.workout_id
+            JOIN exercises AS e
+                ON e.id = we.exercise_id
+            CROSS JOIN target_workout AS tw
+            WHERE
+                -- Only examine exercises that appear in the target workout
+                we.exercise_id IN (
+                    SELECT DISTINCT we_inner.exercise_id
+                    FROM workout_exercises AS we_inner
+                    WHERE we_inner.workout_id = tw.id
+                )
+                -- Only consider history up to and including the target workout
+                AND (
+                    w.start_time < tw.start_time
+                    OR (w.start_time = tw.start_time AND w.id <= tw.id)
+                )
+                AND s.reps IS NOT NULL
+                AND s.reps > 0
+        ),
+
+        /* ── 3. Categorized PR candidates matching pr-rules.md ─────── */
+        pr_candidates AS (
+            -- Weight PRs: weight_reps only, weight_kg > 0 and reps > 0
+            SELECT
+                exercise_id,
+                'weight' AS pr_type,
+                weight_kg AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+            WHERE
+                exercise_type = 'weight_reps'
+                AND weight_kg IS NOT NULL
+                AND weight_kg > 0
+
+            UNION ALL
+
+            -- Volume PRs: weight_reps only, weight_kg > 0 and reps > 0
+            SELECT
+                exercise_id,
+                'volume' AS pr_type,
+                volume AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+            WHERE
+                exercise_type = 'weight_reps'
+                AND weight_kg IS NOT NULL
+                AND weight_kg > 0
+
+            UNION ALL
+
+            -- Repetition PRs: bodyweight_reps and reps_only, reps > 0
+            SELECT
+                exercise_id,
+                'reps' AS pr_type,
+                reps AS pr_value,
+                achieved_at,
+                workout_id,
+                position_within_workout,
+                internal_set_id
+            FROM eligible_sets
+            WHERE
+                exercise_type IN ('bodyweight_reps', 'reps_only')
+        ),
+
+        /* ── 4. Best PR value achieved strictly before target workout ─ */
+        previous_prs AS (
+            SELECT
+                c.exercise_id,
+                c.pr_type,
+                MAX(c.pr_value) AS best_prev_value
+            FROM pr_candidates AS c
+            CROSS JOIN target_workout AS tw
+            WHERE
+                c.achieved_at < tw.start_time
+                OR (c.achieved_at = tw.start_time AND c.workout_id < tw.id)
+            GROUP BY c.exercise_id, c.pr_type
+        ),
+
+        /* ── 5. Rank target workout sets that beat previous PRs ────── */
+        workout_pr_candidates AS (
+            SELECT
+                c.internal_set_id AS set_id,
+                c.exercise_id,
+                c.pr_type,
+                c.pr_value,
+                ROW_NUMBER() OVER (
+                    PARTITION BY c.exercise_id, c.pr_type
+                    ORDER BY
+                        c.pr_value DESC,
+                        c.position_within_workout ASC,
+                        c.internal_set_id ASC
+                ) AS pr_rank
+            FROM pr_candidates AS c
+            CROSS JOIN target_workout AS tw
+            LEFT JOIN previous_prs AS pp
+                ON pp.exercise_id = c.exercise_id
+               AND pp.pr_type = c.pr_type
+            WHERE
+                c.workout_id = tw.id
+                -- Strict improvement over prior workouts (or initial PR if none exist)
+                AND (pp.best_prev_value IS NULL OR c.pr_value > pp.best_prev_value)
+        )
+
+        SELECT
+            set_id,
+            pr_type
+        FROM workout_pr_candidates
+        WHERE pr_rank = 1
+        ORDER BY
+            set_id ASC,
+            CASE pr_type
+                WHEN 'weight' THEN 1
+                WHEN 'volume' THEN 2
+                WHEN 'reps' THEN 3
+            END;
+    `;
+
+    try {
+        const res: {
+            set_id: number,
+            pr_type: "weight" | "volume" | "reps"
+        }[] = await db.select(query, [workoutId]);
+        return res;
+    } catch (error) {
+        throw new Error('Error in prsForWorkout: ' + error);
+    }
+}
+
+/**
  * Calculates the total volume load performed across all exercises within a
  * time period.
  *
