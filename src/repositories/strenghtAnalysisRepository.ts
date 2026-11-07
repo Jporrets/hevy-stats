@@ -1,6 +1,19 @@
 // This repository is responsible for estimated 1-rep max analysis, more generally strength progression specific analysis on specific exercises or muscles.
 import getDb from '../database/db'
 import { SetType } from '../types/dbTypes';
+import {
+    calculateNextDate,
+    e1rmBrzycki,
+    e1rmEpley,
+    e1rmLombardi,
+    e1rmRpe,
+    muscleRoleWeight,
+    placeholders,
+    PR_CANDIDATES_CTE,
+    prTypeOrderCase,
+    volumeLoadCase,
+    warmupFilter,
+} from './sql';
 
 // NOTES 
 // Some service will eventually use these functions to run actual analysis on them. It surely will run today's data against yesterday's.
@@ -40,17 +53,11 @@ export async function e1rm(exerciseIds: number[], specificDate?: string) {
 
     const db = await getDb();
 
-    const exerciseIdPlaceholders = exerciseIds
-        .map((_, index) => `$${index + 1}`)
-        .join(", ");
+    const exerciseIdPlaceholders = placeholders(exerciseIds.length, 1);
     const specificDatePlaceholder = `$${exerciseIds.length + 1}`;
     const nextDatePlaceholder = `$${exerciseIds.length + 2}`;
 
-    const nextDate = specificDate
-        ? new Date(new Date(specificDate).getTime() + 24 * 60 * 60 * 1000)
-            .toISOString()
-            .split("T")[0]
-        : null;
+    const nextDate = specificDate ? calculateNextDate(specificDate) : null;
 
     const e1RMquery = `
         WITH ranked_sets AS (
@@ -150,11 +157,11 @@ export async function e1rm(exerciseIds: number[], specificDate?: string) {
                 continue;
             }
 
-            const tempEpley = set.weight_kg * (1 + set.reps / 30);
-            const tempBrzycki = set.weight_kg * 36 / (37 - set.reps);
-            const tempLombardi = set.weight_kg * Math.pow(set.reps, 0.1);
+            const tempEpley = e1rmEpley(set.weight_kg, set.reps);
+            const tempBrzycki = e1rmBrzycki(set.weight_kg, set.reps);
+            const tempLombardi = e1rmLombardi(set.weight_kg, set.reps);
             if (set.rpe) {
-                const tempRpe = set.weight_kg * (1 + (set.reps + 10 - set.rpe) / 30);
+                const tempRpe = e1rmRpe(set.weight_kg, set.reps, set.rpe);
                 exerciseResult.e1RMrpe = Math.max(exerciseResult.e1RMrpe, tempRpe);
             }
 
@@ -194,9 +201,7 @@ export async function bestSetForReps(exerciseIds: number[], lowerBoundDate: stri
 
     const db = await getDb();
 
-    const exerciseIdPlaceholders = exerciseIds
-        .map((_, index) => `$${index + 1}`)
-        .join(", ");
+    const exerciseIdPlaceholders = placeholders(exerciseIds.length, 1);
     const lowerBoundDatePlaceholder = `$${exerciseIds.length + 1}`;
     const upperBoundDatePlaceholder = `$${exerciseIds.length + 2}`;
 
@@ -298,9 +303,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
 
     const db = await getDb();
 
-    const exerciseIdPlaceholders = exerciseIds
-        .map((_, index) => `$${index + 2}`)
-        .join(", ");
+    const exerciseIdPlaceholders = placeholders(exerciseIds.length, 2);
 
     const query = `
         WITH eligible_sets AS (
@@ -336,55 +339,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
                 AND s.reps > 0
         ),
 
-        pr_candidates AS (
-
-            -- Weight PRs
-            SELECT
-                exercise_id,
-                'weight' AS pr_type,
-                weight_kg AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type = 'weight_reps'
-                AND weight_kg IS NOT NULL
-                AND weight_kg > 0
-
-            UNION ALL
-
-            -- Volume PRs
-            SELECT
-                exercise_id,
-                'volume' AS pr_type,
-                volume AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type = 'weight_reps'
-                AND weight_kg IS NOT NULL
-                AND weight_kg > 0
-
-            UNION ALL
-
-            -- Repetition PRs for the supported repetitions-only exercise types.
-            SELECT
-                exercise_id,
-                'reps' AS pr_type,
-                reps AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type IN ('bodyweight_reps', 'reps_only')
-        ),
+        ${PR_CANDIDATES_CTE},
 
         ranked_prs AS (
             SELECT
@@ -411,11 +366,7 @@ export async function prsUntil(exerciseIds: number[], upperBoundDate: string | n
         ORDER BY
             achieved_at ASC,
             exercise_id ASC,
-            CASE pr_type
-                WHEN 'weight' THEN 1
-                WHEN 'volume' THEN 2
-                WHEN 'reps' THEN 3
-            END;
+            ${prTypeOrderCase('pr_type')};
     `;
 
     try {
@@ -513,54 +464,7 @@ export async function prsForWorkout(workoutId: number) {
         ),
 
         /* ── 3. Categorized PR candidates matching pr-rules.md ─────── */
-        pr_candidates AS (
-            -- Weight PRs: weight_reps only, weight_kg > 0 and reps > 0
-            SELECT
-                exercise_id,
-                'weight' AS pr_type,
-                weight_kg AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type = 'weight_reps'
-                AND weight_kg IS NOT NULL
-                AND weight_kg > 0
-
-            UNION ALL
-
-            -- Volume PRs: weight_reps only, weight_kg > 0 and reps > 0
-            SELECT
-                exercise_id,
-                'volume' AS pr_type,
-                volume AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type = 'weight_reps'
-                AND weight_kg IS NOT NULL
-                AND weight_kg > 0
-
-            UNION ALL
-
-            -- Repetition PRs: bodyweight_reps and reps_only, reps > 0
-            SELECT
-                exercise_id,
-                'reps' AS pr_type,
-                reps AS pr_value,
-                achieved_at,
-                workout_id,
-                position_within_workout,
-                internal_set_id
-            FROM eligible_sets
-            WHERE
-                exercise_type IN ('bodyweight_reps', 'reps_only')
-        ),
+        ${PR_CANDIDATES_CTE},
 
         /* ── 4. Best PR value achieved strictly before target workout ─ */
         previous_prs AS (
@@ -608,11 +512,7 @@ export async function prsForWorkout(workoutId: number) {
         WHERE pr_rank = 1
         ORDER BY
             set_id ASC,
-            CASE pr_type
-                WHEN 'weight' THEN 1
-                WHEN 'volume' THEN 2
-                WHEN 'reps' THEN 3
-            END;
+            ${prTypeOrderCase('pr_type')};
     `;
 
     try {
@@ -641,83 +541,12 @@ export async function prsForWorkout(workoutId: number) {
 export async function volumeLoadTimePeriod(start_date: string, end_date: string, countWarmups: boolean = true) {
     const db = await getDb();
 
-    const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
+    const warmupSql = warmupFilter(countWarmups);
 
     const query = `
         SELECT COALESCE(
             SUM(
-                CASE
-                    -- Standard weighted volume
-                    WHEN e.exercise_type = 'weight_reps'
-                        AND s.weight_kg IS NOT NULL THEN
-                        s.weight_kg * s.reps
-
-                    -- Short distance weight volume
-                    WHEN e.exercise_type = 'short_distance_weight'
-                        AND s.weight_kg IS NOT NULL
-                        AND s.distance_km IS NOT NULL THEN
-                        s.weight_kg * (s.distance_km * 1000)
-
-                    -- Bodyweight reps volume
-                    WHEN e.exercise_type = 'bodyweight_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(
-                            CASE
-                                WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements bm
-                                            WHERE bm.weight_kg IS NOT NULL
-                                            AND bm.date <= w.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) + COALESCE(s.weight_kg, 0)
-                                ELSE
-                                    COALESCE(s.weight_kg, 0)
-                            END,
-                            0
-                        ) * s.reps
-
-                    -- Reps only volume
-                    WHEN e.exercise_type = 'reps_only'
-                        AND e.hundred_percent_bodyweight_exercise = 1
-                        AND s.reps IS NOT NULL THEN
-                        COALESCE(
-                            (
-                                SELECT bm.weight_kg
-                                FROM body_measurements bm
-                                WHERE bm.weight_kg IS NOT NULL
-                                AND bm.date <= w.start_time
-                                ORDER BY bm.date DESC
-                                LIMIT 1
-                            ),
-                            0
-                        ) * s.reps
-
-                    -- Assisted-bodyweight volume
-                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(
-                            COALESCE(
-                                (
-                                    SELECT bm.weight_kg
-                                    FROM body_measurements bm
-                                    WHERE bm.weight_kg IS NOT NULL
-                                    AND bm.date <= w.start_time
-                                    ORDER BY bm.date DESC
-                                    LIMIT 1
-                                ),
-                                0
-                            ) - COALESCE(s.weight_kg, 0),
-                            0
-                        ) * s.reps
-
-                    ELSE
-                        0
-                END
+                ${volumeLoadCase()}
             ),
             0
         ) AS total_volume_load
@@ -730,7 +559,7 @@ export async function volumeLoadTimePeriod(start_date: string, end_date: string,
             ON we.exercise_id = e.id
         WHERE w.start_time >= $1
         AND w.start_time < $2
-        ${warmupFilter};
+        ${warmupSql};
     `;
 
     try {
@@ -759,88 +588,15 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
 
     const db = await getDb();
 
-    const warmupFilter = countWarmups ? "" : "AND s.set_type != 'warmup'";
-    const exerciseIdPlaceholders = exerciseIds
-        .map((_, index) => `$${index + 3}`)
-        .join(", ");
+    const warmupSql = warmupFilter(countWarmups);
+    const exerciseIdPlaceholders = placeholders(exerciseIds.length, 3);
 
     const query = `
         SELECT
             we.exercise_id,
             COALESCE(
                 SUM(
-                    CASE
-                        -- Standard weighted volume
-                        WHEN e.exercise_type = 'weight_reps'
-                            AND s.weight_kg IS NOT NULL THEN
-                            s.weight_kg * s.reps
-
-                        -- Short distance weight volume
-                        WHEN e.exercise_type = 'short_distance_weight'
-                            AND s.weight_kg IS NOT NULL
-                            AND s.distance_km IS NOT NULL THEN
-                            s.weight_kg * (s.distance_km * 1000)
-
-                        -- Bodyweight reps volume
-                        WHEN e.exercise_type = 'bodyweight_reps'
-                            AND s.reps IS NOT NULL THEN
-                            MAX(
-                                CASE
-                                    WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                        COALESCE(
-                                            (
-                                                SELECT bm.weight_kg
-                                                FROM body_measurements bm
-                                                WHERE bm.weight_kg IS NOT NULL
-                                                AND bm.date <= w.start_time
-                                                ORDER BY bm.date DESC
-                                                LIMIT 1
-                                            ),
-                                            0
-                                        ) + COALESCE(s.weight_kg, 0)
-                                    ELSE
-                                        COALESCE(s.weight_kg, 0)
-                                END,
-                                0
-                            ) * s.reps
-
-                        -- Reps only volume
-                        WHEN e.exercise_type = 'reps_only'
-                            AND e.hundred_percent_bodyweight_exercise = 1
-                            AND s.reps IS NOT NULL THEN
-                            COALESCE(
-                                (
-                                    SELECT bm.weight_kg
-                                    FROM body_measurements bm
-                                    WHERE bm.weight_kg IS NOT NULL
-                                    AND bm.date <= w.start_time
-                                    ORDER BY bm.date DESC
-                                    LIMIT 1
-                                ),
-                                0
-                            ) * s.reps
-
-                        -- Assisted-bodyweight volume
-                        WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                            AND s.reps IS NOT NULL THEN
-                            MAX(
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) - COALESCE(s.weight_kg, 0),
-                                0
-                            ) * s.reps
-
-                        ELSE
-                            0
-                    END
+                    ${volumeLoadCase()}
                 ),
                 0
             ) AS total_volume_load
@@ -851,7 +607,7 @@ export async function volumeLoadExercise(exerciseIds: number[], start_date: stri
         WHERE w.start_time >= $1
         AND w.start_time < $2
         AND we.exercise_id IN (${exerciseIdPlaceholders})
-        ${warmupFilter}
+        ${warmupSql}
         GROUP BY we.exercise_id
         ORDER BY we.exercise_id;
     `;
@@ -897,9 +653,7 @@ export async function maxWeightExercise(exerciseIds: number[], start_date?: stri
 
     const db = await getDb();
 
-    const exerciseIdPlaceholders = exerciseIds
-        .map((_, index) => `$${index + 3}`)
-        .join(", ");
+    const exerciseIdPlaceholders = placeholders(exerciseIds.length, 3);
 
     const query = `
         SELECT
@@ -971,83 +725,9 @@ export async function muscleVolumeExposure(muscleId: number, start_date: string,
             COALESCE(
                 SUM(
                     (
-                        CASE
-                            -- Standard weighted volume
-                            WHEN e.exercise_type = 'weight_reps'
-                                AND s.weight_kg IS NOT NULL THEN
-                                s.weight_kg * s.reps
-
-                            -- Short distance weight volume
-                            WHEN e.exercise_type = 'short_distance_weight'
-                                AND s.weight_kg IS NOT NULL
-                                AND s.distance_km IS NOT NULL THEN
-                                s.weight_kg * (s.distance_km * 1000)
-
-                            -- Bodyweight reps volume
-                            WHEN e.exercise_type = 'bodyweight_reps'
-                                AND s.reps IS NOT NULL THEN
-                                MAX(
-                                    CASE
-                                        WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                            COALESCE(
-                                                (
-                                                    SELECT bm.weight_kg
-                                                    FROM body_measurements bm
-                                                    WHERE bm.weight_kg IS NOT NULL
-                                                    AND bm.date <= w.start_time
-                                                    ORDER BY bm.date DESC
-                                                    LIMIT 1
-                                                ),
-                                                0
-                                            ) + COALESCE(s.weight_kg, 0)
-                                        ELSE
-                                            COALESCE(s.weight_kg, 0)
-                                    END,
-                                    0
-                                ) * s.reps
-
-                            -- Reps only volume
-                            WHEN e.exercise_type = 'reps_only'
-                                AND e.hundred_percent_bodyweight_exercise = 1
-                                AND s.reps IS NOT NULL THEN
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) * s.reps
-
-                            -- Assisted-bodyweight volume
-                            WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                                AND s.reps IS NOT NULL THEN
-                                MAX(
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements bm
-                                            WHERE bm.weight_kg IS NOT NULL
-                                            AND bm.date <= w.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) - COALESCE(s.weight_kg, 0),
-                                    0
-                                ) * s.reps
-
-                            ELSE
-                                0
-                        END
+                        ${volumeLoadCase()}
                     ) *
-                    CASE em.role
-                        WHEN 'primary' THEN 1.0
-                        WHEN 'secondary' THEN 0.5
-                    END
+                    ${muscleRoleWeight()}
                 ),
                 0
             ) AS muscle_volume
@@ -1102,10 +782,7 @@ export async function muscleSetExposure(muscleId: number, start_date: string, en
             em.muscle_id,
             COUNT(s.id) AS raw_set_count,
             SUM(
-                CASE em.role
-                    WHEN 'primary' THEN 1.0
-                    WHEN 'secondary' THEN 0.5
-                END
+                ${muscleRoleWeight()}
             ) AS total_set_exposure
         FROM sets AS s
         JOIN workout_exercises AS we

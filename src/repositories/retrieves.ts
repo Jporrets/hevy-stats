@@ -2,6 +2,12 @@
 import getDb from "../database/db";
 import { Muscle, SetType, EquipmentType, Set, ExerciseType } from "../types/dbTypes";
 import { EnrichedExercises, EnrichedWorkouts, ExerciseWithCurrentAlias } from "../types/frontendTypes";
+import {
+    exerciseDisplayName,
+    muscleRoleWeight,
+    RESOLVED_ALIASES_CTE,
+    volumeLoadCase,
+} from "./sql";
 
 /**
  * This function retrieves all muscles from dB.
@@ -23,20 +29,7 @@ export async function retrieveRawExercises(): Promise<ExerciseWithCurrentAlias[]
     const db = await getDb()
 
     const query = `
-        WITH resolved_aliases AS (
-            SELECT exercise_id, alias
-            FROM (
-                SELECT
-                    exercise_id,
-                    alias,
-                    ROW_NUMBER() OVER (
-                        PARTITION BY exercise_id
-                        ORDER BY is_current DESC, id ASC
-                    ) AS alias_rank
-                FROM exercise_aliases
-            )
-            WHERE alias_rank = 1
-        )
+        WITH ${RESOLVED_ALIASES_CTE}
         SELECT
             e.id,
             e.name,
@@ -88,20 +81,7 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
             GROUP BY we.exercise_id
         ),
 
-        resolved_aliases AS (
-            SELECT exercise_id, alias
-            FROM (
-                SELECT
-                    exercise_id,
-                    alias,
-                    ROW_NUMBER() OVER (
-                        PARTITION BY exercise_id
-                        ORDER BY is_current DESC, id ASC
-                    ) AS alias_rank
-                FROM exercise_aliases
-            )
-            WHERE alias_rank = 1
-        )
+        ${RESOLVED_ALIASES_CTE}
 
         SELECT
             e.id,
@@ -258,20 +238,7 @@ export async function retrieveEnrichedWorkouts(
             OFFSET $2
         ),
 
-        resolved_aliases AS (
-            SELECT exercise_id, alias
-            FROM (
-                SELECT
-                    exercise_id,
-                    alias,
-                    ROW_NUMBER() OVER (
-                        PARTITION BY exercise_id
-                        ORDER BY is_current DESC, id ASC
-                    ) AS alias_rank
-                FROM exercise_aliases
-            )
-            WHERE alias_rank = 1
-        ),
+        ${RESOLVED_ALIASES_CTE},
 
         workout_stats AS (
             SELECT
@@ -280,81 +247,7 @@ export async function retrieveEnrichedWorkouts(
                 ROUND(
                     COALESCE(
                         SUM(
-                            CASE
-                                -- Standard weighted volume
-                                WHEN e.exercise_type = 'weight_reps'
-                                    AND s.weight_kg IS NOT NULL THEN
-                                    s.weight_kg * s.reps
-
-                                -- Short distance weight volume
-                                WHEN e.exercise_type = 'short_distance_weight'
-                                    AND s.weight_kg IS NOT NULL
-                                    AND s.distance_km IS NOT NULL THEN
-                                    s.weight_kg * (s.distance_km * 1000)
-
-                                -- Bodyweight reps volume
-                                WHEN e.exercise_type = 'bodyweight_reps'
-                                    AND s.reps IS NOT NULL THEN
-                                    MAX(
-                                        CASE
-                                            WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                                COALESCE(
-                                                    (
-                                                        SELECT bm.weight_kg
-                                                        FROM body_measurements AS bm
-                                                        WHERE
-                                                            bm.weight_kg IS NOT NULL
-                                                            AND bm.date <= sw.start_time
-                                                        ORDER BY bm.date DESC
-                                                        LIMIT 1
-                                                    ),
-                                                    0
-                                                ) + COALESCE(s.weight_kg, 0)
-                                            ELSE
-                                                COALESCE(s.weight_kg, 0)
-                                        END,
-                                        0
-                                    ) * s.reps
-
-                                -- Reps only volume
-                                WHEN e.exercise_type = 'reps_only'
-                                    AND e.hundred_percent_bodyweight_exercise = 1
-                                    AND s.reps IS NOT NULL THEN
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements AS bm
-                                            WHERE
-                                                bm.weight_kg IS NOT NULL
-                                                AND bm.date <= sw.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) * s.reps
-
-                                -- Assisted-bodyweight volume
-                                WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                                    AND s.reps IS NOT NULL THEN
-                                    MAX(
-                                        COALESCE(
-                                            (
-                                                SELECT bm.weight_kg
-                                                FROM body_measurements AS bm
-                                                WHERE
-                                                    bm.weight_kg IS NOT NULL
-                                                    AND bm.date <= sw.start_time
-                                                ORDER BY bm.date DESC
-                                                LIMIT 1
-                                            ),
-                                            0
-                                        ) - COALESCE(s.weight_kg, 0),
-                                        0
-                                    ) * s.reps
-
-                                ELSE
-                                    0
-                            END
+                            ${volumeLoadCase({ workoutTime: 'sw.start_time' })}
                         ),
                         0
                     ),
@@ -390,10 +283,7 @@ export async function retrieveEnrichedWorkouts(
                 m.name AS muscle,
 
                 SUM(
-                    CASE em.role
-                        WHEN 'primary' THEN 1.0
-                        WHEN 'secondary' THEN 0.5
-                    END
+                    ${muscleRoleWeight()}
                 ) AS weighted_sets
 
             FROM selected_workouts AS sw
@@ -442,6 +332,7 @@ export async function retrieveEnrichedWorkouts(
         muscle_distribution AS (
             SELECT
                 workout_id,
+                muscle,
 
                 json_group_object(
                     muscle,
@@ -472,10 +363,7 @@ export async function retrieveEnrichedWorkouts(
                 ) AS workout_exercise_ids,
 
                 json_group_array(
-                    COALESCE(
-                        NULLIF(TRIM(ra.alias), ''),
-                        e.name
-                    )
+                    ${exerciseDisplayName()}
                 ) OVER (
                     PARTITION BY we.workout_id
                     ORDER BY we.position_within_workout ASC

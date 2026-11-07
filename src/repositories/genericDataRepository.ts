@@ -1,6 +1,7 @@
 // This repository is responsible for retrieving generic data from the dB
 // Generic data includes: ...
 import getDb from "../database/db"
+import { volumeLoadCase } from "./sql";
 
 
 /**
@@ -99,78 +100,7 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
             COALESCE(
                 (
                     SELECT SUM(
-                        CASE
-                            -- Standard weighted volume
-                            WHEN exercise_type = 'weight_reps'
-                                AND weight_kg IS NOT NULL THEN
-                                weight_kg * reps
-
-                            -- Short distance weight volume
-                            WHEN exercise_type = 'short_distance_weight'
-                                AND weight_kg IS NOT NULL
-                                AND distance_km IS NOT NULL THEN
-                                weight_kg * (distance_km * 1000)
-
-                            -- Bodyweight reps volume
-                            WHEN exercise_type = 'bodyweight_reps'
-                                AND reps IS NOT NULL THEN
-                                MAX(
-                                    CASE
-                                        WHEN hundred_percent_bodyweight_exercise = 1 THEN
-                                            COALESCE(
-                                                (
-                                                    SELECT bm.weight_kg
-                                                    FROM body_measurements bm
-                                                    WHERE bm.weight_kg IS NOT NULL
-                                                    AND bm.date <= period_sets.start_time
-                                                    ORDER BY bm.date DESC
-                                                    LIMIT 1
-                                                ),
-                                                0
-                                            ) + COALESCE(weight_kg, 0)
-                                        ELSE
-                                            COALESCE(weight_kg, 0)
-                                    END,
-                                    0
-                                ) * reps
-
-                            -- Reps only volume
-                            WHEN exercise_type = 'reps_only'
-                                AND hundred_percent_bodyweight_exercise = 1
-                                AND reps IS NOT NULL THEN
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= period_sets.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) * reps
-
-                            -- Assisted-bodyweight volume
-                            WHEN exercise_type = 'bodyweight_assisted_reps'
-                                AND reps IS NOT NULL THEN
-                                MAX(
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements bm
-                                            WHERE bm.weight_kg IS NOT NULL
-                                            AND bm.date <= period_sets.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) - COALESCE(weight_kg, 0),
-                                    0
-                                ) * reps
-
-                            ELSE
-                                0
-                        END
+                        ${volumeLoadCase({ exercise: '', set: '', workoutTime: 'period_sets.start_time' })}
                     )
                     FROM period_sets
                 ),

@@ -3,7 +3,13 @@ npm run tauri android dev
 
 Uses prime Vue for components
 
+##
+
+refactor readme!!!
+
 ## NEW TODO
+
+- [ ] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
 
 - [ ] In cases of negative weighs, how are prs managed?
 
@@ -28,6 +34,8 @@ Uses prime Vue for components
 - [ ] The missing data inside Exercises.vue's drawer's progression stage e1rm (eg Panca piana 1yr) is because e1rm filters out warmup sets, is this intended?
 
 - [ ] Exercises.vue's drawer's progression breaks for non weight exercises.
+
+- [ ] Chart in measurements has inconsistent timesteps. what to do?
 
 - [x] Volume charts should converge in Home.vue, Routines.vue
 

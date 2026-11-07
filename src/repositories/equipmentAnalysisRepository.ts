@@ -1,5 +1,6 @@
 import getDb from '../database/db';
 import { EquipmentType, ExerciseType } from '../types/dbTypes';
+import { RESOLVED_ALIASES_CTE, exerciseDisplayName, volumeLoadCase } from './sql';
 
 export interface EquipmentTrainingStat {
     equipment: EquipmentType;
@@ -85,58 +86,7 @@ export async function equipmentTrainingStats(
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT e.id) AS exercise_count,
             ROUND(COALESCE(SUM(
-                CASE
-                    WHEN e.exercise_type = 'weight_reps' AND s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    
-                    -- Short distance weight volume
-                    WHEN e.exercise_type = 'short_distance_weight' AND s.weight_kg IS NOT NULL AND s.distance_km IS NOT NULL THEN s.weight_kg * (s.distance_km * 1000)
-                    
-                    -- Bodyweight reps volume
-                    WHEN e.exercise_type = 'bodyweight_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(
-                            CASE
-                                WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                    COALESCE((
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements AS bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                          AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ), 0) + COALESCE(s.weight_kg, 0)
-                                ELSE
-                                    COALESCE(s.weight_kg, 0)
-                            END,
-                            0
-                        ) * s.reps
-                    
-                    -- Reps only volume
-                    WHEN e.exercise_type = 'reps_only'
-                        AND e.hundred_percent_bodyweight_exercise = 1
-                        AND s.reps IS NOT NULL THEN
-                        COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) * s.reps
-                    
-                    -- Assisted-bodyweight volume
-                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) - COALESCE(s.weight_kg, 0), 0) * s.reps
-                    ELSE 0
-                END
+                ${volumeLoadCase()}
             ), 0), 2) AS volume_load
         FROM workouts AS w
         JOIN workout_exercises AS we ON we.workout_id = w.id
@@ -208,80 +158,15 @@ export async function equipmentExerciseStats(
     }
 
     const query = `
-        WITH resolved_aliases AS (
-            SELECT exercise_id, alias
-            FROM (
-                SELECT
-                    exercise_id,
-                    alias,
-                    ROW_NUMBER() OVER (
-                        PARTITION BY exercise_id
-                        ORDER BY is_current DESC, id ASC
-                    ) AS alias_rank
-                FROM exercise_aliases
-            )
-            WHERE alias_rank = 1
-        )
+        WITH ${RESOLVED_ALIASES_CTE}
         SELECT
             e.id AS exercise_id,
-            COALESCE(NULLIF(TRIM(ra.alias), ''), e.name) AS exercise_name,
+            ${exerciseDisplayName()} AS exercise_name,
             e.exercise_type AS exercise_type,
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT w.id) AS workout_count,
             ROUND(COALESCE(SUM(
-                CASE
-                    -- Standard weighted volume
-                    WHEN e.exercise_type = 'weight_reps' AND s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    
-                    -- Short distance weight volume
-                    WHEN e.exercise_type = 'short_distance_weight' AND s.weight_kg IS NOT NULL AND s.distance_km IS NOT NULL THEN s.weight_kg * (s.distance_km * 1000)
-                    
-                    -- Bodyweight_reps volume
-                    WHEN e.exercise_type = 'bodyweight_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(
-                            CASE
-                                WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                    COALESCE((
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements AS bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                          AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ), 0) + COALESCE(s.weight_kg, 0)
-                                ELSE
-                                    COALESCE(s.weight_kg, 0)
-                            END,
-                            0
-                        ) * s.reps
-                    
-                    -- Reps only volume
-                    WHEN e.exercise_type = 'reps_only'
-                        AND e.hundred_percent_bodyweight_exercise = 1
-                        AND s.reps IS NOT NULL THEN
-                        COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) * s.reps
-                    
-                    -- Assisted-bodyweight volume
-                    WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                        AND s.reps IS NOT NULL THEN
-                        MAX(COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) - COALESCE(s.weight_kg, 0), 0) * s.reps
-                    ELSE 0
-                END
+                ${volumeLoadCase()}
             ), 0), 2) AS volume_load
         FROM workouts AS w
         JOIN workout_exercises AS we ON we.workout_id = w.id

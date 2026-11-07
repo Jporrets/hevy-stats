@@ -1,5 +1,6 @@
 // This repository is responsible for statistics concerning workout / routine specific analysis.
 import getDb from '../database/db'
+import { intervalStatsQuery, muscleRoleWeight, volumeLoadCase } from './sql';
 
 // ----------------- WORKOUT ANALYSIS ------------------
 
@@ -46,78 +47,7 @@ export async function workoutGenericData(workoutId: number) {
 
                 ROUND(
                     SUM(
-                        CASE
-                            -- Standard weighted volume
-                            WHEN e.exercise_type = 'weight_reps'
-                                AND s.weight_kg IS NOT NULL THEN
-                                s.weight_kg * s.reps
-
-                            -- Short distance weight volume
-                            WHEN e.exercise_type = 'short_distance_weight'
-                                AND s.weight_kg IS NOT NULL
-                                AND s.distance_km IS NOT NULL THEN
-                                s.weight_kg * (s.distance_km * 1000)
-
-                            -- Bodyweight reps volume
-                            WHEN e.exercise_type = 'bodyweight_reps'
-                                AND s.reps IS NOT NULL THEN
-                                MAX(
-                                    CASE
-                                        WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                            COALESCE(
-                                                (
-                                                    SELECT bm.weight_kg
-                                                    FROM body_measurements bm
-                                                    WHERE bm.weight_kg IS NOT NULL
-                                                    AND bm.date <= w.start_time
-                                                    ORDER BY bm.date DESC
-                                                    LIMIT 1
-                                                ),
-                                                0
-                                            ) + COALESCE(s.weight_kg, 0)
-                                        ELSE
-                                            COALESCE(s.weight_kg, 0)
-                                    END,
-                                    0
-                                ) * s.reps
-
-                            -- Reps only volume
-                            WHEN e.exercise_type = 'reps_only'
-                                AND e.hundred_percent_bodyweight_exercise = 1
-                                AND s.reps IS NOT NULL THEN
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) * s.reps
-
-                            -- Assisted-bodyweight volume
-                            WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                                AND s.reps IS NOT NULL THEN
-                                MAX(
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements bm
-                                            WHERE bm.weight_kg IS NOT NULL
-                                            AND bm.date <= w.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) - COALESCE(s.weight_kg, 0),
-                                    0
-                                ) * s.reps
-
-                            ELSE
-                                0
-                        END
+                        ${volumeLoadCase()}
                     ),
                     2
                 ) AS total_volume,
@@ -147,10 +77,7 @@ export async function workoutGenericData(workoutId: number) {
             SELECT
                 m.name AS muscle,
                 SUM(
-                    CASE em.role
-                        WHEN 'primary' THEN 1.0
-                        WHEN 'secondary' THEN 0.5
-                    END
+                    ${muscleRoleWeight()}
                 ) AS weighted_sets
             FROM workout_exercises we
             JOIN sets s
@@ -202,7 +129,7 @@ export async function workoutGenericData(workoutId: number) {
     } catch (error) {
         throw new Error('Error in workoutGenericData' + error)
     }
-} // If query ever changes, update the retrieveEnrichedWorkouts function accordingly
+}
 
 /**
  * Calculates the average and median number of days between consecutive workouts
@@ -220,38 +147,7 @@ export async function workoutGenericData(workoutId: number) {
  */
 export async function workoutIntervalStats(start_date: string, end_date: string) {
     const db = await getDb();
-
-    const query = `
-        WITH filtered_workouts AS (
-            SELECT start_time
-            FROM workouts
-            WHERE start_time >= $1
-            AND start_time < $2
-        ),
-        gaps AS (
-            SELECT
-                (
-                    CAST(strftime('%s', start_time) AS INTEGER) -
-                    CAST(strftime('%s', LAG(start_time) OVER (ORDER BY start_time)) AS INTEGER)
-                ) / 86400.0 AS days_between
-            FROM filtered_workouts
-        ),
-        ordered AS (
-            SELECT
-                days_between,
-                ROW_NUMBER() OVER (ORDER BY days_between) AS rn,
-                COUNT(*) OVER () AS cnt
-            FROM gaps
-            WHERE days_between IS NOT NULL
-        )
-        SELECT
-            (SELECT AVG(days_between) FROM ordered) AS average_days_between_workouts,
-            (
-                SELECT AVG(days_between)
-                FROM ordered
-                WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)
-            ) AS median_days_between_workouts;
-    `;
+    const query = intervalStatsQuery(`start_time >= $1 AND start_time < $2`);
 
     try {
         const res: { average_days_between_workouts: number | null, median_days_between_workouts: number | null }[] = await db.select(query, [start_date, end_date]);
@@ -392,78 +288,7 @@ export async function routineGenericHistory(routine_title: string) {
             -- Total volume load
             COALESCE(
                 SUM(
-                    CASE
-                        -- Standard weighted volume
-                        WHEN e.exercise_type = 'weight_reps'
-                            AND s.weight_kg IS NOT NULL THEN
-                            s.weight_kg * s.reps
-
-                        -- Short distance weight volume
-                        WHEN e.exercise_type = 'short_distance_weight'
-                            AND s.weight_kg IS NOT NULL
-                            AND s.distance_km IS NOT NULL THEN
-                            s.weight_kg * (s.distance_km * 1000)
-
-                        -- Bodyweight reps volume
-                        WHEN e.exercise_type = 'bodyweight_reps'
-                            AND s.reps IS NOT NULL THEN
-                            MAX(
-                                CASE
-                                    WHEN e.hundred_percent_bodyweight_exercise = 1 THEN
-                                        COALESCE(
-                                            (
-                                                SELECT bm.weight_kg
-                                                FROM body_measurements bm
-                                                WHERE bm.weight_kg IS NOT NULL
-                                                AND bm.date <= w.start_time
-                                                ORDER BY bm.date DESC
-                                                LIMIT 1
-                                            ),
-                                            0
-                                        ) + COALESCE(s.weight_kg, 0)
-                                    ELSE
-                                        COALESCE(s.weight_kg, 0)
-                                END,
-                                0
-                            ) * s.reps
-
-                        -- Reps only volume
-                        WHEN e.exercise_type = 'reps_only'
-                            AND e.hundred_percent_bodyweight_exercise = 1
-                            AND s.reps IS NOT NULL THEN
-                            COALESCE(
-                                (
-                                    SELECT bm.weight_kg
-                                    FROM body_measurements bm
-                                    WHERE bm.weight_kg IS NOT NULL
-                                    AND bm.date <= w.start_time
-                                    ORDER BY bm.date DESC
-                                    LIMIT 1
-                                ),
-                                0
-                            ) * s.reps
-
-                        -- Assisted-bodyweight volume
-                        WHEN e.exercise_type = 'bodyweight_assisted_reps'
-                            AND s.reps IS NOT NULL THEN
-                            MAX(
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= w.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) - COALESCE(s.weight_kg, 0),
-                                0
-                            ) * s.reps
-
-                        ELSE
-                            0
-                    END
+                    ${volumeLoadCase()}
                 ),
                 0
             ) AS volume_load,
@@ -623,39 +448,7 @@ export async function workoutRoutineIntervalStats(
     end_date: string
 ) {
     const db = await getDb();
-
-    const query = `
-        WITH filtered_workouts AS (
-            SELECT start_time
-            FROM workouts
-            WHERE title = $1
-              AND start_time >= $2
-              AND start_time < $3
-        ),
-        gaps AS (
-            SELECT
-                (
-                    CAST(strftime('%s', start_time) AS INTEGER) -
-                    CAST(strftime('%s', LAG(start_time) OVER (ORDER BY start_time)) AS INTEGER)
-                ) / 86400.0 AS days_between
-            FROM filtered_workouts
-        ),
-        ordered AS (
-            SELECT
-                days_between,
-                ROW_NUMBER() OVER (ORDER BY days_between) AS rn,
-                COUNT(*) OVER () AS cnt
-            FROM gaps
-            WHERE days_between IS NOT NULL
-        )
-        SELECT
-            (SELECT AVG(days_between) FROM ordered) AS average_days_between_workouts,
-            (
-                SELECT AVG(days_between)
-                FROM ordered
-                WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)
-            ) AS median_days_between_workouts;
-    `;
+    const query = intervalStatsQuery(`title = $1 AND start_time >= $2 AND start_time < $3`);
 
     try {
         const res: {
