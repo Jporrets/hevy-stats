@@ -3,23 +3,29 @@ npm run tauri android dev
 
 Uses prime Vue for components
 
-##
-
-refactor readme!!!
-
-## NEW TODO
+## Before merge
 
 - [ ] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
 
 - [ ] In cases of negative weighs, how are prs managed?
 
+- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
+
+- [ ] Chart in measurements has inconsistent timesteps. what to do?
+
+- [ ] dB 004_def_exer should be alphabetically ordered
+
+- [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
+
+- [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
+
+## NEW TODO
+
 - [ ] Handle chart resolution
 
 - [x] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
 
-- [ ] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
-
-- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
+- [x] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
 
 - [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
 
@@ -35,8 +41,6 @@ refactor readme!!!
 
 - [ ] Exercises.vue's drawer's progression breaks for non weight exercises.
 
-- [ ] Chart in measurements has inconsistent timesteps. what to do?
-
 - [x] Volume charts should converge in Home.vue, Routines.vue
 
 - [ ] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
@@ -47,11 +51,7 @@ refactor readme!!!
 
 - [ ] What muscles am I training the most? Chart showing muscles trained most in dashboard.
 
-- [ ] dB 004_def_exer should be alphabetically ordered
-
 - [ ] handle cases where fields of somethings are not present: eg no thumbnail for exercise
-
-- [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
 - [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this.
 
@@ -59,11 +59,9 @@ refactor readme!!!
 
 - [ ] resolve strenghtAnalysisRepository comments.
 
-- [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
-
 - [ ] Should warn the user that "short_distance_weight" is not handled correctly by the export csv: there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
 
-- [ ] Centralize volume calc as sql function.
+- [x] Centralize volume calc as sql function.
 
 ## Known import issues:
 
