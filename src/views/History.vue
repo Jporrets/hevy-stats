@@ -85,8 +85,8 @@
               @keydown.space.prevent="openWorkoutDetails(item)">
               <template #content>
                 <div class="workout-card-content">
-                  <header class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
+                  <header class="flex items-start justify-between gap-3 min-w-0">
+                    <div class="min-w-0 flex-1">
                       <p class="workout-date">
                         <i class="pi pi-calendar" aria-hidden="true" />
                         <span>{{ formatItalianDateShort(item.startTime) }}</span>
@@ -94,12 +94,17 @@
                         <span>{{ formatItalianTimeRange(item.startTime, item.endTime) }}</span>
                       </p>
 
-                      <h3 class="mt-2 line-clamp-2 text-lg font-semibold leading-tight">
-                        {{ item.title }}
-                      </h3>
+                      <div class="mt-1 flex items-center gap-2 min-w-0">
+                        <h3 class="truncate text-base font-semibold leading-snug" :title="item.title">
+                          {{ item.title }}
+                        </h3>
+                        <Tag v-if="item.prNumber && item.prNumber > 0" :value="item.prNumber" icon="pi pi-trophy"
+                          severity="warn" rounded class="workout-pr-tag shrink-0"
+                          :title="`${item.prNumber} record personal${item.prNumber === 1 ? 'e' : 'i'}`" />
+                      </div>
                     </div>
 
-                    <i class="pi pi-chevron-right mt-1 text-muted-color" aria-hidden="true" />
+                    <i class="pi pi-chevron-right mt-1 text-muted-color shrink-0" aria-hidden="true" />
                   </header>
 
                   <dl class="workout-metrics">
@@ -189,9 +194,14 @@
       @hide="onDetailsClosed">
       <template #header>
         <div v-if="selectedWorkout" class="min-w-0 pr-2">
-          <h2 class="truncate text-xl font-semibold">
-            {{ selectedWorkout.title }}
-          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="truncate text-xl font-semibold">
+              {{ selectedWorkout.title }}
+            </h2>
+            <Tag v-if="selectedWorkout.prNumber && selectedWorkout.prNumber > 0" :value="selectedWorkout.prNumber"
+              icon="pi pi-trophy" severity="warn" rounded class="shrink-0"
+              :title="`${selectedWorkout.prNumber} record personal${selectedWorkout.prNumber === 1 ? 'e' : 'i'}`" />
+          </div>
           <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-color">
             <span>{{ formatItalianDateLong(selectedWorkout.startTime) }}</span>
             <span aria-hidden="true">·</span>
@@ -401,6 +411,7 @@ const detailsError = ref<string | null>(null);
 const selectedWorkout = ref<EnrichedWorkouts | null>(null);
 const selectedWorkoutDetails = ref<WorkoutHistoryDetails | null>(null);
 const detailsCache = new Map<number, WorkoutHistoryDetails>();
+const workoutPrsCache = new Map<number, { set_id: number; pr_type: PrType }[]>();
 
 // computed
 const filteredWorkouts = computed(() => {
@@ -459,10 +470,17 @@ async function reloadHistory(): Promise<void> {
   enrichedWorkouts.value = [];
 
   detailsCache.clear();
+  workoutPrsCache.clear();
   onDetailsClosed();
 
   try {
     const page = await retrieveEnrichedWorkouts(0, PAGE_SIZE);
+
+    for (const workout of page) {
+      const prEntries = await prsForWorkout(workout.id);
+      workout.prNumber = prEntries.length;
+      workoutPrsCache.set(workout.id, prEntries);
+    }
 
     enrichedWorkouts.value = page;
     nextOffset.value = page.length;
@@ -484,6 +502,12 @@ async function loadMoreWorkouts(): Promise<void> {
 
   try {
     const page = await retrieveEnrichedWorkouts(nextOffset.value, PAGE_SIZE);
+
+    for (const workout of page) {
+      const prEntries = await prsForWorkout(workout.id);
+      workout.prNumber = prEntries.length;
+      workoutPrsCache.set(workout.id, prEntries);
+    }
 
     nextOffset.value += page.length;
     enrichedWorkouts.value = mergeUniqueWorkouts(enrichedWorkouts.value, page);
@@ -521,6 +545,7 @@ async function openWorkoutDetails(
 
   if (forceReload) {
     detailsCache.delete(workout.id);
+    workoutPrsCache.delete(workout.id);
   }
 
   const cachedDetails = detailsCache.get(workout.id);
@@ -540,7 +565,12 @@ async function openWorkoutDetails(
       setGroups.push(await retrieveSets(workoutExerciseId));
     }
 
-    const prEntries = await prsForWorkout(workout.id);
+    let prEntries = workoutPrsCache.get(workout.id);
+    if (!prEntries || forceReload) {
+      prEntries = await prsForWorkout(workout.id);
+      workoutPrsCache.set(workout.id, prEntries);
+    }
+    workout.prNumber = prEntries.length;
 
     if (selectedWorkout.value?.id !== workout.id) {
       return;
@@ -741,6 +771,7 @@ function errorMessage(error: unknown, fallback: string): string {
 .history-loading-card,
 .history-workout-card {
   height: 192px;
+  overflow: hidden;
 }
 
 .history-workout-card {
@@ -786,7 +817,8 @@ function errorMessage(error: unknown, fallback: string): string {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  overflow: hidden;
 }
 
 .workout-date {
@@ -796,6 +828,17 @@ function errorMessage(error: unknown, fallback: string): string {
   gap: 0.4rem;
   font-size: 0.75rem;
   color: var(--p-text-muted-color);
+}
+
+.workout-pr-tag {
+  font-size: 0.7rem;
+  padding-block: 0.1rem;
+  padding-inline: 0.45rem;
+  line-height: 1.2;
+}
+
+.workout-pr-tag :deep(.p-tag-icon) {
+  font-size: 0.65rem;
 }
 
 .workout-metrics {
@@ -830,7 +873,18 @@ function errorMessage(error: unknown, fallback: string): string {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
+  overflow: hidden;
+}
+
+.workout-focus :deep(.p-chip) {
+  max-width: 9.5rem;
+}
+
+.workout-focus :deep(.p-chip-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .history-empty-card {

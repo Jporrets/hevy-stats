@@ -627,6 +627,8 @@ export async function retrieveEnrichedWorkouts(
             workoutExercisesTypes: JSON.parse(
                 row.workout_exercise_types || '[]'
             ) as ExerciseType[],
+
+            prNumber: 0,
         }));
     } catch (error) {
         throw new Error(
