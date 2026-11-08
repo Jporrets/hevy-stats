@@ -4,96 +4,41 @@ import { prsUntil, volumeLoadTimePeriod } from '../repositories/strenghtAnalysis
 import { retrieveRawExercises } from '../repositories/retrieves';
 import getDb from '../database/db';
 import { equipmentExerciseStats, equipmentTrainingStats } from '../repositories/equipmentAnalysisRepository';
+import { toSqlDateTime } from '../utils/formatters';
 
-export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
-    const now = new Date();
-    const endDateObj = new Date(now);
-    const startDateObj = new Date(now);
+export async function getDashboardStats(startDateObj: Date, endDateExclusiveObj: Date) {
+    const startDate = toSqlDateTime(startDateObj);
+    const endDate = toSqlDateTime(endDateExclusiveObj);
 
-    const prevEndDateObj = new Date(now);
-    const prevStartDateObj = new Date(now);
+    // Calculate previous period for comparison
+    // If it spans whole calendar month(s), shift by that exact number of calendar months.
+    // Otherwise, shift by the exact millisecond duration.
+    let prevStartDateObj: Date;
+    let prevEndDateObj: Date;
 
-    switch (period) {
-        case 'month': {
-            // Current calendar month from the 1st to now
-            startDateObj.setDate(1);
-            startDateObj.setHours(0, 0, 0, 0);
+    const isCalendarMonthStart = startDateObj.getDate() === 1 && startDateObj.getHours() === 0 && startDateObj.getMinutes() === 0;
+    const isCalendarMonthEnd = endDateExclusiveObj.getDate() === 1 && endDateExclusiveObj.getHours() === 0 && endDateExclusiveObj.getMinutes() === 0;
+    const monthsDiff = (endDateExclusiveObj.getFullYear() - startDateObj.getFullYear()) * 12 + (endDateExclusiveObj.getMonth() - startDateObj.getMonth());
 
-            // Previous: the entire previous calendar month
-            prevEndDateObj.setDate(1);
-            prevEndDateObj.setHours(0, 0, 0, 0);  // = start of current month (exclusive end)
-            prevStartDateObj.setDate(1);
-            prevStartDateObj.setMonth(prevStartDateObj.getMonth() - 1);
-            prevStartDateObj.setHours(0, 0, 0, 0);
-            break;
-        }
-        case '3m': {
-            // Current month + previous 2 full calendar months (start from 1st, N-2 months back)
-            startDateObj.setDate(1);
-            startDateObj.setMonth(startDateObj.getMonth() - 2);
-            startDateObj.setHours(0, 0, 0, 0);
-
-            // Previous: 3 calendar months immediately before
-            prevEndDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setMonth(prevStartDateObj.getMonth() - 3);
-            break;
-        }
-        case '6m': {
-            // Current month + previous 5 full calendar months
-            startDateObj.setDate(1);
-            startDateObj.setMonth(startDateObj.getMonth() - 5);
-            startDateObj.setHours(0, 0, 0, 0);
-
-            // Previous: 6 calendar months immediately before
-            prevEndDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setMonth(prevStartDateObj.getMonth() - 6);
-            break;
-        }
-        case '1y': {
-            // Current month + previous 11 full calendar months
-            startDateObj.setDate(1);
-            startDateObj.setMonth(startDateObj.getMonth() - 11);
-            startDateObj.setHours(0, 0, 0, 0);
-
-            // Previous: 12 calendar months immediately before
-            prevEndDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setTime(startDateObj.getTime());
-            prevStartDateObj.setFullYear(prevStartDateObj.getFullYear() - 1);
-            break;
-        }
+    if (isCalendarMonthStart && isCalendarMonthEnd && monthsDiff > 0) {
+        prevStartDateObj = new Date(startDateObj.getFullYear(), startDateObj.getMonth() - monthsDiff, 1, 0, 0, 0, 0);
+        prevEndDateObj = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), 1, 0, 0, 0, 0);
+    } else {
+        const durationMs = endDateExclusiveObj.getTime() - startDateObj.getTime();
+        prevEndDateObj = new Date(startDateObj.getTime());
+        prevStartDateObj = new Date(startDateObj.getTime() - durationMs);
     }
 
-    const startDate = startDateObj.toISOString().slice(0, 19).replace('T', ' ');
-    const endDate = endDateObj.toISOString().slice(0, 19).replace('T', ' ');
-    const prevStartDate = prevStartDateObj.toISOString().slice(0, 19).replace('T', ' ');
-    const prevEndDate = prevEndDateObj.toISOString().slice(0, 19).replace('T', ' ');
+    const prevStartDate = toSqlDateTime(prevStartDateObj);
+    const prevEndDate = toSqlDateTime(prevEndDateObj);
 
-    let genericData!: Awaited<ReturnType<typeof genericDataForPeriod>>;
-    let intervalStats!: Awaited<ReturnType<typeof workoutIntervalStats>>;
-    let prevGenericData!: Awaited<ReturnType<typeof genericDataForPeriod>>;
-    let heatmapData!: Awaited<ReturnType<typeof routineHourlyDensity>>;
-    let equipmentStats!: Awaited<ReturnType<typeof equipmentTrainingStats>>;
+    // Sequential DB queries (do not use Promise.all per AGENTS.md)
+    const genericData = await genericDataForPeriod(startDate, endDate);
+    const intervalStats = await workoutIntervalStats(startDate, endDate);
+    const prevGenericData = await genericDataForPeriod(prevStartDate, prevEndDate);
+    const heatmapData = await routineHourlyDensity(undefined, startDate, endDate);
 
-    for (const index of [0, 1, 2, 3]) {
-        switch (index) {
-            case 0:
-                genericData = await genericDataForPeriod(startDate, endDate);
-                break;
-            case 1:
-                intervalStats = await workoutIntervalStats(startDate, endDate);
-                break;
-            case 2:
-                prevGenericData = await genericDataForPeriod(prevStartDate, prevEndDate);
-                break;
-            case 3:
-                heatmapData = await routineHourlyDensity(undefined, startDate, endDate);
-                break;
-        }
-    }
-
-    equipmentStats = await equipmentTrainingStats(startDate, endDate);
+    const equipmentStats = await equipmentTrainingStats(startDate, endDate);
     const equipmentStatsWithExercises = [];
     for (const equipmentStat of equipmentStats) {
         equipmentStatsWithExercises.push({
@@ -120,8 +65,8 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
     if (allExerciseIds.length > 0) {
         const prs = await prsUntil(allExerciseIds, endDate);
         prs.sort((a, b) => new Date(b.achieved_at).getTime() - new Date(a.achieved_at).getTime());
-        // filter prs achieved within the period
-        const periodPrs = prs.filter(pr => new Date(pr.achieved_at) >= startDateObj);
+        // Filter PRs achieved within the period
+        const periodPrs = prs.filter(pr => pr.achieved_at >= startDate && pr.achieved_at < endDate);
 
         recentPRs = periodPrs.slice(0, 5).map(pr => {
             const ex = allExercises.find((e: any) => e.id === pr.exercise_id);
@@ -131,43 +76,51 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
                 exerciseType: ex?.exerciseType,
                 type: pr.pr_type,
                 value: pr.pr_type === 'weight' ? `${pr.pr_value} kg` : (pr.pr_type === 'volume' ? `${pr.pr_value} kg` : `${pr.pr_value} reps`),
-                date: new Date(pr.achieved_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
+                date: new Date(pr.achieved_at.replace(' ', 'T')).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
             };
         });
     }
 
-    // Trend chart: daily buckets for 'month', monthly buckets for multi-month periods
-    const trendData = [];
-    if (period === 'month') {
-        // Daily from 1st of month to today
-        let currentStart = startDateObj.getTime();
-        const endTime = endDateObj.getTime();
-        while (currentStart < endTime) {
-            const currentEnd = Math.min(currentStart + 24 * 60 * 60 * 1000, endTime);
-            const bucketStartStr = new Date(currentStart).toISOString().slice(0, 19).replace('T', ' ');
-            const bucketEndStr = new Date(currentEnd).toISOString().slice(0, 19).replace('T', ' ');
-            const vol = await volumeLoadTimePeriod(bucketStartStr, bucketEndStr, true);
-            const label = new Date(currentStart).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-            trendData.push({ label, value: vol });
-            currentStart = currentEnd;
+    // Trend chart: daily buckets if diffDays <= 35, otherwise monthly buckets
+    const diffDays = Math.round((endDateExclusiveObj.getTime() - startDateObj.getTime()) / (1000 * 60 * 60 * 24));
+    const trendData: { label: string; value: number }[] = [];
+
+    if (diffDays <= 35) {
+        const dailyBuckets = await volumeLoadTimePeriod(startDate, endDate, true, 'day');
+        const volumeByPeriod = new Map<string, number>();
+        for (const bucket of dailyBuckets) {
+            volumeByPeriod.set(bucket.period, bucket.volume);
+        }
+
+        const iter = new Date(startDateObj);
+        while (iter < endDateExclusiveObj) {
+            const year = iter.getFullYear();
+            const month = String(iter.getMonth() + 1).padStart(2, '0');
+            const day = String(iter.getDate()).padStart(2, '0');
+            const periodKey = `${year}-${month}-${day}`;
+            const label = iter.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+            const value = volumeByPeriod.get(periodKey) || 0;
+            trendData.push({ label, value });
+            iter.setDate(iter.getDate() + 1);
         }
     } else {
-        // Monthly buckets — iterate calendar months from startDateObj to endDateObj
-        const iterDate = new Date(startDateObj);
-        while (iterDate < endDateObj) {
-            const bucketStart = new Date(iterDate);
-            iterDate.setMonth(iterDate.getMonth() + 1);
-            // For the last bucket, cap at endDateObj (current partial month)
-            const bucketEnd = iterDate > endDateObj ? new Date(endDateObj) : new Date(iterDate);
+        const monthlyBuckets = await volumeLoadTimePeriod(startDate, endDate, true, 'month');
+        const volumeByPeriod = new Map<string, number>();
+        for (const bucket of monthlyBuckets) {
+            volumeByPeriod.set(bucket.period, bucket.volume);
+        }
 
-            const bucketStartStr = bucketStart.toISOString().slice(0, 19).replace('T', ' ');
-            const bucketEndStr = bucketEnd.toISOString().slice(0, 19).replace('T', ' ');
-            const vol = await volumeLoadTimePeriod(bucketStartStr, bucketEndStr, true);
-
-            const monthLabel = bucketStart.toLocaleDateString('it-IT', { month: 'long' });
+        const iter = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), 1, 0, 0, 0, 0);
+        while (iter < endDateExclusiveObj) {
+            const year = iter.getFullYear();
+            const month = String(iter.getMonth() + 1).padStart(2, '0');
+            const periodKey = `${year}-${month}`;
+            const monthLabel = iter.toLocaleDateString('it-IT', { month: 'long' });
             const capitalizedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
-            const label = `${capitalizedMonth} '${bucketStart.toLocaleDateString('it-IT', { year: '2-digit' })}`;
-            trendData.push({ label, value: vol });
+            const label = `${capitalizedMonth} '${iter.toLocaleDateString('it-IT', { year: '2-digit' })}`;
+            const value = volumeByPeriod.get(periodKey) || 0;
+            trendData.push({ label, value });
+            iter.setMonth(iter.getMonth() + 1);
         }
     }
 
@@ -176,6 +129,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
         if (previous === 0) return current > 0 ? '+100%' : '0%';
         const diff = current - previous;
         const perc = (diff / previous) * 100;
+        if (Math.abs(perc) < 0.05) return '0%';
         return `${perc > 0 ? '+' : ''}${perc.toFixed(1)}%`;
     };
 
@@ -184,14 +138,19 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
     const prevAvgRpe = prevGenericData?.average_rpe || 0;
     const currentAvgRpe = genericData?.average_rpe || 0;
 
+    const currentAvgDuration = totalWorkouts > 0 ? (genericData?.total_training_seconds || 0) / totalWorkouts : 0;
+    const prevAvgDuration = prevTotalWorkouts > 0 ? (prevGenericData?.total_training_seconds || 0) / prevTotalWorkouts : 0;
+
     const volumeTrend = calculateTrend(currentVolume, prevVolume);
     const workoutsTrend = totalWorkouts - prevTotalWorkouts;
-    const rpeTrend = (currentAvgRpe - prevAvgRpe).toFixed(1);
+    const durationTrend = calculateTrend(currentAvgDuration, prevAvgDuration);
+    const rpeDiff = currentAvgRpe - prevAvgRpe;
+    const rpeTrend = Math.abs(rpeDiff) < 0.05 ? '0.0' : rpeDiff.toFixed(1);
 
     return {
         totalVolumeLoad: currentVolume,
         totalWorkouts,
-        avgDurationSeconds: totalWorkouts > 0 ? (genericData?.total_training_seconds || 0) / totalWorkouts : 0,
+        avgDurationSeconds: currentAvgDuration,
         averageRpe: currentAvgRpe,
         totalSets: genericData?.total_sets || 0,
         avgSetsPerExercise: genericData?.average_sets_per_exercise || 0,
@@ -203,6 +162,7 @@ export async function getDashboardStats(period: 'month' | '3m' | '6m' | '1y') {
         trends: {
             volume: volumeTrend,
             workouts: workoutsTrend > 0 ? `+${workoutsTrend}` : `${workoutsTrend}`,
+            duration: durationTrend,
             rpe: Number(rpeTrend) > 0 ? `+${rpeTrend}` : rpeTrend
         }
     };

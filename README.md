@@ -21,6 +21,8 @@ Uses prime Vue for components
 
 ## NEW TODO
 
+- [ ] update agents.md
+
 - [ ] Handle chart resolution
 
 - [x] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
@@ -44,6 +46,10 @@ Uses prime Vue for components
 - [x] Volume charts should converge in Home.vue, Routines.vue
 
 - [ ] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
+
+- [ ] Centralize countwarmups
+
+- [ ] dashboardService has sql, move
 
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
 

@@ -597,3 +597,37 @@ export async function retrieveRoutineTitles(): Promise<string[]> {
         throw new Error('Error in retrieveRoutineTitles function' + error);
     }
 }
+
+/**
+ * Retrieves all unique calendar months that contain at least one recorded workout session.
+ *
+ * Each month is formatted as a sortable `YYYY-MM` string (for example, `"2026-11"`).
+ * The query orders records in descending chronological order (`ORDER BY year_month DESC`)
+ * so that the latest recorded workout month appears first in the returned array, allowing
+ * consumers such as dashboards or analytics filters to display and default to the most recent month.
+ *
+ * Workouts with missing (`NULL`) start times are safely excluded from the aggregation.
+ *
+ * @returns A promise that resolves to an array of unique year-month strings (`YYYY-MM`)
+ * in descending chronological order. Returns an empty array if no workouts exist in the database.
+ * @throws {Error} If the database query execution fails.
+ */
+export async function retrieveWorkoutMonths(): Promise<string[]> {
+    const db = await getDb();
+
+    const query = `
+        SELECT DISTINCT strftime('%Y-%m', start_time) AS year_month
+        FROM workouts
+        WHERE start_time IS NOT NULL
+        ORDER BY year_month DESC;
+    `;
+
+    try {
+        const res: { year_month: string }[] = await db.select(query);
+        return res.map(row => row.year_month);
+    } catch (error) {
+        throw new Error('Error in retrieveWorkoutMonths function: ' + error);
+    }
+}
+
+

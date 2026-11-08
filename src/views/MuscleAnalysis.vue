@@ -230,7 +230,7 @@ import {
   Tag,
   Toolbar,
 } from 'primevue';
-import { formatKg, formatNumber } from '../utils/formatters';
+import { formatKg, formatNumber, toSqlDateTime } from '../utils/formatters';
 
 // types
 
@@ -505,17 +505,6 @@ function createDateRange(days: number): Date[] {
   start.setDate(start.getDate() - (days - 1));
 
   return [start, end];
-}
-
-function toSqlDateTime(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const seconds = String(date.getSeconds()).padStart(2, '0');
-
-  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 </script>
 
