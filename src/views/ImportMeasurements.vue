@@ -17,6 +17,9 @@
       <template #title>Seleziona il file delle misurazioni</template>
       <template #subtitle>Sono supportati i CSV di Hevy con data, peso, percentuale di grasso e circonferenze.</template>
       <template #content><div class="space-y-5">
+        <Message severity="warn" :closable="false">
+          Il file CSV deve essere esportato dall'app Hevy con la lingua impostata in <strong>italiano</strong> (necessario per il formato delle date).
+        </Message>
         <Button label="Scegli file CSV" icon="pi pi-file-plus" severity="info" size="large" class="w-full" @click="selectFile" />
         <Divider />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -111,7 +114,7 @@ async function selectFile() {
     currentStep.value = 'review';
   } catch (error) {
     console.error('Errore durante la lettura del CSV delle misurazioni:', error);
-    showCustomToast('File non valido', 'Controlla che il CSV delle misurazioni sia nel formato esportato da Hevy.', 'danger');
+    showCustomToast('File non valido', 'Controlla che il CSV sia valido e che sia stato esportato da Hevy in lingua italiana.', 'danger');
   }
 }
 

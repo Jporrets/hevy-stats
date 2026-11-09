@@ -5,11 +5,11 @@ Uses prime Vue for components
 
 ## Before merge
 
-- [ ] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
+- [x] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
 
 - [ ] In cases of negative weighs, how are prs managed?
 
-- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
+- [x] Avvisa utnte che il csv di esporto deve essere in italiano.
 
 - [ ] Chart in measurements has inconsistent timesteps. what to do?
 
@@ -22,6 +22,8 @@ Uses prime Vue for components
 ## NEW TODO
 
 - [ ] update agents.md
+
+- [ ] Generally, audit charts
 
 - [ ] Handle chart resolution
 

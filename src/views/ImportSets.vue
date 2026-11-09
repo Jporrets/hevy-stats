@@ -18,6 +18,10 @@
             <template #subtitle>Il file viene elaborato localmente e non lascia il tuo dispositivo.</template>
             <template #content>
                 <div class="space-y-6">
+                    <Message severity="warn" :closable="false">
+                        Il file CSV deve essere esportato dall'app Hevy con la lingua impostata in
+                        <strong>italiano</strong>.
+                    </Message>
                     <div class="flex items-start gap-4">
                         <i class="pi pi-cloud-upload text-xl"></i>
                         <span>Seleziona il CSV esportato dall'app Hevy.</span>
@@ -233,7 +237,9 @@
                             </Column>
                             <Column header="Tipo">
                                 <template #body="{ data }">
-                                    <Tag v-if="getMappedExerciseType(data)" :value="formatExerciseType(getMappedExerciseType(data)!)" severity="secondary" />
+                                    <Tag v-if="getMappedExerciseType(data)"
+                                        :value="formatExerciseType(getMappedExerciseType(data)!)"
+                                        severity="secondary" />
                                 </template>
                             </Column>
                             <Column header="Modalità">
@@ -394,7 +400,7 @@ async function selectFile() {
         csvFileStats.value = res.fileStats;
     } catch (error) {
         console.error('Error reading CSV file:', error);
-        showCustomToast('Errore durante la lettura del file CSV', '', 'danger');
+        showCustomToast('Errore durante la lettura del file CSV', 'Verifica che il file sia valido e che l\'esportazione da Hevy sia in lingua italiana.', 'danger');
         return;
     }
 
