@@ -13,7 +13,7 @@ Uses prime Vue for components
 
 - [ ] Chart in measurements has inconsistent timesteps. what to do?
 
-- [ ] dB 004_def_exer should be alphabetically ordered
+- [x] dB 004_def_exer should be alphabetically ordered
 
 - [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
