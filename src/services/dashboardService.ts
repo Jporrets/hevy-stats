@@ -81,46 +81,37 @@ export async function getDashboardStats(startDateObj: Date, endDateExclusiveObj:
         });
     }
 
-    // Trend chart: daily buckets if diffDays <= 35, otherwise monthly buckets
-    const diffDays = Math.round((endDateExclusiveObj.getTime() - startDateObj.getTime()) / (1000 * 60 * 60 * 24));
+    // Trend chart: always the last 12 months of available data
+    // Find the latest workout date to anchor the 12-month window
+    const latestWorkoutRes = await db.select(
+        `SELECT MAX(start_time) as latest_time FROM workouts WHERE start_time IS NOT NULL`
+    );
+    const latestTime = (latestWorkoutRes as any)[0]?.latest_time;
+
     const trendData: { label: string; value: number }[] = [];
+    if (latestTime) {
+        const latestDate = new Date(latestTime.replace(' ', 'T'));
+        const endYear = latestDate.getFullYear();
+        const endMonth = latestDate.getMonth() + 1; // 1-12
 
-    if (diffDays <= 35) {
-        const dailyBuckets = await volumeLoadTimePeriod(startDate, endDate, true, 'day');
-        const volumeByPeriod = new Map<string, number>();
-        for (const bucket of dailyBuckets) {
-            volumeByPeriod.set(bucket.period, bucket.volume);
-        }
+        // Loop sequentially through each of the 12 months (oldest to newest)
+        for (let i = 11; i >= 0; i--) {
+            const mStart = new Date(endYear, endMonth - 1 - i, 1, 0, 0, 0, 0);
+            const mEnd = new Date(endYear, endMonth - i, 1, 0, 0, 0, 0);
 
-        const iter = new Date(startDateObj);
-        while (iter < endDateExclusiveObj) {
-            const year = iter.getFullYear();
-            const month = String(iter.getMonth() + 1).padStart(2, '0');
-            const day = String(iter.getDate()).padStart(2, '0');
-            const periodKey = `${year}-${month}-${day}`;
-            const label = iter.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-            const value = volumeByPeriod.get(periodKey) || 0;
-            trendData.push({ label, value });
-            iter.setDate(iter.getDate() + 1);
-        }
-    } else {
-        const monthlyBuckets = await volumeLoadTimePeriod(startDate, endDate, true, 'month');
-        const volumeByPeriod = new Map<string, number>();
-        for (const bucket of monthlyBuckets) {
-            volumeByPeriod.set(bucket.period, bucket.volume);
-        }
+            const mStartSql = toSqlDateTime(mStart);
+            const mEndSql = toSqlDateTime(mEnd);
 
-        const iter = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), 1, 0, 0, 0, 0);
-        while (iter < endDateExclusiveObj) {
-            const year = iter.getFullYear();
-            const month = String(iter.getMonth() + 1).padStart(2, '0');
-            const periodKey = `${year}-${month}`;
-            const monthLabel = iter.toLocaleDateString('it-IT', { month: 'long' });
+            const volume = await volumeLoadTimePeriod(mStartSql, mEndSql, true);
+
+            const monthLabel = mStart.toLocaleDateString('it-IT', { month: 'short' });
             const capitalizedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
-            const label = `${capitalizedMonth} '${iter.toLocaleDateString('it-IT', { year: '2-digit' })}`;
-            const value = volumeByPeriod.get(periodKey) || 0;
-            trendData.push({ label, value });
-            iter.setMonth(iter.getMonth() + 1);
+            const yearSuffix = `'${mStart.toLocaleDateString('it-IT', { year: '2-digit' })}`;
+
+            trendData.push({
+                label: `${capitalizedMonth} ${yearSuffix}`,
+                value: volume
+            });
         }
     }
 

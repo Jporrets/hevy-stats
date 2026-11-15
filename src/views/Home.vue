@@ -10,17 +10,9 @@
 
       <div class="flex items-center flex-wrap gap-3">
         <!-- Preselected months dropdown -->
-        <Select
-          v-model="selectedMonth"
-          :options="monthOptions"
-          option-label="label"
-          option-value="value"
-          placeholder="Seleziona mese"
-          class="w-full sm:w-56"
-          show-clear
-          aria-label="Seleziona mese"
-          @change="onMonthSelect"
-        >
+        <Select v-model="selectedMonth" :options="monthOptions" option-label="label" option-value="value"
+          placeholder="Seleziona mese" class="w-full sm:w-56" show-clear aria-label="Seleziona mese"
+          @change="onMonthSelect">
           <template #value="slotProps">
             <div v-if="slotProps.value" class="flex items-center gap-2">
               <i class="pi pi-calendar text-xs text-muted-color"></i>
@@ -37,18 +29,9 @@
         </Select>
 
         <!-- Custom Date Range DatePicker -->
-        <DatePicker
-          v-model="dateRange"
-          selection-mode="range"
-          date-format="dd/mm/yy"
-          :manual-input="false"
-          show-icon
-          icon-display="input"
-          placeholder="Intervallo date"
-          class="w-full sm:w-64"
-          aria-label="Filtra per intervallo di date"
-          @update:model-value="onDateRangeChange()"
-        />
+        <DatePicker v-model="dateRange" selection-mode="range" date-format="dd/mm/yy" :manual-input="false" show-icon
+          icon-display="input" placeholder="Intervallo date" class="w-full sm:w-64"
+          aria-label="Filtra per intervallo di date" @update:model-value="onDateRangeChange()" />
       </div>
     </div>
 
@@ -89,8 +72,13 @@
 
     <!-- Volume Trend Chart -->
     <Card>
-      <template #title>Andamento volume</template>
-      <template #subtitle>Volume totale sollevato nel tempo</template>
+      <template #title>
+        <div class="flex items-center justify-between gap-3">
+          <span>Andamento volume</span>
+          <Tag value="Ultimi 12 mesi" severity="secondary" class="text-xs font-normal" />
+        </div>
+      </template>
+      <template #subtitle>Volume mensile sollevato nell'ultimo anno</template>
       <template #content>
         <TrendLineChart :trendData="trendData" />
       </template>
@@ -100,7 +88,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Recent PRs -->
       <Card>
-        <template #title>Ultimi Record Personali</template>
+        <template #title>Record Personali</template>
         <template #subtitle>Miglioramenti nel periodo selezionato</template>
         <template #content>
           <ul class="divide-y divide-slate-700/40">
@@ -117,7 +105,8 @@
                 <div>
                   <div class="flex items-center gap-2">
                     <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
-                    <Tag v-if="pr.exerciseType" :value="formatExerciseType(pr.exerciseType)" severity="secondary" class="text-xs" />
+                    <Tag v-if="pr.exerciseType" :value="formatExerciseType(pr.exerciseType)" severity="secondary"
+                      class="text-xs" />
                   </div>
                   <p class="text-xs text-slate-400 mt-0.5">{{ pr.date }}</p>
                 </div>

@@ -526,16 +526,9 @@ export async function prsForWorkout(workoutId: number) {
     }
 }
 
-export type VolumeGranularity = 'day' | 'month';
-
-export interface VolumePeriodBucket {
-    period: string;
-    volume: number;
-}
-
 /**
  * Calculates the total volume load performed across all exercises within a
- * time period, optionally grouped by day (`YYYY-MM-DD`) or month (`YYYY-MM`).
+ * time period.
  *
  * Volume calculation follows the shared rules:
  * - Weighted exercises: `weight_kg * reps`
@@ -545,65 +538,16 @@ export interface VolumePeriodBucket {
  * @param start_date Inclusive lower bound of the workout start time in `YYYY-MM-DD HH:mm:ss` format.
  * @param end_date Exclusive upper bound of the workout start time in `YYYY-MM-DD HH:mm:ss` format.
  * @param countWarmups Whether warm-up sets should be included. Defaults to `true`.
- * @param groupBy Optional grouping granularity: `'day'` groups by date (`YYYY-MM-DD`), `'month'` groups by year-month (`YYYY-MM`).
- * @returns If `groupBy` is provided, an array of `{ period: string; volume: number }` sorted chronologically.
- * Otherwise, the numeric total volume load for the specified period (or `0` if no qualifying sets exist).
+ * @returns The numeric total volume load for the specified period (or `0` if no qualifying sets exist).
  * @throws {Error} If the database query execution fails.
  */
 export async function volumeLoadTimePeriod(
     start_date: string,
     end_date: string,
-    countWarmups?: boolean,
-): Promise<number>;
-
-export async function volumeLoadTimePeriod(
-    start_date: string,
-    end_date: string,
-    countWarmups: boolean | undefined,
-    groupBy: VolumeGranularity,
-): Promise<VolumePeriodBucket[]>;
-
-export async function volumeLoadTimePeriod(
-    start_date: string,
-    end_date: string,
     countWarmups: boolean = true,
-    groupBy?: VolumeGranularity,
-): Promise<number | VolumePeriodBucket[]> {
+): Promise<number> {
     const db = await getDb();
     const warmupSql = warmupFilter(countWarmups);
-
-    if (groupBy) {
-        const timeFormat = groupBy === 'day' ? '%Y-%m-%d' : '%Y-%m';
-        const query = `
-            SELECT
-                strftime('${timeFormat}', w.start_time) AS period,
-                COALESCE(
-                    SUM(
-                        ${volumeLoadCase()}
-                    ),
-                    0
-                ) AS volume
-            FROM sets s
-            JOIN workout_exercises we
-                ON s.workout_exercise_id = we.id
-            JOIN workouts w
-                ON we.workout_id = w.id
-            JOIN exercises e
-                ON we.exercise_id = e.id
-            WHERE w.start_time >= $1
-            AND w.start_time < $2
-            ${warmupSql}
-            GROUP BY period
-            ORDER BY period ASC;
-        `;
-
-        try {
-            const res = await db.select<VolumePeriodBucket[]>(query, [start_date, end_date]);
-            return res;
-        } catch (error) {
-            throw new Error('Error in volumeLoadTimePeriod func: ' + error);
-        }
-    }
 
     const query = `
         SELECT COALESCE(

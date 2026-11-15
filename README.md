@@ -23,13 +23,15 @@ Uses prime Vue for components
 
 - [ ] Test measurements.vue with massive random dataset with more than just weight.
 
-- [ ] big fix home.vue chart (aggregato sett?)
+- [x] big fix home.vue chart (aggregato sett?)
 
 ## NEW TODO
 
 - [ ] warn user that measurements have to be kg, cms, and km.
 
 - [ ] update agents.md
+
+- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart.
 
 - [ ] Generally, audit charts
 

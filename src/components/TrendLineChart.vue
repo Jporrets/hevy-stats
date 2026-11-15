@@ -23,10 +23,38 @@ const props = defineProps<{
   trendData: { label: string; value: number }[]
 }>();
 
+/**
+ * Checks whether a given label (e.g. "Nov '26") matches the current calendar month.
+ */
+function isLabelCurrentMonth(label: string): boolean {
+  if (!label) return false;
+  const now = new Date();
+  const currentMonthShort = now.toLocaleDateString('it-IT', { month: 'short' });
+  const currentYear2Digit = `'${now.toLocaleDateString('it-IT', { year: '2-digit' })}`;
+  return (
+    label.toLowerCase().startsWith(currentMonthShort.toLowerCase()) &&
+    label.endsWith(currentYear2Digit)
+  );
+}
+
 const option = computed(() => {
   const data = props.trendData?.length ? props.trendData : [
     { label: '', value: 0 }
   ];
+
+  const inProgressIndex = data.findIndex(d => isLabelCurrentMonth(d.label));
+  const hasInProgress = inProgressIndex > 0;
+
+  // Split into:
+  // 1) Solid series: points up to (inProgressIndex - 1)
+  // 2) Dashed bridging segment: from (inProgressIndex - 1) to inProgressIndex
+  const solidData = hasInProgress
+    ? data.map((d, idx) => (idx < inProgressIndex ? d.value : '-'))
+    : data.map(d => d.value);
+
+  const dashedData = hasInProgress
+    ? data.map((d, idx) => (idx >= inProgressIndex - 1 ? d.value : '-'))
+    : [];
 
   return {
     tooltip: {
@@ -36,7 +64,12 @@ const option = computed(() => {
       textStyle: { color: '#f8fafc', fontSize: 12 },
       formatter: (params: any) => {
         const p = params[0];
-        return `${p.name}<br><strong>${(p.value / 1000).toFixed(1)}k kg</strong>`;
+        const item = data[p.dataIndex];
+        const isCurrent = isLabelCurrentMonth(item?.label);
+        const inProgressTag = isCurrent
+          ? ' <span class="text-xs text-amber-400 font-normal">(in corso)</span>'
+          : '';
+        return `${p.name}${inProgressTag}<br><strong>${(item.value / 1000).toFixed(1)}k kg</strong>`;
       }
     },
     grid: { top: 20, left: 50, right: 20, bottom: 24 },
@@ -56,28 +89,52 @@ const option = computed(() => {
       splitLine: { lineStyle: { color: '#1e293b', type: 'solid' } },
       axisLine: { show: false },
     },
-    series: [{
-      data: data.map(d => d.value),
-      type: 'line',
-      smooth: 0.4,
-      symbol: 'circle',
-      symbolSize: 6,
-      itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#1e293b' },
-      lineStyle: { width: 2.5, color: '#3b82f6' },
-      areaStyle: {
-        color: {
-          type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [
-            { offset: 0, color: 'rgba(59,130,246,0.25)' },
-            { offset: 1, color: 'rgba(59,130,246,0)' }
-          ]
+    series: [
+      {
+        name: 'Volume',
+        data: solidData,
+        type: 'line',
+        smooth: 0.4,
+        symbol: 'circle',
+        symbolSize: 6,
+        itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#1e293b' },
+        lineStyle: { width: 2.5, color: '#3b82f6', type: 'solid' },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(59,130,246,0.25)' },
+              { offset: 1, color: 'rgba(59,130,246,0)' }
+            ]
+          }
         }
-      }
-    }]
+      },
+      ...(hasInProgress ? [{
+        name: 'Volume in corso',
+        data: dashedData,
+        type: 'line',
+        smooth: 0.4,
+        symbol: 'circle',
+        symbolSize: (_val: unknown, params: any) => params.dataIndex === inProgressIndex ? 7 : 0,
+        itemStyle: { color: '#38bdf8', borderWidth: 2, borderColor: '#1e293b' },
+        lineStyle: { width: 2.5, color: '#38bdf8', type: 'dashed' as const },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(56,189,248,0.15)' },
+              { offset: 1, color: 'rgba(56,189,248,0)' }
+            ]
+          }
+        }
+      }] : [])
+    ]
   };
 });
 </script>
 
 <style scoped>
-.chart { height: 260px; }
+.chart {
+  height: 260px;
+}
 </style>
