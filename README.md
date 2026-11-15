@@ -7,11 +7,11 @@ Uses prime Vue for components
 
 - [x] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
 
-- [ ] In cases of negative weighs, how are prs managed?
+- [ ] In cases of negative weighs, how are prs managed? -- not expected in current setup: weight_reps, reps_only, and bodyweight exercises do not expect negative weights. This goes for volume as well, which prevents it with max() func.
 
 - [x] Avvisa utnte che il csv di esporto deve essere in italiano.
 
-- [ ] Chart in measurements has inconsistent timesteps. what to do?
+- [x] Chart in measurements has inconsistent timesteps. what to do?
 
 - [x] dB 004_def_exer should be alphabetically ordered
 
@@ -19,7 +19,15 @@ Uses prime Vue for components
 
 - [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
 
+- [ ] why can weights be negative? inspect readmes
+
+- [ ] Test measurements.vue with massive random dataset with more than just weight.
+
+- [ ] big fix home.vue chart (aggregato sett?)
+
 ## NEW TODO
+
+- [ ] warn user that measurements have to be kg, cms, and km.
 
 - [ ] update agents.md
 
