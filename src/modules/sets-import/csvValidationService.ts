@@ -27,7 +27,7 @@ const parsedCsvSchema = z.object({
   supersetId: z.string().optional(),
   exerciseNotes: z.string().optional(),
 
-  weightKg: z.number().optional(),
+  weightKg: z.number().nonnegative().optional(),
   reps: z.number().int().optional(),
   distanceKm: z.number().optional(),
   durationSeconds: z.number().int().optional(),

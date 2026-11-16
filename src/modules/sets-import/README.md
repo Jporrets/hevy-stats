@@ -67,7 +67,8 @@ No delimiter, encoding, streaming mode, or dynamic typing is configured. Papa Pa
 | `set_index`                                    | `number`              | Required finite number, then integer `>= 0`.                               |
 | `set_type`                                     | string union          | Exactly `normal`, `warmup`, `dropset`, `failure`, or `other`.              |
 | `description`, `superset_id`, `exercise_notes` | `string \| undefined` | Empty/whitespace-only cells become `undefined`.                            |
-| `weight_kg`, `distance_km`, `rpe`              | `number \| undefined` | Empty becomes `undefined`; finite numbers are retained.                    |
+| `weight_kg`                                    | `number \| undefined` | Empty becomes `undefined`; finite non-negative number (`>= 0`).            |
+| `distance_km`, `rpe`                           | `number \| undefined` | Empty becomes `undefined`; finite numbers are retained.                    |
 | `reps`, `duration_seconds`                     | `number \| undefined` | Same conversion, then Zod requires integers.                               |
 
 `optionalNumber()` currently turns a non-empty, non-numeric optional cell into `undefined`, rather than reporting an error. Thus malformed optional measurements can become database `NULL`. `requiredNumber()` does throw for invalid `set_index`.

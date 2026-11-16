@@ -41,7 +41,7 @@ This separation avoids duplicating exercise metadata on every imported set, supp
 | `exercise_muscles`  | Many-to-many exercise-to-muscle mapping.                                       | One row per exercise/muscle pair; role is `primary` or `secondary`.                                 |
 | `workouts`          | One completed training session.                                                | `end_time >= start_time`.                                                                           |
 | `workout_exercises` | One ordered occurrence of an exercise inside a workout.                        | Unique position within each workout.                                                                |
-| `sets`              | One performed set and its measurements.                                        | Unique set index within an exercise occurrence; valid measurement profile required.                 |
+| `sets`              | One performed set and its measurements.                                        | Unique set index within an exercise occurrence; valid measurement profile required; measurements cannot be negative (`>= 0`). |
 | `body_measurements` | Dated bodyweight, body-fat, and circumference history.                         | Unique date; source is `manual` or `import`; values cannot be negative.                             |
 
 ### Reference catalogue

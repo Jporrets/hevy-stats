@@ -7,7 +7,7 @@ Uses prime Vue for components
 
 - [x] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
 
-- [ ] In cases of negative weighs, how are prs managed? -- not expected in current setup: weight_reps, reps_only, and bodyweight exercises do not expect negative weights. This goes for volume as well, which prevents it with max() func.
+- [x] In cases of negative weighs, how are prs managed? -- not expected in current setup: weight_reps, reps_only, and bodyweight exercises do not expect negative weights. This goes for volume as well, which prevents it with max() func.
 
 - [x] Avvisa utnte che il csv di esporto deve essere in italiano.
 
@@ -19,7 +19,7 @@ Uses prime Vue for components
 
 - [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
 
-- [ ] why can weights be negative? inspect readmes
+- [x] why can weights be negative? inspect readmes | no point: no trace of possible non positive weights, should check thru a new csv by trying to export a negative weight, see what happens (every type of exercises). Should update both 001_init and zod validation. At any rate 0 should be allowed!!. | Updated 001_init and validation to only allow nonnegative numbers. - no point in keeping negatives (also 0 is not expected, but allowed anyways).
 
 - [ ] Test measurements.vue with massive random dataset with more than just weight.
 

@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
     CHECK (distance_km IS NULL OR distance_km >= 0),
     CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
     CHECK (rpe IS NULL OR rpe BETWEEN 0 AND 10),
+    CHECK (weight_kg IS NULL OR weight_kg >= 0),
 
     -- Enforce valid set measurement combinations.
     --
