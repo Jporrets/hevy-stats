@@ -1,22 +1,24 @@
 <template>
-  <Card>
+  <Card class="overview-kpi-card">
     <template #content>
-      <div class="flex flex-col gap-3">
-    <div class="flex justify-between items-start mb-2">
-      <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">{{ title }}</span>
-      <i :class="[iconClass, 'text-blue-500 opacity-80 text-lg']"></i>
-    </div>
-    <div class="mt-2">
-      <div class="text-2xl font-bold text-white flex items-baseline gap-1">
-        {{ value }}
-        <span v-if="unit" class="text-sm font-medium text-slate-400">{{ unit }}</span>
-      </div>
-    </div>
-    <div class="flex items-center gap-1 text-xs">
-      <i :class="trendIcon" :style="{ color: trendColor }"></i>
-      <span :style="{ color: trendColor }" class="font-medium">{{ trendValue }}</span>
-      <span class="text-slate-500 ml-1">{{ trendLabel }}</span>
-      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between items-center">
+          <span class="text-[0.7rem] font-semibold tracking-wider text-slate-400 uppercase">{{ title }}</span>
+          <div class="flex h-7 w-7 items-center justify-center rounded-md bg-emphasis text-primary text-xs shrink-0">
+            <i :class="iconClass"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-xl font-bold text-white flex items-baseline gap-1 tabular-nums">
+            {{ value }}
+            <span v-if="unit" class="text-xs font-medium text-slate-400">{{ unit }}</span>
+          </div>
+        </div>
+        <div v-if="trendValue && trendValue !== '-'" class="flex items-center gap-1 text-[0.7rem]">
+          <i :class="trendIcon" :style="{ color: trendColor }"></i>
+          <span :style="{ color: trendColor }" class="font-medium tabular-nums">{{ trendValue }}</span>
+          <span class="text-slate-400 truncate ml-0.5">{{ trendLabel }}</span>
+        </div>
       </div>
     </template>
   </Card>
@@ -48,3 +50,9 @@ const trendColor = computed(() => {
   return '#94a3b8'; // slate-400
 });
 </script>
+
+<style scoped>
+.overview-kpi-card :deep(.p-card-body) {
+  padding: 0.65rem 0.85rem;
+}
+</style>

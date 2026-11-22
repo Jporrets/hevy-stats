@@ -39,15 +39,11 @@
               class="w-full" @update:model-value="onDateRangeChanged()" />
           </div>
 
-          <Button label="Aggiorna analisi" icon="pi pi-chart-bar" :loading="analysisLoading"
+          <Button label="Aggiorna analisi" icon="pi pi-refresh" :loading="analysisLoading"
             :disabled="selectedMuscleId == null || !selectedPeriod" @click="loadAnalysis" />
         </div>
       </template>
     </Card>
-
-    <Message v-if="pageError" severity="error" :closable="false">
-      {{ pageError }}
-    </Message>
 
     <template v-if="pageLoading">
       <section class="summary-grid" aria-label="Caricamento riepilogo">
@@ -63,16 +59,8 @@
     </Message>
 
     <template v-else>
-      <Message v-if="analysisError" severity="error" :closable="false">
-        <div class="message-actions">
-          <span>{{ analysisError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="loadAnalysis" />
-        </div>
-      </Message>
-
       <section v-if="analysisLoading && !currentMetrics" class="summary-grid" aria-label="Caricamento analisi">
-        <Skeleton v-for="index in 4" :key="index" height="8.5rem" />
+        <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
       </section>
 
       <template v-else-if="currentMetrics">
@@ -80,110 +68,119 @@
           Nessun dato di allenamento per {{ selectedMuscleName }} nel periodo selezionato.
         </Message>
 
-        <section class="summary-grid" aria-label="Riepilogo muscolare">
-          <Card class="metric-card">
-            <template #content>
-              <div class="metric-card-content">
-                <span class="metric-icon"><i class="pi pi-chart-line" /></span>
-                <div>
-                  <p class="metric-label">Volume attribuito</p>
-                  <strong>
-                    {{ formatKg(currentMetrics.volumeLoad) }}
-                  </strong>
-                  <small>
-                    {{ formatKg(weeklyMetrics.volumeLoad) }} / settimana
-                  </small>
-                </div>
-              </div>
-            </template>
-          </Card>
+        <template v-else>
+          <section aria-labelledby="muscle-overview-heading" class="overview-section">
+            <div class="overview-header">
+              <h2 id="muscle-overview-heading" class="overview-title">Riepilogo muscolare</h2>
+              <span class="text-xs text-muted-color">{{ periodLabel }}</span>
+            </div>
 
-          <Card class="metric-card">
-            <template #content>
-              <div class="metric-card-content">
-                <span class="metric-icon"><i class="pi pi-percentage" /></span>
-                <div>
-                  <p class="metric-label">Serie ponderate</p>
-                  <strong>
-                    {{ formatNumber(currentMetrics.weightedSets) }}
-                  </strong>
-                  <small>
-                    {{ formatNumber(weeklyMetrics.weightedSets) }} / settimana
-                  </small>
-                </div>
-              </div>
-            </template>
-          </Card>
+            <div class="summary-grid">
+              <Card class="metric-card">
+                <template #content>
+                  <div class="metric-card-content">
+                    <span class="metric-icon"><i class="pi pi-chart-line" /></span>
+                    <div class="min-w-0">
+                      <p class="metric-label">Volume attribuito</p>
+                      <strong>
+                        {{ formatKg(currentMetrics.volumeLoad) }}
+                      </strong>
+                      <small>
+                        {{ formatKg(weeklyMetrics.volumeLoad) }} / sett.
+                      </small>
+                    </div>
+                  </div>
+                </template>
+              </Card>
 
-          <Card class="metric-card">
-            <template #content>
-              <div class="metric-card-content">
-                <span class="metric-icon"><i class="pi pi-list-check" /></span>
-                <div>
-                  <p class="metric-label">Serie coinvolte</p>
-                  <strong>{{ formatNumber(currentMetrics.rawSets, 0) }}</strong>
-                  <small>
-                    {{ formatNumber(weeklyMetrics.rawSets) }} / settimana
-                  </small>
-                </div>
-              </div>
-            </template>
-          </Card>
+              <Card class="metric-card">
+                <template #content>
+                  <div class="metric-card-content">
+                    <span class="metric-icon"><i class="pi pi-percentage" /></span>
+                    <div class="min-w-0">
+                      <p class="metric-label">Serie ponderate</p>
+                      <strong>
+                        {{ formatNumber(currentMetrics.weightedSets) }}
+                      </strong>
+                      <small>
+                        {{ formatNumber(weeklyMetrics.weightedSets) }} / sett.
+                      </small>
+                    </div>
+                  </div>
+                </template>
+              </Card>
 
-          <Card class="metric-card">
-            <template #content>
-              <div class="metric-card-content">
-                <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
-                <div>
-                  <p class="metric-label">Allenamenti diretti</p>
-                  <strong>{{ formatNumber(currentMetrics.directWorkouts, 0) }}</strong>
-                  <small>
-                    {{ formatNumber(weeklyMetrics.directWorkouts, 2) }} / settimana
-                  </small>
-                </div>
-              </div>
-            </template>
-          </Card>
-        </section>
+              <Card class="metric-card">
+                <template #content>
+                  <div class="metric-card-content">
+                    <span class="metric-icon"><i class="pi pi-list-check" /></span>
+                    <div class="min-w-0">
+                      <p class="metric-label">Serie coinvolte</p>
+                      <strong>{{ formatNumber(currentMetrics.rawSets, 0) }}</strong>
+                      <small>
+                        {{ formatNumber(weeklyMetrics.rawSets) }} / sett.
+                      </small>
+                    </div>
+                  </div>
+                </template>
+              </Card>
 
-        <Message v-if="currentMetrics.rawSets > 0 && currentMetrics.volumeLoad === 0" severity="secondary"
-          icon="pi pi-info-circle" :closable="false">
-          Il muscolo è stato coinvolto, ma nel periodo non risultano serie con un
-          volume calcolabile tramite peso × ripetizioni o peso corporeo × ripetizioni.
-        </Message>
+              <Card class="metric-card">
+                <template #content>
+                  <div class="metric-card-content">
+                    <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
+                    <div class="min-w-0">
+                      <p class="metric-label">Allenamenti diretti</p>
+                      <strong>{{ formatNumber(currentMetrics.directWorkouts, 0) }}</strong>
+                      <small>
+                        {{ formatNumber(weeklyMetrics.directWorkouts, 2) }} / sett.
+                      </small>
+                    </div>
+                  </div>
+                </template>
+              </Card>
+            </div>
+          </section>
 
-        <section class="charts-grid" aria-label="Grafici muscolari">
-          <MuscleWeeklyRateChart :metrics="weeklyMetrics" :has-data="hasTrainingData" :theme="chartTheme" />
+          <Message v-if="currentMetrics.rawSets > 0 && currentMetrics.volumeLoad === 0" severity="secondary"
+            icon="pi pi-info-circle" :closable="false">
+            Il muscolo è stato coinvolto, ma nel periodo non risultano serie con un
+            volume calcolabile tramite peso × ripetizioni o peso corporeo × ripetizioni.
+          </Message>
 
-          <MuscleSetCompositionChart :raw-sets="currentMetrics.rawSets" :weighted-sets="currentMetrics.weightedSets"
-            :theme="chartTheme" />
+          <section class="charts-grid" aria-label="Grafici muscolari">
+            <MuscleWeeklyRateChart :metrics="weeklyMetrics" :has-data="hasTrainingData" :theme="chartTheme" />
 
-          <MusclePeriodComparisonChart class="comparison-card" :current="currentMetrics" :previous="previousMetrics"
-            :previous-period-label="previousPeriodLabel" :theme="chartTheme" />
-        </section>
+            <MuscleSetCompositionChart :raw-sets="currentMetrics.rawSets" :weighted-sets="currentMetrics.weightedSets"
+              :theme="chartTheme" />
 
-        <EquipmentTrainingChart :stats="equipmentStats" />
+            <MusclePeriodComparisonChart class="comparison-card" :current="currentMetrics" :previous="previousMetrics"
+              :previous-period-label="previousPeriodLabel" :theme="chartTheme" />
+          </section>
 
-        <Panel v-model:collapsed="notesCollapsed" header="Come leggere i dati" toggleable>
-          <div class="analysis-notes">
-            <p>
-              Il volume e le serie sono attribuiti al muscolo con peso <strong>1×</strong>
-              quando è primario e <strong>0,5×</strong> quando è secondario.
-            </p>
-            <p>
-              Gli allenamenti diretti contano soltanto le sessioni in cui il muscolo è
-              indicato come primario e l’esercizio contiene almeno una serie.
-            </p>
-            <p>
-              Per gli esercizi a corpo libero, il volume usa il peso corporeo registrato
-              più vicino e precedente all’allenamento.
-            </p>
-            <p>
-              La variazione percentuale confronta sempre il periodo selezionato con quello
-              immediatamente precedente e della stessa durata.
-            </p>
-          </div>
-        </Panel>
+          <EquipmentTrainingChart :stats="equipmentStats" />
+
+          <Panel v-model:collapsed="notesCollapsed" header="Come leggere i dati" toggleable>
+            <div class="analysis-notes">
+              <p>
+                Il volume e le serie sono attribuiti al muscolo con peso <strong>1×</strong>
+                quando è primario e <strong>0,5×</strong> quando è secondario.
+              </p>
+              <p>
+                Gli allenamenti diretti contano soltanto le sessioni in cui il muscolo è
+                indicato come primario e l’esercizio contiene almeno una serie.
+              </p>
+              <p>
+                Per gli esercizi a corpo libero, il volume usa il peso corporeo registrato
+                più vicino e precedente all’allenamento.
+              </p>
+              <p>
+                La variazione percentuale confronta sempre il periodo selezionato con quello
+                immediatamente precedente e della stessa durata.
+              </p>
+            </div>
+          </Panel>
+        </template>
       </template>
     </template>
   </main>
@@ -221,7 +218,8 @@ import {
   Tag,
   Toolbar,
 } from 'primevue';
-import { formatKg, formatNumber } from '../utils/formatters';
+import { formatKg, formatNumber, toSqlDateTime } from '../utils/formatters';
+import useAppToast from '../services/toastService';
 
 // types
 
@@ -257,8 +255,7 @@ const chartTheme = ref<string>();
 
 const pageLoading = ref(true);
 const analysisLoading = ref(false);
-const pageError = ref<string | null>(null);
-const analysisError = ref<string | null>(null);
+const { showCustomToast } = useAppToast();
 
 const currentMetrics = ref<MuscleMetrics | null>(null);
 const previousMetrics = ref<MuscleMetrics | null>(null);
@@ -358,7 +355,6 @@ onMounted(async () => {
     : undefined;
 
   pageLoading.value = true;
-  pageError.value = null;
 
   try {
     muscles.value = await retrieveMuscles();
@@ -368,9 +364,8 @@ onMounted(async () => {
       await loadAnalysis();
     }
   } catch (error) {
-    pageError.value = error instanceof Error
-      ? error.message
-      : 'Impossibile caricare i muscoli.';
+    console.error('Error loading muscles:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare i muscoli.', 'error');
   } finally {
     pageLoading.value = false;
   }
@@ -386,7 +381,6 @@ async function loadAnalysis(): Promise<void> {
 
   const request = ++analysisRequest;
   analysisLoading.value = true;
-  analysisError.value = null;
   currentMetrics.value = null;
   previousMetrics.value = null;
   equipmentStats.value = [];
@@ -413,10 +407,9 @@ async function loadAnalysis(): Promise<void> {
     previousMetrics.value = previous;
     await loadEquipmentStats(period, muscleId, request);
   } catch (error) {
+    console.error('Error loading muscle analysis:', error);
     if (request === analysisRequest) {
-      analysisError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile caricare l’analisi muscolare.';
+      showCustomToast('Errore di caricamento', 'Impossibile caricare l’analisi muscolare.', 'error');
     }
   } finally {
     if (request === analysisRequest) {
@@ -497,17 +490,6 @@ function createDateRange(days: number): Date[] {
 
   return [start, end];
 }
-
-function toSqlDateTime(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const seconds = String(date.getSeconds()).padStart(2, '0');
-
-  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-}
 </script>
 
 <style scoped>
@@ -548,51 +530,76 @@ function toSqlDateTime(date: Date): string {
   font-weight: 600;
 }
 
+.overview-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.overview-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-text-muted-color);
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .metric-card {
   min-width: 0;
 }
 
+.metric-card :deep(.p-card-body) {
+  padding: 0.65rem 0.85rem;
+}
+
 .metric-card-content {
-  min-height: 5.4rem;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.75rem;
 }
 
 .metric-icon {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 50%;
+  border-radius: var(--p-border-radius-md);
+  background: var(--p-content-hover-background);
   color: var(--p-primary-color);
+  font-size: 0.95rem;
 }
 
 .metric-label {
   color: var(--p-text-muted-color);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .metric-card strong {
   display: block;
-  margin-top: 0.15rem;
-  font-size: 1.35rem;
+  margin-top: 0.1rem;
+  font-size: 1.15rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
 .metric-card small {
   display: block;
-  margin-top: 0.3rem;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
   color: var(--p-text-muted-color);
   font-variant-numeric: tabular-nums;
 }

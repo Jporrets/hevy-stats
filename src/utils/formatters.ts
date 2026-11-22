@@ -1,5 +1,5 @@
 // This file is responsible for format functions.
-import { EquipmentType } from "../types/dbTypes";
+import { EquipmentType, ExerciseType } from "../types/dbTypes";
 
 export function formatKg(value: number | null | undefined) {
     if (value == null) return '—';
@@ -40,32 +40,63 @@ export function formatDurationFromSeconds(value: number | null | undefined): str
     return `${hours} h ${minutes} min`;
 }
 
+export function formatDistance(distanceKm: number | null | undefined): string {
+    if (distanceKm == null || !Number.isFinite(distanceKm)) return '—';
+    if (distanceKm < 1) {
+        return `${Math.round(distanceKm * 1000)} m`;
+    }
+    return `${new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(distanceKm)} km`;
+}
+
 export function formatEquipment(equipment: EquipmentType): string {
     switch (equipment) {
-        case 'Barbell':
+        case 'barbell':
             return 'Bilanciere';
-        case 'Bodyweight':
-            return 'Corpo libero';
-        case 'Cable':
+        case 'none':
+            return 'Nessuno';
+        case 'cable':
             return 'Cavi';
-        case 'Dumbbell':
+        case 'dumbbell':
             return 'Manubri';
-        case 'Gymnastics':
-            return 'Ginnastica';
-        case 'Kettlebell':
+        case 'kettlebell':
             return 'Kettlebell';
-        case 'Machine':
+        case 'machine':
             return 'Macchina';
-        case 'Other':
+        case 'other':
             return 'Altro';
-        case 'Plate':
+        case 'plate':
             return 'Disco';
-        case 'Resistance Band':
+        case 'resistance_band':
             return 'Elastico';
-        case 'Suspension':
+        case 'suspension':
             return 'Sospensione';
         default:
             return equipment;
+    }
+} // Note: if ever changing this, update ALL_EQUIPMENT_TYPES in ImportSets.vue
+
+export function formatExerciseType(exerciseType: ExerciseType): string {
+    switch (exerciseType) {
+        case 'weight_reps':
+            return 'Peso e Ripetizioni';
+        case 'bodyweight_reps':
+            return 'Corpo libero e Ripetizioni';
+        case 'bodyweight_assisted_reps':
+            return 'Corpo libero assistito';
+        case 'distance_duration':
+            return 'Distanza e Durata';
+        case 'duration':
+            return 'Durata';
+        case 'reps_only':
+            return 'Solo Ripetizioni';
+        case 'short_distance_weight':
+            return 'Distanza breve e Peso';
+        case 'steps_duration':
+            return 'Passi e Durata';
+        case 'floors_duration':
+            return 'Piani e Durata';
+        default:
+            return exerciseType;
     }
 }
 
@@ -116,3 +147,15 @@ export function formatDuration(start: string, end: string): string {
 
     return `${hours} h ${minutes} min`;
 } // 2 h 30 m
+
+export function toSqlDateTime(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+

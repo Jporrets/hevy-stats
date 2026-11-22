@@ -1,6 +1,7 @@
 // This repository is responsible for retrieving generic data from the dB
 // Generic data includes: ...
 import getDb from "../database/db"
+import { volumeLoadCase } from "./sql";
 
 
 /**
@@ -13,7 +14,7 @@ import getDb from "../database/db"
  * The returned statistics include:
  * - Total training duration in seconds.
  * - Total number of recorded sets.
- * - Total volume load, calculated as `weight_kg * reps`.
+ * - Total volume load, using the shared weighted and full-bodyweight rules.
  * - Average recorded RPE.
  * - Total number of exercise occurrences.
  * - Average number of sets per exercise occurrence.
@@ -64,7 +65,10 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
                 s.weight_kg,
                 s.reps,
                 s.rpe,
+                s.distance_km,
                 e.equipment,
+                e.exercise_type,
+                e.hundred_percent_bodyweight_exercise,
                 fw.start_time
             FROM sets AS s
             JOIN period_exercises AS pe
@@ -96,29 +100,7 @@ export async function genericDataForPeriod(start_date: string, end_date: string)
             COALESCE(
                 (
                     SELECT SUM(
-                        CASE
-                            -- Standard weighted volume
-                            WHEN weight_kg IS NOT NULL THEN
-                                weight_kg * reps
-
-                            -- Bodyweight volume
-                            WHEN equipment = 'Bodyweight'
-                                AND reps IS NOT NULL THEN
-                                COALESCE(
-                                    (
-                                        SELECT bm.weight_kg
-                                        FROM body_measurements bm
-                                        WHERE bm.weight_kg IS NOT NULL
-                                        AND bm.date <= period_sets.start_time
-                                        ORDER BY bm.date DESC
-                                        LIMIT 1
-                                    ),
-                                    0
-                                ) * reps
-
-                            ELSE
-                                0
-                        END
+                        ${volumeLoadCase({ exercise: '', set: '', workoutTime: 'period_sets.start_time' })}
                     )
                     FROM period_sets
                 ),

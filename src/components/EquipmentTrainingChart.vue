@@ -61,6 +61,11 @@
 
       <DataTable :value="selectedStat.exercises" data-key="exercise_id" striped-rows>
         <Column field="exercise_name" header="Esercizio" />
+        <Column header="Tipo" style="min-width: 11rem">
+          <template #body="{ data }">
+            <Tag v-if="data.exercise_type" :value="formatExerciseType(data.exercise_type)" severity="secondary" />
+          </template>
+        </Column>
         <Column header="Serie" style="width: 6rem">
           <template #body="{ data }">{{ formatNumber(data.total_sets, 0) }}</template>
         </Column>
@@ -81,8 +86,8 @@ import { PieChart } from 'echarts/charts';
 import { LegendComponent, TooltipComponent } from 'echarts/components';
 import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { Button, Card, Column, DataTable, Drawer } from 'primevue';
-import { formatEquipment, formatNumber, formatVolume } from '../utils/formatters';
+import { Button, Card, Column, DataTable, Drawer, Tag } from 'primevue';
+import { formatEquipment, formatExerciseType, formatNumber, formatVolume } from '../utils/formatters';
 import type { EquipmentExerciseStat, EquipmentTrainingStat } from '../repositories/equipmentAnalysisRepository';
 
 use([CanvasRenderer, PieChart, LegendComponent, TooltipComponent]);

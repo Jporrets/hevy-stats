@@ -3,29 +3,47 @@ npm run tauri android dev
 
 Uses prime Vue for components
 
+## Before merge
+
+- [x] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
+
+- [x] In cases of negative weighs, how are prs managed? -- not expected in current setup: weight_reps, reps_only, and bodyweight exercises do not expect negative weights. This goes for volume as well, which prevents it with max() func.
+
+- [x] Avvisa utnte che il csv di esporto deve essere in italiano.
+
+- [x] Chart in measurements has inconsistent timesteps. what to do?
+
+- [x] dB 004_def_exer should be alphabetically ordered
+
+- [x] Check equipment field in exercises. What is equipment_category? Do we use Cables?
+
+- [x] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
+
+- [x] why can weights be negative? inspect readmes | no point: no trace of possible non positive weights, should check thru a new csv by trying to export a negative weight, see what happens (every type of exercises). Should update both 001_init and zod validation. At any rate 0 should be allowed!!. | Updated 001_init and validation to only allow nonnegative numbers. - no point in keeping negatives (also 0 is not expected, but allowed anyways).
+
+- [x] Test measurements.vue with massive random dataset with more than just weight.
+
+- [x] big fix home.vue chart (aggregato sett?)
+
 ## NEW TODO
 
-- [ ] Properly update dB based on extracted schema. ~/Projects/temp/hackedExercises.csv is the reference working file. At the end, it should be checked: usure wether it was parsed correctly from ~/Projects/temp/temp/output.js and it this output.js contains every instance of exercise and if it's correct. Original source file is ~/Projects/temp/temp/decompiled.js
+- [ ] warn user that measurements have to be kg, cms, and km.
 
-- [x] Body measurements input.
+- [ ] Improve viz of data other than weight and bodyfat in Measurements.vue
 
-- [x] dB README
+- [ ] update agents.md
 
-- [x] Handling of bodyweight exercises.
+- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart.
 
-- [x] Better sql indexing based off of funcs
-
-- [x] PRsystem needs a function to calc prs, e1rm are not the same.
-
-- [x] stats on equipment type
+- [ ] Generally, audit charts
 
 - [ ] Handle chart resolution
 
-- [ ] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
+- [x] Estrai dalle view cose che dovrebbero essere components per renderle più modificabili: e.x. Nel Drawer di History.vue, la sezione con i set di un esercizio dovrebbe essere un component
 
-- [ ] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
+- [x] Implementa bene nelle view i PR, se una serie è un pr, workout devono far vedere i pr ecc
 
-- [ ] Avvisa utnte che il csv di esporto deve essere in italiano.
+- [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
 
 - [ ] Should clear vars after csv insertion to keep light.
 
@@ -41,7 +59,33 @@ Uses prime Vue for components
 
 - [x] Volume charts should converge in Home.vue, Routines.vue
 
+- [ ] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
+
+- [ ] Centralize countwarmups
+
+- [ ] dashboardService has sql, move
+
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
+
+- [x] correctly handle the display of supersets and that in the UI. --done for history.vue (thru the reference component)
+
+- [ ] What muscles am I training the most? Chart showing muscles trained most in dashboard.
+
+- [ ] handle cases where fields of somethings are not present: eg no thumbnail for exercise
+
+- [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this.
+
+- [x] UPDATE UI SHOWING "SERIE" NEW TYPES
+
+- [ ] resolve strenghtAnalysisRepository comments.
+
+- [ ] Should warn the user that "short_distance_weight" is not handled correctly by the export csv: there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
+
+- [x] Centralize volume calc as sql function.
+
+## Known import issues:
+
+- When importing an italian csv the application itself translates two exercises that are different in english with the same italian translation. This practically obfuscates the exercise: there is no way of knowing beforehand if the exercise was one or the other, since the only field to validate that is the actual name, which the csv returns in italian. Possible solution: use an english csv import. Possible solution2: make the two exercises one effectively for the application, it would cause user distress only if he was performing those two exercises and cared about the separation of the two. Note: study wether the two solutions may coexist. ----- The current solution is: an exercise_aliases table that handles multiple possible aliases, while retaining alias uniqueness; current and historical aliases are stored for compatibility.
 
 ## NOTES
 
@@ -67,6 +111,18 @@ Allowed measurement profiles:
 - Distance only (e.g. Walk)
 - Distance + Duration (e.g. Running, Cycling)
 
+Allowed equipment categories (lowercase strings in DB and frontend):
+- `barbell`
+- `dumbbell`
+- `kettlebell`
+- `machine`
+- `none` (pure bodyweight / no apparatus)
+- `other`
+- `plate`
+- `resistance_band`
+- `suspension`
+- `cable` (cable machines; custom addition, note singular form `cable` rather than `cables`)
+
 The following invariants are enforced:
 
 - At least one measurement must be present.
@@ -74,11 +130,14 @@ The following invariants are enforced:
 - Weight cannot be combined with distance or duration.
 - Reps cannot be combined with distance or duration.
 
-Still to implement:
+Volume is computed only for meaningful kilogram-repetition profiles:
 
-Therefore, a solution could be: we compute volume as normal if we have (weight, reps). If the exercise has bodyweight equipment, then reps \* bodyweight at time. Other kinds dont count towards volume computation. // IMPLEMENTED
+- `weight_reps`: `weight_kg × reps` when weight is recorded.
+- Flagged `bodyweight_reps` and `reps_only`: bodyweight at the workout time × reps.
+- `bodyweight_assisted_reps`: `(bodyweight at the workout time − assistance_kg) × reps`, never below zero.
+- All other exercise types contribute zero to volume.
 
-In the case of prs, it gets a bit more complicated: we count volume and weight prs for (weight, reps) combos. we count reps prs for bodyweight (dont matter if if you gain or lose weight) and general work that dont have weight or is in bodyweight exercise type (equipment = bodyweight). Currently, no options for duration or distance prs.
+Personal records are driven by the catalogue `exercise_type`, not by whether a historical set happened to have a weight. `weight_reps` produces weight and single-set-volume PRs; `bodyweight_reps` and `reps_only` produce repetition PRs. Duration and distance exercise types do not have PR metrics.
 
 ## TODO OLD
 

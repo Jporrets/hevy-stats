@@ -77,10 +77,8 @@ export async function mapCsvExercises(csvData: ParsedCsvSet[]) {
 
   for (const result of mappingResults) {
     if (result.id) {
-      console.log(result.title, result.id, "MAPPED");
       resolvedMap[result.title] = result.id;
     } else {
-      console.warn(result.title, "UNMAPPED");
       unmappedTitles.push(result.title);
     }
   }

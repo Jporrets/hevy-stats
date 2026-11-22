@@ -5,14 +5,38 @@
     <div class="flex items-center justify-between flex-wrap gap-4">
       <div>
         <h2 class="text-2xl font-semibold text-white tracking-tight">Panoramica</h2>
-        <p class="text-sm text-slate-400 mt-0.5">Statistiche aggregate del periodo selezionato</p>
+        <p class="text-sm text-slate-400 mt-0.5">{{ periodSubtitle }}</p>
       </div>
-      <SelectButton v-model="selectedPeriod" :options="periods" option-label="label" option-value="value"
-        :allow-empty="false" aria-label="Periodo della dashboard" />
+
+      <div class="flex items-center flex-wrap gap-3">
+        <!-- Preselected months dropdown -->
+        <Select v-model="selectedMonth" :options="monthOptions" option-label="label" option-value="value"
+          placeholder="Seleziona mese" class="w-full sm:w-56" show-clear aria-label="Seleziona mese"
+          @change="onMonthSelect">
+          <template #value="slotProps">
+            <div v-if="slotProps.value" class="flex items-center gap-2">
+              <i class="pi pi-calendar text-xs text-muted-color"></i>
+              <span>{{ getMonthLabel(slotProps.value) }}</span>
+            </div>
+            <span v-else class="text-muted-color">{{ slotProps.placeholder }}</span>
+          </template>
+          <template #option="slotProps">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-calendar text-xs text-muted-color"></i>
+              <span>{{ slotProps.option.label }}</span>
+            </div>
+          </template>
+        </Select>
+
+        <!-- Custom Date Range DatePicker -->
+        <DatePicker v-model="dateRange" selection-mode="range" date-format="dd/mm/yy" :manual-input="false" show-icon
+          icon-display="input" placeholder="Intervallo date" class="w-full sm:w-64"
+          aria-label="Filtra per intervallo di date" @update:model-value="onDateRangeChange()" />
+      </div>
     </div>
 
     <!-- KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <OverviewCard title="Volume Totale" :value="formatVolume(data.totalVolumeLoad)" unit="kg"
         iconClass="pi pi-chart-bar"
         :trendDirection="trends.volume.startsWith('+') ? 'up' : trends.volume === '0%' ? 'neutral' : 'down'"
@@ -21,23 +45,25 @@
         :trendDirection="Number(trends.workouts) > 0 ? 'up' : Number(trends.workouts) === 0 ? 'neutral' : 'down'"
         :trendValue="trends.workouts" trendLabel="vs periodo prec." />
       <OverviewCard title="Durata Media" :value="formatDurationSeconds(data.avgDurationSeconds)" unit="min"
-        iconClass="pi pi-clock" trendDirection="neutral" trendValue="—" trendLabel="stabile" />
+        iconClass="pi pi-clock"
+        :trendDirection="trends.duration.startsWith('+') ? 'up' : trends.duration === '0%' ? 'neutral' : 'down'"
+        :trendValue="trends.duration" trendLabel="vs periodo prec." />
       <OverviewCard title="RPE Medio" :value="data.averageRpe.toFixed(1)" unit="/ 10" iconClass="pi pi-bolt"
         :trendDirection="Number(trends.rpe) > 0 ? 'up' : Number(trends.rpe) === 0 ? 'neutral' : 'down'"
         :trendValue="trends.rpe" trendLabel="vs periodo prec." />
     </div>
 
     <!-- Secondary KPIs row -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Card v-for="metric in secondaryMetrics" :key="metric.label">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Card v-for="metric in secondaryMetrics" :key="metric.label" class="secondary-kpi-card">
         <template #content>
-          <div class="flex items-center gap-4">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emphasis text-muted-color">
-              <i :class="metric.icon" class="text-sm"></i>
+          <div class="flex items-center gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emphasis text-primary text-xs">
+              <i :class="metric.icon"></i>
             </div>
-            <div>
+            <div class="min-w-0">
               <p class="text-xs text-muted-color">{{ metric.label }}</p>
-              <p class="text-xl font-bold mt-1">{{ metric.value }}</p>
+              <p class="text-base font-semibold text-white tabular-nums mt-0.5">{{ metric.value }}</p>
             </div>
           </div>
         </template>
@@ -46,8 +72,13 @@
 
     <!-- Volume Trend Chart -->
     <Card>
-      <template #title>Andamento volume</template>
-      <template #subtitle>Volume totale sollevato nel tempo</template>
+      <template #title>
+        <div class="flex items-center justify-between gap-3">
+          <span>Andamento volume</span>
+          <Tag value="Ultimi 12 mesi" severity="secondary" class="text-xs font-normal" />
+        </div>
+      </template>
+      <template #subtitle>Volume mensile sollevato nell'ultimo anno</template>
       <template #content>
         <TrendLineChart :trendData="trendData" />
       </template>
@@ -57,7 +88,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Recent PRs -->
       <Card>
-        <template #title>Ultimi Record Personali</template>
+        <template #title>Record Personali</template>
         <template #subtitle>Miglioramenti nel periodo selezionato</template>
         <template #content>
           <ul class="divide-y divide-slate-700/40">
@@ -72,8 +103,12 @@
                   {{ pr.type === 'weight' ? 'W' : pr.type === 'volume' ? 'V' : 'R' }}
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
-                  <p class="text-xs text-slate-400">{{ pr.date }}</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-medium text-white leading-tight">{{ pr.exercise }}</p>
+                    <Tag v-if="pr.exerciseType" :value="formatExerciseType(pr.exerciseType)" severity="secondary"
+                      class="text-xs" />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">{{ pr.date }}</p>
                 </div>
               </div>
               <div class="text-right">
@@ -98,23 +133,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import OverviewCard from '../components/OverviewCard.vue';
 import TrendLineChart from '../components/TrendLineChart.vue';
 import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
 import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 import { getDashboardStats } from '../services/dashboardService';
-import { Card, SelectButton } from 'primevue';
-import { formatDurationSeconds, formatNumber, formatVolume } from '../utils/formatters';
+import { retrieveWorkoutMonths } from '../repositories/retrieves';
+import { Card, DatePicker, Select, Tag } from 'primevue';
+import { formatDurationSeconds, formatExerciseType, formatNumber, formatVolume } from '../utils/formatters';
+import useAppToast from '../services/toastService';
 
-// --- vars ---
-const periods = [
-  { label: 'Questo Mese', value: 'month' },
-  { label: '3M', value: '3m' },
-  { label: '6M', value: '6m' },
-  { label: '1A', value: '1y' },
-];
-const selectedPeriod = ref<'month' | '3m' | '6m' | '1y'>('3m');
+// types
+interface MonthOption {
+  label: string;
+  value: string; // "YYYY-MM"
+}
+
+type DashboardStats = Awaited<ReturnType<typeof getDashboardStats>>;
+type RecentPr = DashboardStats['recentPRs'][number];
+
+// vars
+const monthOptions = ref<MonthOption[]>([]);
+const selectedMonth = ref<string | null>(null);
+const dateRange = ref<(Date | null)[] | null>(null);
 
 const data = ref({
   totalVolumeLoad: 0,
@@ -125,8 +167,6 @@ const data = ref({
   avgSetsPerExercise: 0,
   avgDaysBetween: 0,
 });
-type DashboardStats = Awaited<ReturnType<typeof getDashboardStats>>;
-type RecentPr = DashboardStats['recentPRs'][number];
 const recentPRs = ref<RecentPr[]>([]);
 const trendData = ref<{ label: string, value: number }[]>([]);
 const heatmapData = ref<{ day_of_week: number, time_period: number, workout_count: number }[]>([]);
@@ -134,15 +174,47 @@ const equipmentStats = ref<DashboardStats['equipmentStats']>([]);
 const trends = ref({
   volume: '0%',
   workouts: '0',
+  duration: '0%',
   rpe: '0.0'
 });
 const loading = ref(true);
+const { showCustomToast } = useAppToast();
 
-// --- funcs ---
+// computed
+const periodSubtitle = computed(() => {
+  if (!dateRange.value || !dateRange.value[0] || !dateRange.value[1]) {
+    return 'Statistiche aggregate del periodo selezionato';
+  }
+  if (selectedMonth.value) {
+    return `Statistiche per ${getMonthLabel(selectedMonth.value)}`;
+  }
+  const startStr = dateRange.value[0].toLocaleDateString('it-IT');
+  const endStr = dateRange.value[1].toLocaleDateString('it-IT');
+  return `Statistiche dal ${startStr} al ${endStr}`;
+});
+
+const secondaryMetrics = computed(() => [
+  { label: 'Serie totali', value: formatNumber(data.value.totalSets, 0), icon: 'pi pi-list' },
+  { label: 'Serie / esercizio', value: formatNumber(data.value.avgSetsPerExercise), icon: 'pi pi-sliders-v' },
+  { label: 'Frequenza media', value: `ogni ${formatNumber(data.value.avgDaysBetween, 1)} gg`, icon: 'pi pi-calendar-plus' },
+]);
+
+// refresh scripts
 async function loadData() {
+  if (!dateRange.value || !dateRange.value[0] || !dateRange.value[1]) {
+    return;
+  }
+
+  const start = new Date(dateRange.value[0]);
+  start.setHours(0, 0, 0, 0);
+
+  const endExclusive = new Date(dateRange.value[1]);
+  endExclusive.setHours(0, 0, 0, 0);
+  endExclusive.setDate(endExclusive.getDate() + 1);
+
   loading.value = true;
   try {
-    const stats = await getDashboardStats(selectedPeriod.value);
+    const stats = await getDashboardStats(start, endExclusive);
     data.value = {
       totalVolumeLoad: stats.totalVolumeLoad,
       totalWorkouts: stats.totalWorkouts,
@@ -159,23 +231,111 @@ async function loadData() {
     trends.value = stats.trends;
   } catch (error) {
     console.error("Error loading dashboard stats:", error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare le statistiche della dashboard.', 'error');
   } finally {
     loading.value = false;
   }
 }
 
-const secondaryMetrics = computed(() => [
-  { label: 'Serie totali', value: formatNumber(data.value.totalSets, 0), icon: 'pi pi-list' },
-  { label: 'Serie / esercizio', value: formatNumber(data.value.avgSetsPerExercise), icon: 'pi pi-sliders-v' },
-  { label: 'Frequenza media', value: `ogni ${formatNumber(data.value.avgDaysBetween, 1)} gg`, icon: 'pi pi-calendar-plus' },
-]);
+// page control scripts
+function formatMonthLabel(yearMonth: string): string {
+  const [yearStr, monthStr] = yearMonth.split('-');
+  const year = parseInt(yearStr, 10);
+  const month = parseInt(monthStr, 10);
+  const date = new Date(year, month - 1, 1);
+  const rawLabel = date.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  return rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
+}
 
-// --- onMounted ---
-onMounted(() => {
-  loadData();
-});
+function getMonthLabel(yearMonth: string): string {
+  const found = monthOptions.value.find((opt) => opt.value === yearMonth);
+  return found ? found.label : formatMonthLabel(yearMonth);
+}
 
-watch(selectedPeriod, () => {
-  loadData();
+function getMonthDateBounds(yearMonth: string): [Date, Date] {
+  const [yearStr, monthStr] = yearMonth.split('-');
+  const year = parseInt(yearStr, 10);
+  const month = parseInt(monthStr, 10);
+  const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+  const endDate = new Date(year, month, 0, 0, 0, 0, 0);
+  return [startDate, endDate];
+}
+
+function isSameCalendarMonth(start: Date, end: Date): string | null {
+  if (
+    start.getFullYear() === end.getFullYear() &&
+    start.getMonth() === end.getMonth() &&
+    start.getDate() === 1
+  ) {
+    const lastDayOfMonth = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+    if (end.getDate() === lastDayOfMonth) {
+      const year = start.getFullYear();
+      const month = String(start.getMonth() + 1).padStart(2, '0');
+      return `${year}-${month}`;
+    }
+  }
+  return null;
+}
+
+function onMonthSelect(): void {
+  if (selectedMonth.value) {
+    dateRange.value = getMonthDateBounds(selectedMonth.value);
+    void loadData();
+  }
+}
+
+function onDateRangeChange(): void {
+  const dates = dateRange.value;
+  if (!dates || (!dates[0] && !dates[1])) {
+    const defaultYearMonth = monthOptions.value[0]?.value;
+    if (defaultYearMonth) {
+      selectedMonth.value = defaultYearMonth;
+      dateRange.value = getMonthDateBounds(defaultYearMonth);
+      void loadData();
+    }
+    return;
+  }
+
+  if (!dates[0] || !dates[1]) {
+    return; // Range selection still in progress
+  }
+
+  const start = dates[0];
+  const end = dates[1];
+  selectedMonth.value = isSameCalendarMonth(start, end);
+
+  void loadData();
+}
+
+// lifecycle
+onMounted(async () => {
+  try {
+    const recordedMonths = await retrieveWorkoutMonths();
+    const now = new Date();
+    const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const allMonths = recordedMonths.includes(currentYearMonth)
+      ? recordedMonths
+      : [currentYearMonth, ...recordedMonths];
+
+    monthOptions.value = allMonths.map((yearMonth) => ({
+      label: formatMonthLabel(yearMonth),
+      value: yearMonth,
+    }));
+
+    const defaultYearMonth = allMonths[0] ?? currentYearMonth;
+    selectedMonth.value = defaultYearMonth;
+    dateRange.value = getMonthDateBounds(defaultYearMonth);
+
+    await loadData();
+  } catch (error) {
+    console.error("Error initializing dashboard:", error);
+    showCustomToast('Errore di caricamento', 'Impossibile inizializzare la dashboard.', 'error');
+  }
 });
 </script>
+
+<style scoped>
+.secondary-kpi-card :deep(.p-card-body) {
+  padding: 0.55rem 0.85rem;
+}
+</style>

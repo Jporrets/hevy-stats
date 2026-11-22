@@ -1,5 +1,6 @@
 import getDb from '../database/db';
-import { EquipmentType } from '../types/dbTypes';
+import { EquipmentType, ExerciseType } from '../types/dbTypes';
+import { RESOLVED_ALIASES_CTE, exerciseDisplayName, volumeLoadCase } from './sql';
 
 export interface EquipmentTrainingStat {
     equipment: EquipmentType;
@@ -11,6 +12,7 @@ export interface EquipmentTrainingStat {
 export interface EquipmentExerciseStat {
     exercise_id: number;
     exercise_name: string;
+    exercise_type: ExerciseType;
     total_sets: number;
     workout_count: number;
     volume_load: number;
@@ -26,13 +28,7 @@ export interface EquipmentExerciseStat {
  * For each equipment category, the returned statistics include:
  * - the total number of performed sets;
  * - the number of distinct exercises performed; and
- * - the total volume load, calculated as weight (kg) × repetitions.
- *
- * For weighted sets, the set's recorded weight is used. For bodyweight sets
- * without a recorded weight, the most recent body measurement available at or
- * before the workout start time is used as the bodyweight. Sets for which
- * neither a usable weight nor repetitions are available contribute zero to
- * the volume load.
+ * - the total volume load using the shared volume rules.
  *
  * Results are ordered by total sets in descending order, followed by
  * equipment name alphabetically using case-insensitive collation.
@@ -90,19 +86,7 @@ export async function equipmentTrainingStats(
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT e.id) AS exercise_count,
             ROUND(COALESCE(SUM(
-                CASE
-                    WHEN s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    WHEN e.equipment = 'Bodyweight' AND s.reps IS NOT NULL THEN
-                        COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) * s.reps
-                    ELSE 0
-                END
+                ${volumeLoadCase()}
             ), 0), 2) AS volume_load
         FROM workouts AS w
         JOIN workout_exercises AS we ON we.workout_id = w.id
@@ -124,15 +108,10 @@ export async function equipmentTrainingStats(
  *
  * The result is grouped by exercise and includes:
  * - the exercise identifier;
- * - the display name, preferring a non-empty user alias over the canonical name;
+ * - the display name, preferring the current alias over the canonical name;
  * - the total number of performed sets;
  * - the number of distinct workouts containing the exercise; and
- * - the total volume load, calculated as weight (kg) × repetitions.
- *
- * For weighted sets, the recorded weight is used. For bodyweight sets without
- * a recorded weight, the most recent body measurement available at or before
- * the workout start time is used as the bodyweight. Sets without usable weight
- * or repetitions contribute zero to the volume load.
+ * - the total volume load using the shared volume rules.
  *
  * Results are ordered by total sets in descending order, then by exercise name
  * alphabetically using case-insensitive collation.
@@ -179,35 +158,27 @@ export async function equipmentExerciseStats(
     }
 
     const query = `
+        WITH ${RESOLVED_ALIASES_CTE}
         SELECT
             e.id AS exercise_id,
-            COALESCE(NULLIF(TRIM(e.alias), ''), e.name) AS exercise_name,
+            ${exerciseDisplayName()} AS exercise_name,
+            e.exercise_type AS exercise_type,
             COUNT(s.id) AS total_sets,
             COUNT(DISTINCT w.id) AS workout_count,
             ROUND(COALESCE(SUM(
-                CASE
-                    WHEN s.weight_kg IS NOT NULL THEN s.weight_kg * s.reps
-                    WHEN e.equipment = 'Bodyweight' AND s.reps IS NOT NULL THEN
-                        COALESCE((
-                            SELECT bm.weight_kg
-                            FROM body_measurements AS bm
-                            WHERE bm.weight_kg IS NOT NULL
-                              AND bm.date <= w.start_time
-                            ORDER BY bm.date DESC
-                            LIMIT 1
-                        ), 0) * s.reps
-                    ELSE 0
-                END
+                ${volumeLoadCase()}
             ), 0), 2) AS volume_load
         FROM workouts AS w
         JOIN workout_exercises AS we ON we.workout_id = w.id
         JOIN exercises AS e ON e.id = we.exercise_id
+        LEFT JOIN resolved_aliases AS ra
+          ON ra.exercise_id = e.id
         JOIN sets AS s ON s.workout_exercise_id = we.id
         WHERE w.start_time >= $1
           AND w.start_time < $2
           AND e.equipment = $3
           ${filters.join('\n          ')}
-        GROUP BY e.id, e.name, e.alias
+        GROUP BY e.id, e.name, e.exercise_type, ra.alias
         ORDER BY total_sets DESC, exercise_name COLLATE NOCASE ASC;
     `;
 

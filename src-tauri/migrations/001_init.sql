@@ -17,10 +17,59 @@ CREATE TABLE IF NOT EXISTS "exercises" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
     name TEXT NOT NULL UNIQUE,
-    alias TEXT UNIQUE, -- ITALIAN TRANSLATION
-    equipment TEXT NOT NULL,
+    exercise_type TEXT NOT NULL,
+    equipment TEXT NOT NULL, -- Does not accept none, that is a possible field instead
+    volume_doubling_supported INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+    hundred_percent_bodyweight_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+    comparable_exercise INTEGER DEFAULT 0, --BOOLEAN 0 = FALSE, 1 = TRUE
+
+    hevy_id TEXT, -- decompiled filteredCSV ID field
+    category TEXT, -- This would be smth like: compound, assistance-compound, isolation. Awaits proper implementation, current values are imported from hevy source code
     video TEXT,
-    thumbnail TEXT
+    thumbnail TEXT,
+
+    CHECK ( 
+        exercise_type IN (
+        'bodyweight_assisted_reps',
+        'bodyweight_reps',
+        'distance_duration',
+        'duration',
+        'floors_duration',
+        'reps_only',
+        'short_distance_weight',
+        'steps_duration',
+        'weight_reps'
+        )
+    ),
+
+    CHECK (
+        equipment IN (
+            'barbell',
+            'dumbbell',
+            'kettlebell',
+            'machine',
+            'none',
+            'other',
+            'plate',
+            'resistance_band',
+            'suspension',
+            'cable' --CUSTOM
+        )
+    )
+);
+
+CREATE TABLE IF NOT EXISTS "exercise_aliases" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    exercise_id INTEGER NOT NULL,
+    alias TEXT NOT NULL UNIQUE,
+
+    is_current INTEGER NOT NULL DEFAULT 0       -- 0 FALSE ; 1 TRUE
+        CHECK (is_current IN (0, 1)),
+
+    FOREIGN KEY (exercise_id)
+        REFERENCES exercises(id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS "exercise_muscles" (
@@ -94,6 +143,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
     CHECK (distance_km IS NULL OR distance_km >= 0),
     CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
     CHECK (rpe IS NULL OR rpe BETWEEN 0 AND 10),
+    CHECK (weight_kg IS NULL OR weight_kg >= 0),
 
     -- Enforce valid set measurement combinations.
     --
@@ -101,7 +151,7 @@ CREATE TABLE IF NOT EXISTS "sets" (
     --   • Weight + Reps      (e.g. Bench Press)
     --   • Reps only          (e.g. Pull Up, Crunch)
     --   • Duration only      (e.g. Plank)
-    --   • Distance only      (e.g. Walk)
+    --   • Weight + distance  (e.g. Farmers Walk)
     --   • Distance + Duration (e.g. Running, Cycling)
     --
     -- The following invariants are enforced:
@@ -110,42 +160,45 @@ CREATE TABLE IF NOT EXISTS "sets" (
     --   • Weight cannot be combined with distance or duration.
     --   • Reps cannot be combined with distance or duration.
     
-    CHECK (
-        (weight_kg IS NULL OR reps IS NOT NULL)
-    ),
 
     CHECK (
-        (weight_kg IS NULL OR (
-            distance_km IS NULL
-            AND duration_seconds IS NULL
-        ))
-    ),
+        -- reps
+        (reps IS NOT NULL
+            AND weight_kg IS NULL
+            AND distance_km IS NULL
+            AND duration_seconds IS NULL)
 
-    CHECK (
-        NOT (
-            reps IS NOT NULL
-            AND (
-                distance_km IS NOT NULL
-                OR duration_seconds IS NOT NULL
-            )
-        )
-    ),
+        OR
 
-    CHECK (
-        NOT (
-            distance_km IS NOT NULL
-            AND (
-                weight_kg IS NOT NULL
-                OR reps IS NOT NULL
-            )
-        )
-    ),
+        -- weight + reps
+        (weight_kg IS NOT NULL
+            AND reps IS NOT NULL
+            AND distance_km IS NULL
+            AND duration_seconds IS NULL)
 
-    CHECK (
-        weight_kg IS NOT NULL
-        OR reps IS NOT NULL
-        OR distance_km IS NOT NULL
-        OR duration_seconds IS NOT NULL
+        OR
+
+        -- distance + duration
+        (distance_km IS NOT NULL
+            AND duration_seconds IS NOT NULL
+            AND weight_kg IS NULL
+            AND reps IS NULL)
+
+        OR
+
+        -- duration
+        (duration_seconds IS NOT NULL
+            AND weight_kg IS NULL
+            AND reps IS NULL
+            AND distance_km IS NULL)
+
+        OR
+
+        -- weight + distance
+        (weight_kg IS NOT NULL
+            AND distance_km IS NOT NULL
+            AND reps IS NULL
+            AND duration_seconds IS NULL)
     )
 );
 
@@ -205,3 +258,71 @@ CREATE TABLE IF NOT EXISTS "body_measurements" (
     CHECK (left_calf_cm IS NULL OR left_calf_cm >= 0),
     CHECK (right_calf_cm IS NULL OR right_calf_cm >= 0)
 );
+
+-- ---------------------------------------------------------------------------
+-- Prevent aliases from matching canonical exercise names
+-- ---------------------------------------------------------------------------
+-- Exercise names and aliases share the same lookup namespace. An alias must
+-- therefore not duplicate any canonical name, even when it belongs to that
+-- same exercise.
+CREATE TRIGGER IF NOT EXISTS prevent_alias_matching_exercise_name
+BEFORE INSERT ON exercise_aliases
+WHEN EXISTS (
+    SELECT 1
+    FROM exercises
+    WHERE name = NEW.alias
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Alias cannot match an exercise name');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent updated aliases from matching canonical exercise names
+-- ---------------------------------------------------------------------------
+-- Applies the same combined-namespace rule when an existing alias is renamed.
+CREATE TRIGGER IF NOT EXISTS prevent_alias_update_matching_exercise_name
+BEFORE UPDATE OF alias ON exercise_aliases
+WHEN EXISTS (
+    SELECT 1
+    FROM exercises
+    WHERE name = NEW.alias
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Alias cannot match an exercise name');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent canonical exercise names from matching existing aliases
+-- ---------------------------------------------------------------------------
+-- The alias-side triggers alone are insertion-order dependent. This reverse
+-- check prevents an exercise inserted later from adopting a name that is
+-- already stored as either a current or historical alias.
+CREATE TRIGGER IF NOT EXISTS prevent_exercise_name_matching_alias
+BEFORE INSERT ON exercises
+WHEN EXISTS (
+    SELECT 1
+    FROM exercise_aliases
+    WHERE alias = NEW.name
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Exercise name cannot match an alias');
+END;
+
+
+-- ---------------------------------------------------------------------------
+-- Prevent updated exercise names from matching existing aliases
+-- ---------------------------------------------------------------------------
+-- Applies the reverse combined-namespace rule when a canonical exercise name
+-- is changed.
+CREATE TRIGGER IF NOT EXISTS prevent_exercise_name_update_matching_alias
+BEFORE UPDATE OF name ON exercises
+WHEN EXISTS (
+    SELECT 1
+    FROM exercise_aliases
+    WHERE alias = NEW.name
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Exercise name cannot match an alias');
+END;

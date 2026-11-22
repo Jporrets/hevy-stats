@@ -22,8 +22,14 @@ pub fn run_migrations() -> Vec<Migration> {
         },
         Migration {
             version: 4,
-            description: "Add default exercises and populate related exercise_muscle table, contains about 94 italian aliases",
+            description: "Add default exercises and populate related exercise_muscle table",
             sql: include_str!("../../migrations/004_default_exercises_inserts.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 5,
+            description: "Add default exercise aliases from decompiled apk. Contains current and historical ones.",
+            sql: include_str!("../../migrations/005_default_aliases.sql"),
             kind: MigrationKind::Up,
         }
     ]

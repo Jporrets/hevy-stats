@@ -1,7 +1,13 @@
 // This repository is responsible for generic retrieves.
 import getDb from "../database/db";
-import { Muscle, Exercise, SetType, EquipmentType, Set } from "../types/dbTypes";
-import { EnrichedExercises, EnrichedWorkouts } from "../types/frontendTypes";
+import { Muscle, SetType, EquipmentType, Set, ExerciseType } from "../types/dbTypes";
+import { EnrichedExercises, EnrichedWorkouts, ExerciseWithCurrentAlias } from "../types/frontendTypes";
+import {
+    exerciseDisplayName,
+    muscleRoleWeight,
+    RESOLVED_ALIASES_CTE,
+    volumeLoadCase,
+} from "./sql";
 
 /**
  * This function retrieves all muscles from dB.
@@ -19,13 +25,32 @@ export async function retrieveMuscles() {
  * This function retrieves all exercises from dB.
  * @returns an array of Exercise objects
  */
-export async function retrieveRawExercises() {
+export async function retrieveRawExercises(): Promise<ExerciseWithCurrentAlias[]> {
     const db = await getDb()
 
-    const query = `SELECT * FROM exercises`;
-    const res: Exercise[] = await db.select(query);
+    const query = `
+        WITH ${RESOLVED_ALIASES_CTE}
+        SELECT
+            e.id,
+            e.name,
+            e.exercise_type AS exerciseType,
+            e.equipment,
+            e.volume_doubling_supported AS volumeDoublingSupported,
+            e.hundred_percent_bodyweight_exercise AS hundredPercentBodyweightExercise,
+            e.comparable_exercise AS comparableExercise,
+            e.hevy_id AS hevyId,
+            e.category,
+            e.video,
+            e.thumbnail,
+            ra.alias AS currentAlias
+        FROM exercises AS e
+        LEFT JOIN resolved_aliases AS ra
+            ON ra.exercise_id = e.id
+        ORDER BY COALESCE(ra.alias, e.name) COLLATE NOCASE ASC;
+    `;
+    const res: ExerciseWithCurrentAlias[] = await db.select(query);
     return res;
-} // this function will possibly (it is now) be never used: it only returns raw exercises which need parsing. BETTER: retrieveEnrichedExercises
+}
 
 /**
  * Retrieves exercises enriched with their associated muscle groups.
@@ -54,12 +79,16 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
                 ON s.workout_exercise_id = we.id
 
             GROUP BY we.exercise_id
-        )
+        ),
+
+        ${RESOLVED_ALIASES_CTE}
 
         SELECT
             e.id,
             e.name,
-            e.alias,
+            e.exercise_type AS exerciseType,
+            e.hundred_percent_bodyweight_exercise AS hundredPercentBodyweightExercise,
+            ra.alias AS currentAlias,
             e.equipment,
             e.video,
             e.thumbnail,
@@ -84,22 +113,34 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
         LEFT JOIN exercise_muscles AS em
             ON em.exercise_id = e.id
 
+        LEFT JOIN resolved_aliases AS ra
+            ON ra.exercise_id = e.id
+
         LEFT JOIN muscles AS m
             ON m.id = em.muscle_id
 
         GROUP BY
             e.id,
+            e.name,
+            e.exercise_type,
+            e.hundred_percent_bodyweight_exercise,
+            ra.alias,
+            e.equipment,
+            e.video,
+            e.thumbnail,
             eu.set_count
 
         ORDER BY
             eu.set_count DESC,
-            COALESCE(e.alias, e.name) COLLATE NOCASE ASC;
+            COALESCE(ra.alias, e.name) COLLATE NOCASE ASC;
     `;
 
     const res: {
         id: number;
         name: string;
-        alias?: string;
+        currentAlias?: string;
+        exerciseType: ExerciseType;
+        hundredPercentBodyweightExercise: number;
         equipment: EquipmentType;
         video?: string;
         thumbnail: string;
@@ -114,6 +155,7 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
             : [],
     }));
 }
+
 /**
  * Retrieves a chronologically ordered page of enriched workout summaries.
  *
@@ -132,12 +174,8 @@ export async function retrieveEnrichedExercises(): Promise<EnrichedExercises[]> 
  * - Ordered workout-exercise occurrence IDs.
  * - Ordered user-facing exercise names.
  *
- * Volume load is calculated using the same rules as `workoutGenericData`:
- *
- * - Weighted sets contribute `weight_kg × reps`.
- * - Unweighted bodyweight sets contribute
- *   `historical bodyweight × reps`.
- * - Reps-only, duration-only and distance-based sets contribute zero.
+ * Volume load is calculated using the rules defined in the volume-rules.md
+ * file.
  *
  * Muscle distribution is calculated from the number of sets performed:
  *
@@ -200,14 +238,8 @@ export async function retrieveEnrichedWorkouts(
             OFFSET $2
         ),
 
-        /*
-         * General workout statistics.
-         *
-         * Volume follows the existing workoutGenericData behavior:
-         * - recorded weight × reps for weighted sets;
-         * - historical bodyweight × reps for unweighted bodyweight sets;
-         * - zero for other measurement profiles.
-         */
+        ${RESOLVED_ALIASES_CTE},
+
         workout_stats AS (
             SELECT
                 sw.id AS workout_id,
@@ -215,30 +247,7 @@ export async function retrieveEnrichedWorkouts(
                 ROUND(
                     COALESCE(
                         SUM(
-                            CASE
-                                -- Standard weighted volume
-                                WHEN s.weight_kg IS NOT NULL THEN
-                                    s.weight_kg * s.reps
-
-                                -- Bodyweight volume
-                                WHEN e.equipment = 'Bodyweight'
-                                    AND s.reps IS NOT NULL THEN
-                                    COALESCE(
-                                        (
-                                            SELECT bm.weight_kg
-                                            FROM body_measurements AS bm
-                                            WHERE
-                                                bm.weight_kg IS NOT NULL
-                                                AND bm.date <= sw.start_time
-                                            ORDER BY bm.date DESC
-                                            LIMIT 1
-                                        ),
-                                        0
-                                    ) * s.reps
-
-                                ELSE
-                                    0
-                            END
+                            ${volumeLoadCase({ workoutTime: 'sw.start_time' })}
                         ),
                         0
                     ),
@@ -274,10 +283,7 @@ export async function retrieveEnrichedWorkouts(
                 m.name AS muscle,
 
                 SUM(
-                    CASE em.role
-                        WHEN 'primary' THEN 1.0
-                        WHEN 'secondary' THEN 0.5
-                    END
+                    ${muscleRoleWeight()}
                 ) AS weighted_sets
 
             FROM selected_workouts AS sw
@@ -326,6 +332,7 @@ export async function retrieveEnrichedWorkouts(
         muscle_distribution AS (
             SELECT
                 workout_id,
+                muscle,
 
                 json_group_object(
                     muscle,
@@ -356,10 +363,7 @@ export async function retrieveEnrichedWorkouts(
                 ) AS workout_exercise_ids,
 
                 json_group_array(
-                    COALESCE(
-                        NULLIF(TRIM(e.alias), ''),
-                        e.name
-                    )
+                    ${exerciseDisplayName()}
                 ) OVER (
                     PARTITION BY we.workout_id
                     ORDER BY we.position_within_workout ASC
@@ -367,6 +371,22 @@ export async function retrieveEnrichedWorkouts(
                         UNBOUNDED PRECEDING
                         AND UNBOUNDED FOLLOWING
                 ) AS workout_exercise_names,
+
+                json_group_array(we.superset_id) OVER (
+                    PARTITION BY we.workout_id
+                    ORDER BY we.position_within_workout ASC
+                    ROWS BETWEEN
+                        UNBOUNDED PRECEDING
+                        AND UNBOUNDED FOLLOWING
+                ) AS workout_exercise_supersets,
+
+                json_group_array(e.exercise_type) OVER (
+                    PARTITION BY we.workout_id
+                    ORDER BY we.position_within_workout ASC
+                    ROWS BETWEEN
+                        UNBOUNDED PRECEDING
+                        AND UNBOUNDED FOLLOWING
+                ) AS workout_exercise_types,
 
                 ROW_NUMBER() OVER (
                     PARTITION BY we.workout_id
@@ -382,13 +402,18 @@ export async function retrieveEnrichedWorkouts(
 
             JOIN exercises AS e
                 ON e.id = we.exercise_id
+
+            LEFT JOIN resolved_aliases AS ra
+                ON ra.exercise_id = e.id
         ),
 
         workout_exercise_lists AS (
             SELECT
                 workout_id,
                 workout_exercise_ids,
-                workout_exercise_names
+                workout_exercise_names,
+                workout_exercise_supersets,
+                workout_exercise_types
 
             FROM workout_exercise_lists_ranked
 
@@ -419,7 +444,13 @@ export async function retrieveEnrichedWorkouts(
                 AS workout_exercise_ids,
 
             COALESCE(wel.workout_exercise_names, '[]')
-                AS workout_exercise_names
+                AS workout_exercise_names,
+
+            COALESCE(wel.workout_exercise_supersets, '[]')
+                AS workout_exercise_supersets,
+
+            COALESCE(wel.workout_exercise_types, '[]')
+                AS workout_exercise_types
 
         FROM selected_workouts AS sw
 
@@ -450,6 +481,8 @@ export async function retrieveEnrichedWorkouts(
             muscle_distribution: string;
             workout_exercise_ids: string;
             workout_exercise_names: string;
+            workout_exercise_supersets: string;
+            workout_exercise_types: string;
         }[] = await db.select(query, [rows, first]);
 
         return res.map(row => ({
@@ -474,6 +507,16 @@ export async function retrieveEnrichedWorkouts(
             workoutExercisesNames: JSON.parse(
                 row.workout_exercise_names || '[]'
             ) as string[],
+
+            workoutExercisesSupersetIds: JSON.parse(
+                row.workout_exercise_supersets || '[]'
+            ) as (number | null)[],
+
+            workoutExercisesTypes: JSON.parse(
+                row.workout_exercise_types || '[]'
+            ) as ExerciseType[],
+
+            prNumber: 0,
         }));
     } catch (error) {
         throw new Error(
@@ -520,7 +563,7 @@ export async function retrieveSets(workoutExerciseId: number): Promise<Set[]> {
         console.error("Failed to retrieve sets:" + error);
         throw error;
     }
-}
+} // needs JSDOC
 
 /**
  * Returns the distinct workout titles that can be analysed as routines.
@@ -554,3 +597,37 @@ export async function retrieveRoutineTitles(): Promise<string[]> {
         throw new Error('Error in retrieveRoutineTitles function' + error);
     }
 }
+
+/**
+ * Retrieves all unique calendar months that contain at least one recorded workout session.
+ *
+ * Each month is formatted as a sortable `YYYY-MM` string (for example, `"2026-11"`).
+ * The query orders records in descending chronological order (`ORDER BY year_month DESC`)
+ * so that the latest recorded workout month appears first in the returned array, allowing
+ * consumers such as dashboards or analytics filters to display and default to the most recent month.
+ *
+ * Workouts with missing (`NULL`) start times are safely excluded from the aggregation.
+ *
+ * @returns A promise that resolves to an array of unique year-month strings (`YYYY-MM`)
+ * in descending chronological order. Returns an empty array if no workouts exist in the database.
+ * @throws {Error} If the database query execution fails.
+ */
+export async function retrieveWorkoutMonths(): Promise<string[]> {
+    const db = await getDb();
+
+    const query = `
+        SELECT DISTINCT strftime('%Y-%m', start_time) AS year_month
+        FROM workouts
+        WHERE start_time IS NOT NULL
+        ORDER BY year_month DESC;
+    `;
+
+    try {
+        const res: { year_month: string }[] = await db.select(query);
+        return res.map(row => row.year_month);
+    } catch (error) {
+        throw new Error('Error in retrieveWorkoutMonths function: ' + error);
+    }
+}
+
+

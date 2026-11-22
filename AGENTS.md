@@ -66,10 +66,14 @@ The SQLite database resides locally. The schema is normalized around training hi
 
 ### Important Rules for Database Invariants
 
+- **Equipment**: Equipment is stored as a lowercase string constrained by SQLite `CHECK (equipment IN (...))` and `EquipmentType` in TypeScript:
+  - Allowed values: `'barbell'`, `'dumbbell'`, `'kettlebell'`, `'machine'`, `'none'`, `'other'`, `'plate'`, `'resistance_band'`, `'suspension'`, `'cable'`.
+  - **Note**: The category is `'cable'` (singular, custom addition), not `'cables'`. Pure bodyweight exercises use `'none'`.
 - **Set Profiles**: Sets are polymorphic. The database schema enforces that:
   - Weight requires reps (cannot combine weight with distance/duration).
   - Reps cannot be combined with distance/duration.
-  - Volume load is calculated as `weight_kg * reps` for weighted exercises, or `bodyweight * reps` for `Bodyweight` equipment type.
+  - Set measurements cannot be negative (`weight_kg`, `reps`, `distance_km`, `duration_seconds` $\ge$ 0).
+  - Volume load is calculated as `weight_kg * reps` for weighted exercises (`weight_reps`), or `bodyweight * reps` for full-bodyweight exercises (`hundred_percent_bodyweight_exercise = 1` on `bodyweight_reps` / `reps_only`).
 - **Time Representation**: All timestamps are sortable text strings (`YYYY-MM-DD HH:mm:ss`). Time-range queries must use start-inclusive and end-exclusive bounds:
   `startDate <= start_time < endDate`.
 - **Cascades**: Deleting a workout cascades to its workout exercises and sets. Full CSV import deletes all workouts and rebuilds history, but preserves custom exercise aliases and muscles.

@@ -44,14 +44,6 @@
           variant="text" size="small" @click="clearFilters" />
       </div>
 
-      <Message v-if="historyError" severity="error" :closable="false" class="mb-3">
-        <div class="history-error-content">
-          <span>{{ historyError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="retryHistoryLoad" />
-        </div>
-      </Message>
-
       <div v-if="isLoading" class="history-loading-list" aria-label="Caricamento cronologia">
         <Card v-for="index in 5" :key="index" class="history-loading-card">
           <template #content>
@@ -85,8 +77,8 @@
               @keydown.space.prevent="openWorkoutDetails(item)">
               <template #content>
                 <div class="workout-card-content">
-                  <header class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
+                  <header class="flex items-start justify-between gap-3 min-w-0">
+                    <div class="min-w-0 flex-1">
                       <p class="workout-date">
                         <i class="pi pi-calendar" aria-hidden="true" />
                         <span>{{ formatItalianDateShort(item.startTime) }}</span>
@@ -94,12 +86,17 @@
                         <span>{{ formatItalianTimeRange(item.startTime, item.endTime) }}</span>
                       </p>
 
-                      <h3 class="mt-2 line-clamp-2 text-lg font-semibold leading-tight">
-                        {{ item.title }}
-                      </h3>
+                      <div class="mt-1 flex items-center gap-2 min-w-0">
+                        <h3 class="truncate text-base font-semibold leading-snug" :title="item.title">
+                          {{ item.title }}
+                        </h3>
+                        <Tag v-if="item.prNumber && item.prNumber > 0" :value="item.prNumber" icon="pi pi-trophy"
+                          severity="warn" rounded class="workout-pr-tag shrink-0"
+                          :title="`${item.prNumber} record personal${item.prNumber === 1 ? 'e' : 'i'}`" />
+                      </div>
                     </div>
 
-                    <i class="pi pi-chevron-right mt-1 text-muted-color" aria-hidden="true" />
+                    <i class="pi pi-chevron-right mt-1 text-muted-color shrink-0" aria-hidden="true" />
                   </header>
 
                   <dl class="workout-metrics">
@@ -189,9 +186,14 @@
       @hide="onDetailsClosed">
       <template #header>
         <div v-if="selectedWorkout" class="min-w-0 pr-2">
-          <h2 class="truncate text-xl font-semibold">
-            {{ selectedWorkout.title }}
-          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="truncate text-xl font-semibold">
+              {{ selectedWorkout.title }}
+            </h2>
+            <Tag v-if="selectedWorkout.prNumber && selectedWorkout.prNumber > 0" :value="selectedWorkout.prNumber"
+              icon="pi pi-trophy" severity="warn" rounded class="shrink-0"
+              :title="`${selectedWorkout.prNumber} record personal${selectedWorkout.prNumber === 1 ? 'e' : 'i'}`" />
+          </div>
           <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-color">
             <span>{{ formatItalianDateLong(selectedWorkout.startTime) }}</span>
             <span aria-hidden="true">·</span>
@@ -207,14 +209,6 @@
         <Skeleton height="9rem" />
         <Skeleton v-for="index in 3" :key="`exercise-${index}`" height="4.5rem" />
       </div>
-
-      <Message v-else-if="detailsError" severity="error" :closable="false">
-        <div class="history-error-content">
-          <span>{{ detailsError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="retrySelectedWorkoutDetails" />
-        </div>
-      </Message>
 
       <div v-else-if="selectedWorkoutDetails" class="workout-details">
         <section aria-labelledby="workout-summary-heading">
@@ -294,86 +288,7 @@
             <Badge :value="selectedWorkoutDetails.exercises.length" severity="secondary" />
           </div>
 
-          <Accordion v-if="selectedWorkoutDetails.exercises.length" value="0">
-            <AccordionPanel v-for="(exercise, exerciseIndex) in selectedWorkoutDetails.exercises"
-              :key="exercise.workoutExerciseId" :value="String(exerciseIndex)">
-              <AccordionHeader>
-                <span class="exercise-accordion-header">
-                  <Badge :value="exerciseIndex + 1" severity="secondary" />
-
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate font-semibold">
-                      {{ exercise.name }}
-                    </span>
-                    <span class="mt-0.5 block truncate text-xs font-normal text-muted-color">
-                      {{ exercise.sets.length }} serie
-                    </span>
-                  </span>
-                </span>
-              </AccordionHeader>
-
-              <AccordionContent>
-                <div class="pt-1">
-                  <DataTable :value="exercise.sets" data-key="id" size="small" scrollable table-style="min-width: 36rem"
-                    class="sets-table">
-                    <Column header="Serie" style="width: 5rem">
-                      <template #body="{ data: set }">
-                        <Badge :value="set.setIndex + 1" severity="secondary" />
-                      </template>
-                    </Column>
-
-                    <Column header="Tipo" style="min-width: 8rem">
-                      <template #body="{ data: set }">
-                        <Tag :value="setTypeLabels[set.setType as SetType]"
-                          :severity="setTypeSeverities[set.setType as SetType]" />
-                      </template>
-                    </Column>
-
-                    <Column header="Prestazione" style="min-width: 13rem">
-                      <template #body="{ data: set }">
-                        <span v-if="set.weightKg != null && set.reps != null" class="font-semibold tabular-nums">
-                          {{ set.weightKg }} kg × {{ set.reps }}
-                        </span>
-                        <span v-else-if="set.reps != null" class="font-semibold tabular-nums">
-                          {{ set.reps }} reps
-                        </span>
-                        <span v-else-if="set.distanceKm != null && set.durationSeconds != null"
-                          class="font-semibold tabular-nums">
-                          {{ set.distanceKm }} km · {{ formatSetDuration(set.durationSeconds) }}
-                        </span>
-                        <span v-else-if="set.distanceKm != null" class="font-semibold tabular-nums">
-                          {{ set.distanceKm }} km
-                        </span>
-                        <span v-else-if="set.durationSeconds != null" class="font-semibold tabular-nums">
-                          {{ formatSetDuration(set.durationSeconds) }}
-                        </span>
-                        <span v-else class="text-muted-color">—</span>
-                      </template>
-                    </Column>
-
-                    <Column header="RPE" style="width: 6rem">
-                      <template #body="{ data: set }">
-                        <span v-if="set.rpe != null" class="font-medium tabular-nums">
-                          {{ set.rpe }}
-                        </span>
-                        <span v-else class="text-muted-color">—</span>
-                      </template>
-                    </Column>
-
-                    <template #empty>
-                      <div class="py-6 text-center text-sm text-muted-color">
-                        Nessuna serie registrata.
-                      </div>
-                    </template>
-                  </DataTable>
-                </div>
-              </AccordionContent>
-            </AccordionPanel>
-          </Accordion>
-
-          <Message v-else severity="secondary" :closable="false">
-            Nessun esercizio registrato per questo allenamento.
-          </Message>
+          <WorkoutExercisesAccordion :exercises="selectedWorkoutDetails.exercises" />
         </section>
       </div>
     </Drawer>
@@ -389,20 +304,17 @@ import {
   formatItalianTimeRange,
 } from '../utils/formatters';
 import { retrieveEnrichedWorkouts, retrieveSets } from '../repositories/retrieves';
-import type { EnrichedWorkouts } from '../types/frontendTypes';
-import type { SetType } from '../types/dbTypes';
+import { prsForWorkout } from '../repositories/strenghtAnalysisRepository';
+import WorkoutExercisesAccordion from '../components/WorkoutExercisesAccordion.vue';
+import useAppToast from '../services/toastService';
+import type { EnrichedWorkouts, PrType } from '../types/frontendTypes';
+import type { SetType, ExerciseType } from '../types/dbTypes';
 
 import {
-  Accordion,
-  AccordionContent,
-  AccordionHeader,
-  AccordionPanel,
   Badge,
   Button,
   Card,
   Chip,
-  Column,
-  DataTable,
   DatePicker,
   Divider,
   Drawer,
@@ -419,7 +331,8 @@ import {
 } from 'primevue';
 
 // types
-interface WorkoutHistorySet {
+
+export interface WorkoutHistorySet {
   id: number;
   setIndex: number;
   setType: SetType;
@@ -428,12 +341,16 @@ interface WorkoutHistorySet {
   distanceKm: number | null;
   durationSeconds: number | null;
   rpe: number | null;
+  prTypes: PrType[];
 }
 
-interface WorkoutHistoryExercise {
+export interface WorkoutHistoryExercise {
   workoutExerciseId: number;
   name: string;
+  exerciseType?: ExerciseType;
+  supersetId?: number;
   sets: WorkoutHistorySet[];
+  hasPr: boolean;
 }
 
 interface WorkoutHistoryDetails extends EnrichedWorkouts {
@@ -462,22 +379,6 @@ type RetrievedSetRow = RetrievedSet & {
 const PAGE_SIZE = 50;
 const PREFETCH_THRESHOLD = 8;
 
-const setTypeLabels: Record<SetType, string> = {
-  normal: 'Normale',
-  warmup: 'Riscaldamento',
-  dropset: 'Drop set',
-  failure: 'Cedimento',
-  other: 'Altro',
-};
-
-const setTypeSeverities = {
-  normal: 'secondary',
-  warmup: 'warn',
-  dropset: 'info',
-  failure: 'danger',
-  other: 'contrast',
-} as const;
-
 // vars
 const enrichedWorkouts = ref<EnrichedWorkouts[]>([]);
 const searchQuery = ref('');
@@ -485,16 +386,16 @@ const dateRange = ref<(Date | null)[] | null>(null);
 
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
-const historyError = ref<string | null>(null);
 const hasMore = ref(true);
 const nextOffset = ref(0);
 
 const detailsVisible = ref(false);
 const detailsLoading = ref(false);
-const detailsError = ref<string | null>(null);
 const selectedWorkout = ref<EnrichedWorkouts | null>(null);
 const selectedWorkoutDetails = ref<WorkoutHistoryDetails | null>(null);
 const detailsCache = new Map<number, WorkoutHistoryDetails>();
+const workoutPrsCache = new Map<number, { set_id: number; pr_type: PrType }[]>();
+const { showCustomToast } = useAppToast();
 
 // computed
 const filteredWorkouts = computed(() => {
@@ -547,22 +448,29 @@ async function reloadHistory(): Promise<void> {
   }
 
   isLoading.value = true;
-  historyError.value = null;
   hasMore.value = true;
   nextOffset.value = 0;
   enrichedWorkouts.value = [];
 
   detailsCache.clear();
+  workoutPrsCache.clear();
   onDetailsClosed();
 
   try {
     const page = await retrieveEnrichedWorkouts(0, PAGE_SIZE);
 
+    for (const workout of page) {
+      const prEntries = await prsForWorkout(workout.id);
+      workout.prNumber = prEntries.length;
+      workoutPrsCache.set(workout.id, prEntries);
+    }
+
     enrichedWorkouts.value = page;
     nextOffset.value = page.length;
     hasMore.value = page.length === PAGE_SIZE;
   } catch (error) {
-    historyError.value = errorMessage(error, 'Impossibile caricare la cronologia.');
+    console.error('Error reloading history:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare la cronologia.', 'error');
   } finally {
     isLoading.value = false;
   }
@@ -574,16 +482,22 @@ async function loadMoreWorkouts(): Promise<void> {
   }
 
   isLoadingMore.value = true;
-  historyError.value = null;
 
   try {
     const page = await retrieveEnrichedWorkouts(nextOffset.value, PAGE_SIZE);
+
+    for (const workout of page) {
+      const prEntries = await prsForWorkout(workout.id);
+      workout.prNumber = prEntries.length;
+      workoutPrsCache.set(workout.id, prEntries);
+    }
 
     nextOffset.value += page.length;
     enrichedWorkouts.value = mergeUniqueWorkouts(enrichedWorkouts.value, page);
     hasMore.value = page.length === PAGE_SIZE;
   } catch (error) {
-    historyError.value = errorMessage(error, 'Impossibile caricare altri allenamenti.');
+    console.error('Error loading more workouts:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare altri allenamenti.', 'error');
   } finally {
     isLoadingMore.value = false;
   }
@@ -593,10 +507,6 @@ function onScrollIndexChange(event: { first: number; last: number }): void {
   if (event.last >= filteredWorkouts.value.length - PREFETCH_THRESHOLD) {
     void loadMoreWorkouts();
   }
-}
-
-function retryHistoryLoad(): void {
-  void (enrichedWorkouts.value.length ? loadMoreWorkouts() : reloadHistory());
 }
 
 function clearFilters(): void {
@@ -611,10 +521,10 @@ async function openWorkoutDetails(
 ): Promise<void> {
   selectedWorkout.value = workout;
   detailsVisible.value = true;
-  detailsError.value = null;
 
   if (forceReload) {
     detailsCache.delete(workout.id);
+    workoutPrsCache.delete(workout.id);
   }
 
   const cachedDetails = detailsCache.get(workout.id);
@@ -634,20 +544,54 @@ async function openWorkoutDetails(
       setGroups.push(await retrieveSets(workoutExerciseId));
     }
 
+    let prEntries = workoutPrsCache.get(workout.id);
+    if (!prEntries || forceReload) {
+      prEntries = await prsForWorkout(workout.id);
+      workoutPrsCache.set(workout.id, prEntries);
+    }
+    workout.prNumber = prEntries.length;
+
     if (selectedWorkout.value?.id !== workout.id) {
       return;
     }
 
+    // Build a map: set_id → list of PR types
+    const prMap = new Map<number, PrType[]>();
+    for (const entry of prEntries) {
+      const existing = prMap.get(entry.set_id);
+      if (existing) {
+        existing.push(entry.pr_type);
+      } else {
+        prMap.set(entry.set_id, [entry.pr_type]);
+      }
+    }
+
     const exercises = workout.workoutExercisesIds.map(
-      (workoutExerciseId, exerciseIndex): WorkoutHistoryExercise => ({
-        workoutExerciseId,
-        name:
-          workout.workoutExercisesNames[exerciseIndex]?.trim() ||
-          `Esercizio ${exerciseIndex + 1}`,
-        sets: (setGroups[exerciseIndex] ?? [])
+      (workoutExerciseId, exerciseIndex): WorkoutHistoryExercise => {
+        const sets = (setGroups[exerciseIndex] ?? [])
           .map(normalizeSet)
-          .sort((first, second) => first.setIndex - second.setIndex),
-      }),
+          .sort((first, second) => first.setIndex - second.setIndex);
+
+        // Annotate each set with its PR types
+        for (const set of sets) {
+          set.prTypes = prMap.get(set.id) ?? [];
+        }
+
+        const hasPr = sets.some(s => s.prTypes.length > 0);
+
+        return {
+          workoutExerciseId,
+          name:
+            workout.workoutExercisesNames[exerciseIndex]?.trim() ||
+            `Esercizio ${exerciseIndex + 1}`,
+          exerciseType:
+            workout.workoutExercisesTypes?.[exerciseIndex],
+          supersetId:
+            workout.workoutExercisesSupersetIds?.[exerciseIndex] ?? undefined,
+          sets,
+          hasPr,
+        };
+      },
     );
 
     const details: WorkoutHistoryDetails = {
@@ -658,11 +602,9 @@ async function openWorkoutDetails(
     detailsCache.set(workout.id, details);
     selectedWorkoutDetails.value = details;
   } catch (error) {
+    console.error('Error loading workout details:', error);
     if (selectedWorkout.value?.id === workout.id) {
-      detailsError.value = errorMessage(
-        error,
-        'Impossibile caricare le serie dell’allenamento.',
-      );
+      showCustomToast('Errore di caricamento', 'Impossibile caricare le serie dell’allenamento.', 'error');
     }
   } finally {
     if (selectedWorkout.value?.id === workout.id) {
@@ -671,18 +613,11 @@ async function openWorkoutDetails(
   }
 }
 
-function retrySelectedWorkoutDetails(): void {
-  if (selectedWorkout.value) {
-    void openWorkoutDetails(selectedWorkout.value, true);
-  }
-}
-
 function onDetailsClosed(): void {
   detailsVisible.value = false;
   selectedWorkout.value = null;
   selectedWorkoutDetails.value = null;
   detailsLoading.value = false;
-  detailsError.value = null;
 }
 
 // funcs
@@ -709,6 +644,7 @@ function normalizeSet(rawSet: RetrievedSet, fallbackIndex: number): WorkoutHisto
     distanceKm: set.distanceKm ?? set.distance_km ?? null,
     durationSeconds: set.durationSeconds ?? set.duration_seconds ?? null,
     rpe: set.rpe ?? null,
+    prTypes: [],
   };
 }
 
@@ -719,23 +655,6 @@ function muscleDistributionEntries(
     .filter(([, percentage]) => percentage > 0)
     .map(([name, percentage]) => ({ name, percentage }))
     .sort((first, second) => second.percentage - first.percentage);
-}
-
-function formatSetDuration(seconds: number): string {
-  const totalSeconds = Math.max(0, Math.round(seconds));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const remainingSeconds = totalSeconds % 60;
-
-  if (hours > 0) {
-    return `${hours} h${minutes > 0 ? ` ${minutes} min` : ''}`;
-  }
-
-  if (minutes > 0) {
-    return `${minutes} min${remainingSeconds > 0 ? ` ${remainingSeconds} sec` : ''}`;
-  }
-
-  return `${remainingSeconds} sec`;
 }
 
 function parseDatabaseDate(value: string): Date | null {
@@ -755,11 +674,6 @@ function endOfDay(date: Date): Date {
   return boundary;
 }
 
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message
-    ? `${fallback} ${error.message}`
-    : fallback;
-}
 </script>
 
 <style scoped>
@@ -822,6 +736,7 @@ function errorMessage(error: unknown, fallback: string): string {
 .history-loading-card,
 .history-workout-card {
   height: 192px;
+  overflow: hidden;
 }
 
 .history-workout-card {
@@ -867,7 +782,8 @@ function errorMessage(error: unknown, fallback: string): string {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  overflow: hidden;
 }
 
 .workout-date {
@@ -877,6 +793,17 @@ function errorMessage(error: unknown, fallback: string): string {
   gap: 0.4rem;
   font-size: 0.75rem;
   color: var(--p-text-muted-color);
+}
+
+.workout-pr-tag {
+  font-size: 0.7rem;
+  padding-block: 0.1rem;
+  padding-inline: 0.45rem;
+  line-height: 1.2;
+}
+
+.workout-pr-tag :deep(.p-tag-icon) {
+  font-size: 0.65rem;
 }
 
 .workout-metrics {
@@ -911,7 +838,18 @@ function errorMessage(error: unknown, fallback: string): string {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
+  overflow: hidden;
+}
+
+.workout-focus :deep(.p-chip) {
+  max-width: 9.5rem;
+}
+
+.workout-focus :deep(.p-chip-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .history-empty-card {
@@ -972,18 +910,6 @@ function errorMessage(error: unknown, fallback: string): string {
   gap: 0.4rem;
 }
 
-.exercise-accordion-header {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.sets-table :deep(.p-datatable-tbody > tr) {
-  background: transparent;
-}
-
 @media (min-width: 640px) {
   .history-page {
     padding: 1.5rem;
@@ -1023,14 +949,6 @@ function errorMessage(error: unknown, fallback: string): string {
   .workout-metric {
     padding-inline: 0.5rem;
   }
-}
-
-.history-error-content {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
 }
 
 .history-empty-actions {
