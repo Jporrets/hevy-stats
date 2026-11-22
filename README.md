@@ -15,7 +15,7 @@ Uses prime Vue for components
 
 - [x] dB 004_def_exer should be alphabetically ordered
 
-- [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
+- [x] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
 - [x] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
 
@@ -110,6 +110,18 @@ Allowed measurement profiles:
 - Duration only (e.g. Plank)
 - Distance only (e.g. Walk)
 - Distance + Duration (e.g. Running, Cycling)
+
+Allowed equipment categories (lowercase strings in DB and frontend):
+- `barbell`
+- `dumbbell`
+- `kettlebell`
+- `machine`
+- `none` (pure bodyweight / no apparatus)
+- `other`
+- `plate`
+- `resistance_band`
+- `suspension`
+- `cable` (cable machines; custom addition, note singular form `cable` rather than `cables`)
 
 The following invariants are enforced:
 

@@ -106,7 +106,7 @@ Equipment values are stored as **lowercase strings**, matching the Hevy source d
 | `suspension`      | Suspension trainer (e.g. TRX)                      |
 | `none`            | No equipment / pure bodyweight with no apparatus   |
 | `other`           | Equipment that does not fit another category       |
-| `cable`           | Cable machine (custom addition not in Hevy source) |
+| `cable`           | Cable machine (custom addition not in Hevy source; note singular `cable`, not `cables`) |
 
 > **Important**: Equipment values are lowercase. Any code that compares or queries this column must use lowercase literals.
 
