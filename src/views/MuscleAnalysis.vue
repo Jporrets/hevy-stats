@@ -45,10 +45,6 @@
       </template>
     </Card>
 
-    <Message v-if="pageError" severity="error" :closable="false">
-      {{ pageError }}
-    </Message>
-
     <template v-if="pageLoading">
       <section class="summary-grid" aria-label="Caricamento riepilogo">
         <Skeleton v-for="index in 4" :key="index" height="8.5rem" />
@@ -63,14 +59,6 @@
     </Message>
 
     <template v-else>
-      <Message v-if="analysisError" severity="error" :closable="false">
-        <div class="message-actions">
-          <span>{{ analysisError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="loadAnalysis" />
-        </div>
-      </Message>
-
       <section v-if="analysisLoading && !currentMetrics" class="summary-grid" aria-label="Caricamento analisi">
         <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
       </section>
@@ -231,6 +219,7 @@ import {
   Toolbar,
 } from 'primevue';
 import { formatKg, formatNumber, toSqlDateTime } from '../utils/formatters';
+import useAppToast from '../services/toastService';
 
 // types
 
@@ -266,8 +255,7 @@ const chartTheme = ref<string>();
 
 const pageLoading = ref(true);
 const analysisLoading = ref(false);
-const pageError = ref<string | null>(null);
-const analysisError = ref<string | null>(null);
+const { showCustomToast } = useAppToast();
 
 const currentMetrics = ref<MuscleMetrics | null>(null);
 const previousMetrics = ref<MuscleMetrics | null>(null);
@@ -367,7 +355,6 @@ onMounted(async () => {
     : undefined;
 
   pageLoading.value = true;
-  pageError.value = null;
 
   try {
     muscles.value = await retrieveMuscles();
@@ -377,9 +364,8 @@ onMounted(async () => {
       await loadAnalysis();
     }
   } catch (error) {
-    pageError.value = error instanceof Error
-      ? error.message
-      : 'Impossibile caricare i muscoli.';
+    console.error('Error loading muscles:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare i muscoli.', 'error');
   } finally {
     pageLoading.value = false;
   }
@@ -395,7 +381,6 @@ async function loadAnalysis(): Promise<void> {
 
   const request = ++analysisRequest;
   analysisLoading.value = true;
-  analysisError.value = null;
   currentMetrics.value = null;
   previousMetrics.value = null;
   equipmentStats.value = [];
@@ -422,10 +407,9 @@ async function loadAnalysis(): Promise<void> {
     previousMetrics.value = previous;
     await loadEquipmentStats(period, muscleId, request);
   } catch (error) {
+    console.error('Error loading muscle analysis:', error);
     if (request === analysisRequest) {
-      analysisError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile caricare l’analisi muscolare.';
+      showCustomToast('Errore di caricamento', 'Impossibile caricare l’analisi muscolare.', 'error');
     }
   } finally {
     if (request === analysisRequest) {

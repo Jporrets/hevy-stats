@@ -17,17 +17,19 @@ Uses prime Vue for components
 
 - [ ] Check equipment field in exercises. What is equipment_category? Do we use Cables?
 
-- [ ] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
+- [x] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
 
 - [x] why can weights be negative? inspect readmes | no point: no trace of possible non positive weights, should check thru a new csv by trying to export a negative weight, see what happens (every type of exercises). Should update both 001_init and zod validation. At any rate 0 should be allowed!!. | Updated 001_init and validation to only allow nonnegative numbers. - no point in keeping negatives (also 0 is not expected, but allowed anyways).
 
-- [ ] Test measurements.vue with massive random dataset with more than just weight.
+- [x] Test measurements.vue with massive random dataset with more than just weight.
 
 - [x] big fix home.vue chart (aggregato sett?)
 
 ## NEW TODO
 
 - [ ] warn user that measurements have to be kg, cms, and km.
+
+- [ ] Improve viz of data other than weight and bodyfat in Measurements.vue
 
 - [ ] update agents.md
 

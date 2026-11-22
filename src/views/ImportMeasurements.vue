@@ -114,7 +114,7 @@ async function selectFile() {
     currentStep.value = 'review';
   } catch (error) {
     console.error('Errore durante la lettura del CSV delle misurazioni:', error);
-    showCustomToast('File non valido', 'Controlla che il CSV sia valido e che sia stato esportato da Hevy in lingua italiana.', 'danger');
+    showCustomToast('File non valido', 'Controlla che il CSV sia valido e che sia stato esportato da Hevy in lingua italiana.', 'error');
   }
 }
 
@@ -128,7 +128,7 @@ async function finalizeImport() {
     showCustomToast('Importazione completata', 'Le misurazioni sono state aggiornate.', 'success');
   } catch (error) {
     console.error('Errore durante l’importazione delle misurazioni:', error);
-    showCustomToast('Importazione non riuscita', 'Le misurazioni non sono state modificate.', 'danger');
+    showCustomToast('Importazione non riuscita', 'Le misurazioni non sono state modificate.', 'error');
   } finally {
     isImporting.value = false;
   }

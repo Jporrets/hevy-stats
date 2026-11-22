@@ -78,9 +78,11 @@ import OverviewCard from '../components/OverviewCard.vue';
 import MeasurementsChart from '../components/MeasurementsChart.vue';
 import { retrieveAllMeasurements } from '../repositories/measurementsRepository';
 import type { BodyMeasurement } from '../types/dbTypes';
+import useAppToast from '../services/toastService';
 
 const measurements = ref<BodyMeasurement[]>([]);
 const loading = ref(true);
+const { showCustomToast } = useAppToast();
 
 const latestMeasurement = computed(() => {
   return measurements.value.length > 0 ? measurements.value[0] : null;
@@ -104,6 +106,7 @@ onMounted(async () => {
     measurements.value = await retrieveAllMeasurements();
   } catch (error) {
     console.error("Error loading measurements:", error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare le misurazioni corporee.', 'error');
   } finally {
     loading.value = false;
   }

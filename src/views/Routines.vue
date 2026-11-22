@@ -44,10 +44,6 @@
       </template>
     </Card>
 
-    <Message v-if="pageError" severity="error" :closable="false">
-      {{ pageError }}
-    </Message>
-
     <template v-if="pageLoading">
       <section class="overview-grid" aria-label="Caricamento routine">
         <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
@@ -62,14 +58,6 @@
     </Message>
 
     <template v-else>
-      <Message v-if="routineError" severity="error" :closable="false">
-        <div class="message-actions">
-          <span>{{ routineError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="loadRoutine()" />
-        </div>
-      </Message>
-
       <template v-if="routineLoading && !overview">
         <section class="overview-grid" aria-label="Caricamento analisi routine">
           <Skeleton v-for="index in 4" :key="index" height="3.75rem" />
@@ -316,6 +304,7 @@ import {
   Toolbar,
 } from 'primevue';
 import WorkoutHeatmapChart from '../components/WorkoutHeatmapChart.vue';
+import useAppToast from '../services/toastService';
 
 // types
 interface RoutineOverview {
@@ -368,8 +357,7 @@ const dateRange = ref<(Date | null)[] | null>(createDateRange(365));
 
 const pageLoading = ref(true);
 const routineLoading = ref(false);
-const pageError = ref<string | null>(null);
-const routineError = ref<string | null>(null);
+const { showCustomToast } = useAppToast();
 
 const overview = ref<RoutineOverview | null>(null);
 const history = ref<RoutineHistoryEntry[]>([]);
@@ -543,7 +531,6 @@ const routineTrendData = computed<{ label: string; value: number }[]>(() => {
 // page control
 onMounted(async () => {
   pageLoading.value = true;
-  pageError.value = null;
 
   try {
     routineTitles.value = await retrieveRoutineTitles();
@@ -553,9 +540,8 @@ onMounted(async () => {
       await loadRoutine();
     }
   } catch (error) {
-    pageError.value = error instanceof Error
-      ? error.message
-      : 'Impossibile caricare le routine.';
+    console.error('Error loading routines:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare le routine.', 'error');
   } finally {
     pageLoading.value = false;
   }
@@ -571,7 +557,6 @@ async function loadRoutine(): Promise<void> {
   const currentRequest = ++requestId;
   densityRequestId++;
   routineLoading.value = true;
-  routineError.value = null;
   overview.value = null;
   history.value = [];
   density.value = [];
@@ -598,10 +583,9 @@ async function loadRoutine(): Promise<void> {
     await loadIntervalStats();
     await loadEquipmentStats();
   } catch (error) {
+    console.error('Error loading routine analysis:', error);
     if (currentRequest === requestId) {
-      routineError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile caricare l’analisi della routine.';
+      showCustomToast('Errore di caricamento', 'Impossibile caricare l’analisi della routine.', 'error');
     }
   } finally {
     if (currentRequest === requestId) {
@@ -620,7 +604,6 @@ async function loadIntervalStats(): Promise<void> {
   }
 
   const currentRequest = ++intervalRequestId;
-  routineError.value = null;
 
   try {
     const result = await workoutRoutineIntervalStats(
@@ -633,11 +616,10 @@ async function loadIntervalStats(): Promise<void> {
       intervalStats.value = result;
     }
   } catch (error) {
+    console.error('Error loading routine interval stats:', error);
     if (currentRequest === intervalRequestId) {
       intervalStats.value = null;
-      routineError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile calcolare gli intervalli della routine.';
+      showCustomToast('Errore di calcolo', 'Impossibile calcolare gli intervalli della routine.', 'error');
     }
   }
 }
@@ -663,11 +645,10 @@ async function loadDensity(): Promise<void> {
       density.value = result;
     }
   } catch (error) {
+    console.error('Error loading routine density:', error);
     if (currentRequest === densityRequestId) {
       density.value = [];
-      routineError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile calcolare la distribuzione degli allenamenti.';
+      showCustomToast('Errore di calcolo', 'Impossibile calcolare la distribuzione degli allenamenti.', 'error');
     }
   }
 }
@@ -697,11 +678,10 @@ async function loadEquipmentStats(): Promise<void> {
       equipmentStats.value = statsWithExercises;
     }
   } catch (error) {
+    console.error('Error loading routine equipment stats:', error);
     if (currentRequest === equipmentRequestId) {
       equipmentStats.value = [];
-      routineError.value = error instanceof Error
-        ? error.message
-        : 'Impossibile calcolare la distribuzione dell’attrezzatura.';
+      showCustomToast('Errore di calcolo', 'Impossibile calcolare la distribuzione dell’attrezzatura.', 'error');
     }
   }
 }

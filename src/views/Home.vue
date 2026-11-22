@@ -142,6 +142,7 @@ import { getDashboardStats } from '../services/dashboardService';
 import { retrieveWorkoutMonths } from '../repositories/retrieves';
 import { Card, DatePicker, Select, Tag } from 'primevue';
 import { formatDurationSeconds, formatExerciseType, formatNumber, formatVolume } from '../utils/formatters';
+import useAppToast from '../services/toastService';
 
 // types
 interface MonthOption {
@@ -177,6 +178,7 @@ const trends = ref({
   rpe: '0.0'
 });
 const loading = ref(true);
+const { showCustomToast } = useAppToast();
 
 // computed
 const periodSubtitle = computed(() => {
@@ -229,6 +231,7 @@ async function loadData() {
     trends.value = stats.trends;
   } catch (error) {
     console.error("Error loading dashboard stats:", error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare le statistiche della dashboard.', 'error');
   } finally {
     loading.value = false;
   }
@@ -326,6 +329,7 @@ onMounted(async () => {
     await loadData();
   } catch (error) {
     console.error("Error initializing dashboard:", error);
+    showCustomToast('Errore di caricamento', 'Impossibile inizializzare la dashboard.', 'error');
   }
 });
 </script>

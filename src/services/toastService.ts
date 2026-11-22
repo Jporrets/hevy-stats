@@ -1,13 +1,15 @@
 import { useToast } from 'primevue/usetoast';
 
+export type ToastSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary' | 'contrast';
+
 export default function useAppToast() {
   const toast = useToast();
 
-  function showCustomToast(label: string, detail = '', severity = 'success') {
+  function showCustomToast(label: string, detail = '', severity: ToastSeverity = 'success') {
     toast.add({
-      severity: severity,
+      severity,
       summary: label,
-      detail: detail,
+      detail,
       life: 3000
     });
   }

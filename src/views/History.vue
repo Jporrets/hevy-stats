@@ -44,14 +44,6 @@
           variant="text" size="small" @click="clearFilters" />
       </div>
 
-      <Message v-if="historyError" severity="error" :closable="false" class="mb-3">
-        <div class="history-error-content">
-          <span>{{ historyError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="retryHistoryLoad" />
-        </div>
-      </Message>
-
       <div v-if="isLoading" class="history-loading-list" aria-label="Caricamento cronologia">
         <Card v-for="index in 5" :key="index" class="history-loading-card">
           <template #content>
@@ -218,14 +210,6 @@
         <Skeleton v-for="index in 3" :key="`exercise-${index}`" height="4.5rem" />
       </div>
 
-      <Message v-else-if="detailsError" severity="error" :closable="false">
-        <div class="history-error-content">
-          <span>{{ detailsError }}</span>
-          <Button label="Riprova" icon="pi pi-refresh" severity="danger" variant="text" size="small"
-            @click="retrySelectedWorkoutDetails" />
-        </div>
-      </Message>
-
       <div v-else-if="selectedWorkoutDetails" class="workout-details">
         <section aria-labelledby="workout-summary-heading">
           <h3 id="workout-summary-heading" class="sr-only">Riepilogo allenamento</h3>
@@ -322,6 +306,7 @@ import {
 import { retrieveEnrichedWorkouts, retrieveSets } from '../repositories/retrieves';
 import { prsForWorkout } from '../repositories/strenghtAnalysisRepository';
 import WorkoutExercisesAccordion from '../components/WorkoutExercisesAccordion.vue';
+import useAppToast from '../services/toastService';
 import type { EnrichedWorkouts, PrType } from '../types/frontendTypes';
 import type { SetType, ExerciseType } from '../types/dbTypes';
 
@@ -401,17 +386,16 @@ const dateRange = ref<(Date | null)[] | null>(null);
 
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
-const historyError = ref<string | null>(null);
 const hasMore = ref(true);
 const nextOffset = ref(0);
 
 const detailsVisible = ref(false);
 const detailsLoading = ref(false);
-const detailsError = ref<string | null>(null);
 const selectedWorkout = ref<EnrichedWorkouts | null>(null);
 const selectedWorkoutDetails = ref<WorkoutHistoryDetails | null>(null);
 const detailsCache = new Map<number, WorkoutHistoryDetails>();
 const workoutPrsCache = new Map<number, { set_id: number; pr_type: PrType }[]>();
+const { showCustomToast } = useAppToast();
 
 // computed
 const filteredWorkouts = computed(() => {
@@ -464,7 +448,6 @@ async function reloadHistory(): Promise<void> {
   }
 
   isLoading.value = true;
-  historyError.value = null;
   hasMore.value = true;
   nextOffset.value = 0;
   enrichedWorkouts.value = [];
@@ -486,7 +469,8 @@ async function reloadHistory(): Promise<void> {
     nextOffset.value = page.length;
     hasMore.value = page.length === PAGE_SIZE;
   } catch (error) {
-    historyError.value = errorMessage(error, 'Impossibile caricare la cronologia.');
+    console.error('Error reloading history:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare la cronologia.', 'error');
   } finally {
     isLoading.value = false;
   }
@@ -498,7 +482,6 @@ async function loadMoreWorkouts(): Promise<void> {
   }
 
   isLoadingMore.value = true;
-  historyError.value = null;
 
   try {
     const page = await retrieveEnrichedWorkouts(nextOffset.value, PAGE_SIZE);
@@ -513,7 +496,8 @@ async function loadMoreWorkouts(): Promise<void> {
     enrichedWorkouts.value = mergeUniqueWorkouts(enrichedWorkouts.value, page);
     hasMore.value = page.length === PAGE_SIZE;
   } catch (error) {
-    historyError.value = errorMessage(error, 'Impossibile caricare altri allenamenti.');
+    console.error('Error loading more workouts:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare altri allenamenti.', 'error');
   } finally {
     isLoadingMore.value = false;
   }
@@ -523,10 +507,6 @@ function onScrollIndexChange(event: { first: number; last: number }): void {
   if (event.last >= filteredWorkouts.value.length - PREFETCH_THRESHOLD) {
     void loadMoreWorkouts();
   }
-}
-
-function retryHistoryLoad(): void {
-  void (enrichedWorkouts.value.length ? loadMoreWorkouts() : reloadHistory());
 }
 
 function clearFilters(): void {
@@ -541,7 +521,6 @@ async function openWorkoutDetails(
 ): Promise<void> {
   selectedWorkout.value = workout;
   detailsVisible.value = true;
-  detailsError.value = null;
 
   if (forceReload) {
     detailsCache.delete(workout.id);
@@ -623,11 +602,9 @@ async function openWorkoutDetails(
     detailsCache.set(workout.id, details);
     selectedWorkoutDetails.value = details;
   } catch (error) {
+    console.error('Error loading workout details:', error);
     if (selectedWorkout.value?.id === workout.id) {
-      detailsError.value = errorMessage(
-        error,
-        'Impossibile caricare le serie dell’allenamento.',
-      );
+      showCustomToast('Errore di caricamento', 'Impossibile caricare le serie dell’allenamento.', 'error');
     }
   } finally {
     if (selectedWorkout.value?.id === workout.id) {
@@ -636,18 +613,11 @@ async function openWorkoutDetails(
   }
 }
 
-function retrySelectedWorkoutDetails(): void {
-  if (selectedWorkout.value) {
-    void openWorkoutDetails(selectedWorkout.value, true);
-  }
-}
-
 function onDetailsClosed(): void {
   detailsVisible.value = false;
   selectedWorkout.value = null;
   selectedWorkoutDetails.value = null;
   detailsLoading.value = false;
-  detailsError.value = null;
 }
 
 // funcs
@@ -704,11 +674,6 @@ function endOfDay(date: Date): Date {
   return boundary;
 }
 
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message
-    ? `${fallback} ${error.message}`
-    : fallback;
-}
 </script>
 
 <style scoped>
@@ -984,14 +949,6 @@ function errorMessage(error: unknown, fallback: string): string {
   .workout-metric {
     padding-inline: 0.5rem;
   }
-}
-
-.history-error-content {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
 }
 
 .history-empty-actions {

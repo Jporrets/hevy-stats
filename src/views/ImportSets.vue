@@ -400,7 +400,7 @@ async function selectFile() {
         csvFileStats.value = res.fileStats;
     } catch (error) {
         console.error('Error reading CSV file:', error);
-        showCustomToast('Errore durante la lettura del file CSV', 'Verifica che il file sia valido e che l\'esportazione da Hevy sia in lingua italiana.', 'danger');
+        showCustomToast('Errore durante la lettura del file CSV', 'Verifica che il file sia valido e che l\'esportazione da Hevy sia in lingua italiana.', 'error');
         return;
     }
 
@@ -413,7 +413,7 @@ async function mapFile() {
     // Check if raw data is available
     if (!csvRawData.value) {
         console.error('No CSV raw data available for mapping');
-        showCustomToast('Errore critico: dati CSV non disponibili', '', 'danger');
+        showCustomToast('Errore critico: dati CSV non disponibili', '', 'error');
         return;
     }
 
@@ -422,7 +422,7 @@ async function mapFile() {
         csvMap.value = await mapCsvExercises(csvRawData.value)
     } catch (error) {
         console.error('Error mapping CSV data:', error);
-        showCustomToast('Errore durante la mappatura dei dati CSV', '', 'danger');
+        showCustomToast('Errore durante la mappatura dei dati CSV', '', 'error');
         return;
     }
 
@@ -475,7 +475,7 @@ function acceptSuggestion(csvTitle: string) {
 
 async function finalizeMappings() {
     if (!csvMap.value) {
-        showCustomToast('Errore critico!', '', 'danger');
+        showCustomToast('Errore critico!', '', 'error');
         return;
     }
 
@@ -513,7 +513,7 @@ function proceedToReview() {
     isConfirmingDuplicates.value = false;
 
     if (!csvMap.value || !pendingManuallyResolvedMap.value) {
-        showCustomToast('Errore critico!', '', 'danger');
+        showCustomToast('Errore critico!', '', 'error');
         return;
     }
 
@@ -536,7 +536,7 @@ async function finalizeImport() {
 
     // 
     if (!userResolvedMap.value || !finalResolvedMap.value || !csvRawData.value) {
-        showCustomToast('Errore critico!', '', 'danger');
+        showCustomToast('Errore critico!', '', 'error');
         return;
     }
 
@@ -550,7 +550,7 @@ async function finalizeImport() {
         currentStep.value = 'done';
     } catch (error) {
         console.error(error);
-        showCustomToast('Importazione non riuscita', 'I dati degli allenamenti non sono stati modificati.', 'danger');
+        showCustomToast('Importazione non riuscita', 'I dati degli allenamenti non sono stati modificati.', 'error');
     } finally {
         isImporting.value = false;
     }
@@ -702,8 +702,9 @@ async function finalizeCustomExercise() {
         };
         await mapFile()
         showCustomToast('Esercizio inserito con successo!', '', 'success')
-    } catch {
-        showCustomToast('Errore critico', '', 'danger')
+    } catch (error) {
+        console.error('Error inserting custom exercise:', error);
+        showCustomToast('Errore durante l\'inserimento dell\'esercizio', '', 'error')
         return
     } finally {
         toggleCustomExerciseDialog(false)

@@ -405,6 +405,7 @@ import {
 } from 'primevue';
 import { e1rm, prsUntil, maxWeightExercise, volumeLoadExercise } from '../repositories/strenghtAnalysisRepository.ts';
 import { getExerciseWorkoutDates } from '../repositories/genericDataRepository.ts';
+import useAppToast from '../services/toastService.ts';
 
 
 /**
@@ -484,6 +485,7 @@ const timeframeOptions = [
 ];
 const progressionData = ref<PerformanceRecord[]>([]);
 const isProgressionLoading = ref(false);
+const { showCustomToast } = useAppToast();
 
 // onMounted
 
@@ -493,6 +495,9 @@ onMounted(async () => {
   try {
     exercises.value = await retrieveEnrichedExercises();
     await computeExerciseData();
+  } catch (error) {
+    console.error('Error loading exercises:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare gli esercizi.', 'error');
   } finally {
     isLoading.value = false;
   }
@@ -636,6 +641,9 @@ async function fetchProgressionData() {
     }
 
     progressionData.value = newData;
+  } catch (error) {
+    console.error('Error fetching exercise progression data:', error);
+    showCustomToast('Errore di caricamento', 'Impossibile caricare la progressione dell’esercizio.', 'error');
   } finally {
     isProgressionLoading.value = false;
   }
