@@ -48,7 +48,20 @@ export function formatDistance(distanceKm: number | null | undefined): string {
     return `${new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(distanceKm)} km`;
 }
 
-export function formatEquipment(equipment: EquipmentType): string {
+export const ALL_EQUIPMENT_TYPES: EquipmentType[] = [
+    'barbell', 'dumbbell', 'kettlebell', 'machine',
+    'none', 'other', 'plate', 'resistance_band', 'suspension', 'cable',
+];
+
+export type EquipmentOption = { label: string; value: EquipmentType };
+
+export const equipmentOptions: EquipmentOption[] = ALL_EQUIPMENT_TYPES.map((value) => ({
+    label: formatEquipment(value),
+    value,
+}));
+
+export function formatEquipment(equipment: EquipmentType | null | undefined): string {
+    if (!equipment) return '—';
     switch (equipment) {
         case 'barbell':
             return 'Bilanciere';
@@ -73,9 +86,23 @@ export function formatEquipment(equipment: EquipmentType): string {
         default:
             return equipment;
     }
-} // Note: if ever changing this, update ALL_EQUIPMENT_TYPES in ImportSets.vue
+}
 
-export function formatExerciseType(exerciseType: ExerciseType): string {
+export const ALL_EXERCISE_TYPES: ExerciseType[] = [
+    'weight_reps', 'bodyweight_reps', 'bodyweight_assisted_reps',
+    'distance_duration', 'duration', 'reps_only',
+    'short_distance_weight', 'steps_duration', 'floors_duration',
+];
+
+export type ExerciseTypeOption = { label: string; value: ExerciseType };
+
+export const exerciseTypeOptions: ExerciseTypeOption[] = ALL_EXERCISE_TYPES.map((value) => ({
+    label: formatExerciseType(value),
+    value,
+}));
+
+export function formatExerciseType(exerciseType: ExerciseType | null | undefined): string {
+    if (!exerciseType) return '—';
     switch (exerciseType) {
         case 'weight_reps':
             return 'Peso e Ripetizioni';

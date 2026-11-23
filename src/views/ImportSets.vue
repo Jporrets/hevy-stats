@@ -18,9 +18,14 @@
             <template #subtitle>Il file viene elaborato localmente e non lascia il tuo dispositivo.</template>
             <template #content>
                 <div class="space-y-6">
-                    <Message severity="warn" :closable="false">
+                    <Message severity="info" :closable="false">
                         Il file CSV deve essere esportato dall'app Hevy con la lingua impostata in
                         <strong>italiano</strong>.
+                    </Message>
+                    <Message severity="info" :closable="false">
+                        Le misure nel CSV devono essere in <strong>kg</strong> (peso),
+                        <strong>km</strong> (distanza) e <strong>cm</strong> (circonferenze).
+                        Verifica che l'app Hevy utilizzi il sistema metrico prima di esportare.
                     </Message>
                     <div class="flex items-start gap-4">
                         <i class="pi pi-cloud-upload text-xl"></i>
@@ -106,13 +111,12 @@
                                 <label for="alias">Nome</label>
                             </IftaLabel>
                             <IftaLabel>
-                                <Select inputId="equipmentSelect" :options="newExerciseEquipmentOptions"
-                                    optionLabel="label" optionValue="value" variant="filled"
-                                    v-model="customExerciseEquipment" />
+                                <Select inputId="equipmentSelect" :options="equipmentOptions" optionLabel="label"
+                                    optionValue="value" variant="filled" v-model="customExerciseEquipment" />
                                 <label for="equipmentSelect">Equipaggiamento</label>
                             </IftaLabel>
                             <IftaLabel>
-                                <Select inputId="typeSelect" :options="newExerciseTypeOptions" optionLabel="label"
+                                <Select inputId="typeSelect" :options="exerciseTypeOptions" optionLabel="label"
                                     optionValue="value" variant="filled" v-model="customExerciseType" />
                                 <label for="typeSelect">Tipo di esercizio</label>
                             </IftaLabel>
@@ -185,6 +189,14 @@
                         L'importazione sostituirà tutti i dati presenti con i dati di questo file.
                     </Message>
 
+                    <Message v-if="hasShortDistanceWeightExercises" severity="warn" :closable="false">
+                        <strong>Attenzione — esercizi "{{ formatExerciseType('short_distance_weight') }}"
+                            rilevati.</strong><br>
+                        L'esportazione CSV di Hevy arrotonda la distanza a 2 decimali di km.
+                        Distanze brevi (es. 25 m) diventano valori imprecisi (es. 0,03 km → 30 m invece di 25 m).
+                        Questo è un limite dell'export di Hevy e non è correggibile in fase di importazione.
+                    </Message>
+
                     <Panel header="File selezionato" toggleable>
                         <template #icons>
                             <Tag severity="success" value="CSV Hevy" />
@@ -238,8 +250,7 @@
                             <Column header="Tipo">
                                 <template #body="{ data }">
                                     <Tag v-if="getMappedExerciseType(data)"
-                                        :value="formatExerciseType(getMappedExerciseType(data)!)"
-                                        severity="secondary" />
+                                        :value="formatExerciseType(getMappedExerciseType(data))" severity="secondary" />
                                 </template>
                             </Column>
                             <Column header="Modalità">
@@ -289,7 +300,7 @@ import { retrieveMuscles, retrieveRawExercises } from "../repositories/retrieves
 import { Muscle } from "../types/dbTypes.ts";
 import { NewExercise, EquipmentType, ExerciseType } from "../types/dbTypes.ts";
 import { ExerciseWithCurrentAlias } from "../types/frontendTypes.ts";
-import { formatEquipment, formatExerciseType } from "../utils/formatters.ts";
+import { formatExerciseType, equipmentOptions, exerciseTypeOptions } from "../utils/formatters.ts";
 import { invoke } from "@tauri-apps/api/core";
 import useAppToast from '../services/toastService.ts';
 
@@ -368,6 +379,21 @@ const progressValue = computed(() => {
     }).length;
 
     return Math.round((completed / total) * 100);
+});
+
+const hasShortDistanceWeightExercises = computed(() => {
+    if (!finalResolvedMap.value) return false;
+
+    const mappedExerciseIds = new Set(Object.values(finalResolvedMap.value));
+
+    const inSaved = savedExercises.value.some(
+        ex => mappedExerciseIds.has(ex.id) && ex.exerciseType === 'short_distance_weight'
+    );
+    if (inSaved) return true;
+
+    return Object.values(createdExercisesByCsvTitle.value).some(
+        ex => mappedExerciseIds.has(ex.id) && ex.exerciseType === 'short_distance_weight'
+    );
 });
 
 // Import FUNCS
@@ -611,27 +637,7 @@ let customExerciseSecondaryMuscle = ref<number[]>([]);
 let customExerciseType = ref<ExerciseType | null>(null);
 let customExerciseIsFullBodyweight = ref<boolean>(false);
 
-type EquipmentOption = {
-    label: string;
-    value: EquipmentType;
-};
-
 const customExerciseEquipment = ref<EquipmentType | null>(null);
-
-const ALL_EQUIPMENT_TYPES: EquipmentType[] = [
-    'barbell', 'dumbbell', 'kettlebell', 'machine',
-    'none', 'other', 'plate', 'resistance_band', 'suspension', 'cable',
-];
-
-const newExerciseEquipmentOptions: EquipmentOption[] = ALL_EQUIPMENT_TYPES.map((value) => ({
-    label: formatEquipment(value),
-    value,
-}));
-
-type TypeOption = {
-    label: string;
-    value: ExerciseType;
-};
 
 const showBodyweightToggle = computed(() => {
     const type = customExerciseType.value;
@@ -643,17 +649,6 @@ watch(customExerciseType, (newType: ExerciseType | null) => {
         customExerciseIsFullBodyweight.value = false;
     }
 });
-
-const ALL_EXERCISE_TYPES: ExerciseType[] = [
-    'weight_reps', 'bodyweight_reps', 'bodyweight_assisted_reps',
-    'distance_duration', 'duration', 'reps_only',
-    'short_distance_weight', 'steps_duration', 'floors_duration'
-];
-
-const newExerciseTypeOptions: TypeOption[] = ALL_EXERCISE_TYPES.map((value) => ({
-    label: formatExerciseType(value),
-    value,
-}));
 
 /**
  * Finalizes the creation of a custom exercise.

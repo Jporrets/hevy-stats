@@ -14,7 +14,7 @@ export type EquipmentType =
     | 'resistance_band'
     | 'suspension'
     | 'cable'
-    ; // Note that if you ever change this, you should update the ImportSets custom exercise logic to allow it and formatters.ts.
+    ; // Note: If updated, update ALL_EQUIPMENT_TYPES and formatEquipment in formatters.ts.
 
 export type ExerciseType =
     | 'bodyweight_assisted_reps'
@@ -26,7 +26,7 @@ export type ExerciseType =
     | 'short_distance_weight'
     | 'steps_duration'
     | 'weight_reps'
-    ; // Note that if you ever change this, you should update the ImportSets custom exercise logic to allow it. Possibly, formatters.ts
+    ; // Note: If updated, update ALL_EXERCISE_TYPES and formatExerciseType in formatters.ts.
 
 // Interfaces used for queries.
 export interface Exercise {

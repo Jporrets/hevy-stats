@@ -3,31 +3,11 @@ npm run tauri android dev
 
 Uses prime Vue for components
 
-## Before merge
-
-- [x] In dashboard, non si capisce bene il periodo considerato - dovrebbe essere il report mensile btw
-
-- [x] In cases of negative weighs, how are prs managed? -- not expected in current setup: weight_reps, reps_only, and bodyweight exercises do not expect negative weights. This goes for volume as well, which prevents it with max() func.
-
-- [x] Avvisa utnte che il csv di esporto deve essere in italiano.
-
-- [x] Chart in measurements has inconsistent timesteps. what to do?
-
-- [x] dB 004_def_exer should be alphabetically ordered
-
-- [x] Check equipment field in exercises. What is equipment_category? Do we use Cables?
-
-- [x] Remove moronic error handling in History.vue, where the error is not console logged but shown to the user as is.
-
-- [x] why can weights be negative? inspect readmes | no point: no trace of possible non positive weights, should check thru a new csv by trying to export a negative weight, see what happens (every type of exercises). Should update both 001_init and zod validation. At any rate 0 should be allowed!!. | Updated 001_init and validation to only allow nonnegative numbers. - no point in keeping negatives (also 0 is not expected, but allowed anyways).
-
-- [x] Test measurements.vue with massive random dataset with more than just weight.
-
-- [x] big fix home.vue chart (aggregato sett?)
-
 ## NEW TODO
 
-- [ ] warn user that measurements have to be kg, cms, and km.
+- [ ] We handle more than one alias per exercise, which means we can support legacy translations or legacy names for a given exercise. This is useful because the hevy team may at any time decide to change the exercise name or translation. It adds a layer of difficulty for the user who is using custom exercises: he may not realise that he is linking it to a hevy exercise and not creating a custom one. There is no way of knowing beforehand that an exercise is actually meant to be custom. The button for a custom exercise is quite hidden actually, which reduces user chance of getting it right.
+
+- [x] warn user that measurements have to be kg, cms, and km.
 
 - [ ] Improve viz of data other than weight and bodyfat in Measurements.vue
 
@@ -59,11 +39,11 @@ Uses prime Vue for components
 
 - [x] Volume charts should converge in Home.vue, Routines.vue
 
-- [ ] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
+- [x] Nella dashboard, la durata dell'allenamento è stabile, non ha senso (nella card)
 
-- [ ] Centralize countwarmups
+- [ ] Centralize countwarmups -- done, now there should be a setting to count it or not and we should save this setting somewhere.
 
-- [ ] dashboardService has sql, move
+- [ ] dashboardService has sql, move -- possible not the only service
 
 - [ ] Should check that volume chart is Routines.vue is rendering correct data.
 
@@ -79,7 +59,7 @@ Uses prime Vue for components
 
 - [ ] resolve strenghtAnalysisRepository comments.
 
-- [ ] Should warn the user that "short_distance_weight" is not handled correctly by the export csv: there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
+- [x] Should warn the user that "short_distance_weight" is not handled correctly by the export csv: there is a rounding error in the import csv: the number exported is rounded up to the second decimal value, no more. So 25meters in the app becomes 0.3 in the export csv. There is no way to know.
 
 - [x] Centralize volume calc as sql function.
 
@@ -112,6 +92,7 @@ Allowed measurement profiles:
 - Distance + Duration (e.g. Running, Cycling)
 
 Allowed equipment categories (lowercase strings in DB and frontend):
+
 - `barbell`
 - `dumbbell`
 - `kettlebell`
