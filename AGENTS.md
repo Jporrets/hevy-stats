@@ -22,7 +22,7 @@ Hevy Stats is a desktop and mobile dashboard application for analyzing fitness d
 ```text
 hevy-stats/
 ├── README.md                  # Main project notes, checklists, and invariants
-├── agents.md                  # This guide
+├── AGENTS.md                  # This guide
 ├── package.json               # Node.js dependencies & scripts
 ├── src/                       # Frontend application code
 │   ├── main.ts                # App entry point, initializes PrimeVue & ECharts
@@ -32,12 +32,14 @@ hevy-stats/
 │   ├── modules/               # Domain modules (e.g. CSV importing & validation)
 │   │   ├── measurements-import/
 │   │   └── sets-import/
-│   ├── repositories/          # SQLite query logic & analysis repositories
+│   ├── repositories/          # SQLite query logic, SQL helpers, & analysis repositories
 │   ├── router/                # Router configurations (index.ts)
+│   ├── services/              # Application services (dashboardService.ts, toastService.ts)
 │   ├── styles/                # CSS configuration, variables & Tailwind CSS
 │   ├── theme/                 # PrimeVue custom styling presets
 │   ├── types/                 # TypeScript type declarations matching the DB (dbTypes.ts)
-│   └── views/                 # Top-level page views (Home.vue, ImportData.vue)
+│   ├── utils/                 # Shared utilities (formatters.ts)
+│   └── views/                 # Top-level page views (Home, History, Exercises, Routines, Measurements, MuscleAnalysis, ImportSets, ImportMeasurements, Settings)
 └── src-tauri/                 # Tauri Rust configuration & SQLite migrations
     ├── migrations/            # SQL migration files executed sequentially on startup
     │   └── README.md          # Technical DB structure & queries explanation
@@ -111,9 +113,18 @@ When editing or writing code, observe the following patterns:
 - Use Zod schemas (e.g. `csvRowSchema.ts`) to validate parsed CSV rows before transforming and inserting them into SQLite.
 - Run database insertion steps within a single SQLite transaction to ensure integrity.
 
-###
+### Documentation & Reference Files
 
-- You may read README.md files inside `src-tauri/migrations`, `src/modules/sets-import`, and `src/modules/measurements-import` for further guidance on those subjects.
+Refer to these `.md` files for detailed domain rules, schemas, and implementation insights:
+
+- `README.md` — Main project notes, checklists, and invariants.
+- `primevue.md` — PrimeVue component usage and styling guidance.
+- `src-tauri/migrations/README.md` — Database schema, migrations, and query structure.
+- `src-tauri/migrations/004_default_exercises_inserts.comments.md` — Notes on default exercise seed data.
+- `src/repositories/pr-rules.md` — Personal record (PR) calculation rules.
+- `src/repositories/volume-rules.md` — Training volume calculation rules.
+- `src/modules/sets-import/README.md` — Workout/sets CSV import pipeline and validation.
+- `src/modules/measurements-import/README.md` — Body measurements CSV import pipeline and validation.
 
 ---
 

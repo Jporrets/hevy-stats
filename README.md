@@ -11,7 +11,7 @@ Uses prime Vue for components
 
 - [ ] Improve viz of data other than weight and bodyfat in Measurements.vue
 
-- [ ] update agents.md
+- [x] update agents.md
 
 - [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart.
 
