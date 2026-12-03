@@ -83,14 +83,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { PieChart } from 'echarts/charts';
-import { LegendComponent, TooltipComponent } from 'echarts/components';
+import { GraphicComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { Button, Card, Column, DataTable, Drawer, Tag } from 'primevue';
 import { formatEquipment, formatExerciseType, formatNumber, formatVolume } from '../utils/formatters';
 import type { EquipmentExerciseStat, EquipmentTrainingStat } from '../repositories/equipmentAnalysisRepository';
 
-use([CanvasRenderer, PieChart, LegendComponent, TooltipComponent]);
+use([CanvasRenderer, PieChart, GraphicComponent, LegendComponent, TooltipComponent]);
 
 type EquipmentTrainingStatWithExercises = EquipmentTrainingStat & {
   exercises: EquipmentExerciseStat[];
@@ -124,16 +124,66 @@ function percentage(sets: number) {
   return totalSets.value ? Math.round((sets / totalSets.value) * 100) : 0;
 }
 
+const tooltipColors = computed(() => {
+  if (typeof window === 'undefined') {
+    return {
+      background: '#1e293b',
+      border: '#334155',
+      text: '#f8fafc',
+      muted: '#94a3b8',
+    };
+  }
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    background: styles.getPropertyValue('--p-content-background').trim() || '#1e293b',
+    border: styles.getPropertyValue('--p-content-border-color').trim() || '#334155',
+    text: styles.getPropertyValue('--p-text-color').trim() || '#f8fafc',
+    muted: styles.getPropertyValue('--p-text-muted-color').trim() || '#94a3b8',
+  };
+});
+
 const option = computed(() => ({
   color: colors,
   tooltip: {
     trigger: 'item',
-    backgroundColor: '#1e293b',
-    borderColor: '#334155',
-    textStyle: { color: '#f8fafc', fontSize: 12 },
+    backgroundColor: tooltipColors.value.background,
+    borderColor: tooltipColors.value.border,
+    textStyle: { color: tooltipColors.value.text, fontSize: 12 },
     formatter: (params: { name: string; value: number; percent: number }) =>
       `<strong>${params.name}</strong><br>Serie: <strong>${formatNumber(params.value, 0)}</strong> (${params.percent}%)`,
   },
+  graphic: [
+    {
+      type: 'group',
+      left: 'center',
+      top: 'center',
+      children: [
+        {
+          type: 'text',
+          style: {
+            text: formatNumber(totalSets.value, 0),
+            textAlign: 'center',
+            fill: tooltipColors.value.text,
+            fontSize: 22,
+            fontWeight: 700,
+          },
+          left: 'center',
+          top: -12,
+        },
+        {
+          type: 'text',
+          style: {
+            text: 'serie totali',
+            textAlign: 'center',
+            fill: tooltipColors.value.muted,
+            fontSize: 12,
+          },
+          left: 'center',
+          top: 14,
+        },
+      ],
+    },
+  ],
   series: [{
     type: 'pie',
     radius: ['52%', '76%'],

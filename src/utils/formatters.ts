@@ -9,9 +9,9 @@ export function formatKg(value: number | null | undefined) {
     }).format(value)} kg`;
 }
 
-export function formatReps(value: number | null | undefined) {
-    if (value == null) return '—';
-    return `${value} reps`;
+export function formatReps(value: number | null | undefined, maximumFractionDigits = 1) {
+    if (value == null || !Number.isFinite(value)) return '—';
+    return `${formatNumber(value, maximumFractionDigits)} reps`;
 }
 
 export function formatNumber(value: number | null | undefined, maximumFractionDigits = 1): string {
@@ -186,3 +186,47 @@ export function toSqlDateTime(date: Date): string {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
+export function toIsoDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+export function formatItalianDateRange(start: Date, end: Date): string {
+    return `${start.toLocaleDateString('it-IT')} – ${end.toLocaleDateString('it-IT')}`;
+}
+
+export type DeltaType = 'up' | 'down' | 'same' | 'new';
+
+export function formatPercentageDelta(
+    current: number,
+    previous: number | null,
+    options: { withArrow?: boolean; zeroLabel?: string } = {},
+): { type: DeltaType; label: string } {
+    const { withArrow = false, zeroLabel = '—' } = options;
+
+    if (previous === null) {
+        return { type: 'same', label: zeroLabel };
+    }
+    if (previous === 0 && current > 0) {
+        return { type: 'new', label: 'Nuovo' };
+    }
+    if (previous === 0) {
+        return { type: 'same', label: zeroLabel };
+    }
+
+    const pct = ((current - previous) / previous) * 100;
+    const rounded = Number(pct.toFixed(1));
+
+    if (rounded > 0) {
+        const prefix = withArrow ? '↑ +' : '+';
+        return { type: 'up', label: `${prefix}${formatNumber(rounded, 1)}%` };
+    }
+    if (rounded < 0) {
+        const prefix = withArrow ? '↓ ' : '';
+        return { type: 'down', label: `${prefix}${formatNumber(rounded, 1)}%` };
+    }
+
+    return { type: 'same', label: zeroLabel };
+}

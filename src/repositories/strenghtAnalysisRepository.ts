@@ -861,5 +861,58 @@ export async function muscleFrequencyExposure(muscleId: number, start_date: stri
     }
 } // CHECK
 
+/**
+ * Returns the average repetitions per set (for sets with reps > 0) for a muscle
+ * within `[startDate, endDate)`.
+ *
+ * @param muscleId - The ID of the muscle to evaluate.
+ * @param startDate - Inclusive lower bound (`YYYY-MM-DD HH:mm:ss`).
+ * @param endDate - Exclusive upper bound (`YYYY-MM-DD HH:mm:ss`).
+ * @returns `{ avg_reps: number; rep_set_count: number }` or `undefined` if no matching sets.
+ */
+export async function muscleAvgRepsExposure(
+    muscleId: number,
+    startDate: string,
+    endDate: string,
+): Promise<{ avg_reps: number; rep_set_count: number } | undefined> {
+    const db = await getDb();
+
+    const query = `
+        SELECT
+            AVG(s.reps) AS avg_reps,
+            COUNT(s.id) AS rep_set_count
+        FROM sets AS s
+        JOIN workout_exercises AS we
+            ON we.id = s.workout_exercise_id
+        JOIN workouts AS w
+            ON w.id = we.workout_id
+        JOIN exercise_muscles AS em
+            ON em.exercise_id = we.exercise_id
+        WHERE em.muscle_id = $1
+          AND w.start_time >= $2
+          AND w.start_time < $3
+          AND s.reps IS NOT NULL
+          AND s.reps > 0;
+    `;
+
+    try {
+        const res: { avg_reps: number | null; rep_set_count: number }[] = await db.select(query, [
+            muscleId,
+            startDate,
+            endDate,
+        ]);
+        const row = res[0];
+        if (!row || row.avg_reps == null) {
+            return undefined;
+        }
+        return {
+            avg_reps: Number(row.avg_reps),
+            rep_set_count: Number(row.rep_set_count),
+        };
+    } catch (error) {
+        throw new Error('Error in muscleAvgRepsExposure: ' + error);
+    }
+}
+
 // // ----------------- HOW MANY TIMES HAVE I WORKED MUSCLE TIMEPERIOD ------------------
 // ?? is a have / have not worked out or HOW MUCH have i worked it out? ->>>>>>>>>>>>>>> overlaps with workoutanalysisrepository

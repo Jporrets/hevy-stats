@@ -47,11 +47,13 @@
 
     <template v-if="pageLoading">
       <section class="summary-grid" aria-label="Caricamento riepilogo">
-        <Skeleton v-for="index in 4" :key="index" height="8.5rem" />
+        <Skeleton v-for="index in 4" :key="index" height="6.5rem" />
       </section>
-      <section class="charts-grid" aria-label="Caricamento grafici">
-        <Skeleton v-for="index in 3" :key="index" :class="{ 'comparison-card': index === 3 }" height="24rem" />
+      <Skeleton height="5.5rem" />
+      <section class="two-col-grid" aria-label="Caricamento grafici">
+        <Skeleton v-for="index in 4" :key="index" height="22rem" />
       </section>
+      <Skeleton height="22rem" />
     </template>
 
     <Message v-else-if="!muscles.length" severity="secondary" icon="pi pi-info-circle" :closable="false">
@@ -80,14 +82,17 @@
                 <template #content>
                   <div class="metric-card-content">
                     <span class="metric-icon"><i class="pi pi-chart-line" /></span>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                       <p class="metric-label">Volume attribuito</p>
                       <strong>
                         {{ formatKg(currentMetrics.volumeLoad) }}
                       </strong>
-                      <small>
-                        {{ formatKg(weeklyMetrics.volumeLoad) }} / sett.
-                      </small>
+                      <div class="metric-subrow">
+                        <small>{{ formatKg(weeklyMetrics.volumeLoad) }} / sett.</small>
+                        <span class="metric-delta" :class="`metric-delta--${kpiDeltas.volumeLoad.type}`">
+                          {{ kpiDeltas.volumeLoad.label }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </template>
@@ -97,14 +102,17 @@
                 <template #content>
                   <div class="metric-card-content">
                     <span class="metric-icon"><i class="pi pi-percentage" /></span>
-                    <div class="min-w-0">
-                      <p class="metric-label">Serie ponderate</p>
+                    <div class="min-w-0 flex-1">
+                      <p class="metric-label">Serie / settimana</p>
                       <strong>
-                        {{ formatNumber(currentMetrics.weightedSets) }}
-                      </strong>
-                      <small>
                         {{ formatNumber(weeklyMetrics.weightedSets) }} / sett.
-                      </small>
+                      </strong>
+                      <div class="metric-subrow">
+                        <small>{{ formatNumber(currentMetrics.weightedSets) }} pond. · {{ formatNumber(currentMetrics.rawSets, 0) }} tot.</small>
+                        <span class="metric-delta" :class="`metric-delta--${kpiDeltas.weightedSets.type}`">
+                          {{ kpiDeltas.weightedSets.label }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </template>
@@ -113,13 +121,16 @@
               <Card class="metric-card">
                 <template #content>
                   <div class="metric-card-content">
-                    <span class="metric-icon"><i class="pi pi-list-check" /></span>
-                    <div class="min-w-0">
-                      <p class="metric-label">Serie coinvolte</p>
-                      <strong>{{ formatNumber(currentMetrics.rawSets, 0) }}</strong>
-                      <small>
-                        {{ formatNumber(weeklyMetrics.rawSets) }} / sett.
-                      </small>
+                    <span class="metric-icon"><i class="pi pi-replay" /></span>
+                    <div class="min-w-0 flex-1">
+                      <p class="metric-label">Reps medie / serie</p>
+                      <strong>{{ currentMetrics.repSetCount > 0 ? formatReps(currentMetrics.avgReps) : '—' }}</strong>
+                      <div class="metric-subrow">
+                        <small>{{ formatNumber(currentMetrics.repSetCount, 0) }} serie con reps</small>
+                        <span class="metric-delta" :class="`metric-delta--${kpiDeltas.avgReps.type}`">
+                          {{ kpiDeltas.avgReps.label }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </template>
@@ -129,12 +140,15 @@
                 <template #content>
                   <div class="metric-card-content">
                     <span class="metric-icon"><i class="pi pi-calendar-clock" /></span>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                       <p class="metric-label">Allenamenti diretti</p>
                       <strong>{{ formatNumber(currentMetrics.directWorkouts, 0) }}</strong>
-                      <small>
-                        {{ formatNumber(weeklyMetrics.directWorkouts, 2) }} / sett.
-                      </small>
+                      <div class="metric-subrow">
+                        <small>{{ formatNumber(weeklyMetrics.directWorkouts, 2) }} / sett.</small>
+                        <span class="metric-delta" :class="`metric-delta--${kpiDeltas.directWorkouts.type}`">
+                          {{ kpiDeltas.directWorkouts.label }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </template>
@@ -148,14 +162,34 @@
             volume calcolabile tramite peso × ripetizioni o peso corporeo × ripetizioni.
           </Message>
 
-          <section class="charts-grid" aria-label="Grafici muscolari">
-            <MuscleWeeklyRateChart :metrics="weeklyMetrics" :has-data="hasTrainingData" :theme="chartTheme" />
+          <MuscleFrequencyChart
+            :data="weeklyFrequencySeries"
+            :loading="analysisLoading"
+          />
 
-            <MuscleSetCompositionChart :raw-sets="currentMetrics.rawSets" :weighted-sets="currentMetrics.weightedSets"
-              :theme="chartTheme" />
+          <section class="two-col-grid" aria-label="Evoluzione serie e ripetizioni">
+            <MuscleSetsTrendChart
+              :data="weeklySetsSeries"
+              :loading="analysisLoading"
+            />
 
-            <MusclePeriodComparisonChart class="comparison-card" :current="currentMetrics" :previous="previousMetrics"
-              :previous-period-label="previousPeriodLabel" :theme="chartTheme" />
+            <MuscleRepsTrendChart
+              :data="weeklyAvgRepsSeries"
+              :loading="analysisLoading"
+            />
+          </section>
+
+          <section class="two-col-grid" aria-label="Volume e confronto">
+            <MuscleVolumeTrendChart
+              :data="weeklyVolumeSeries"
+              :loading="analysisLoading"
+            />
+
+            <MusclePeriodComparisonCards
+              :current="currentMetrics"
+              :previous="previousMetrics"
+              :previous-period-label="previousPeriodLabel"
+            />
           </section>
 
           <EquipmentTrainingChart :stats="equipmentStats" />
@@ -190,6 +224,7 @@
 import { computed, onMounted, ref } from 'vue';
 
 import {
+  muscleAvgRepsExposure,
   muscleFrequencyExposure,
   muscleSetExposure,
   muscleVolumeExposure,
@@ -201,9 +236,11 @@ import {
 } from '../repositories/equipmentAnalysisRepository';
 import type { Muscle } from '../types/dbTypes';
 
-import MusclePeriodComparisonChart from '../components/MusclePeriodComparisonChart.vue';
-import MuscleSetCompositionChart from '../components/MuscleSetCompositionChart.vue';
-import MuscleWeeklyRateChart from '../components/MuscleWeeklyRateChart.vue';
+import MuscleVolumeTrendChart from '../components/MuscleVolumeTrendChart.vue';
+import MuscleSetsTrendChart from '../components/MuscleSetsTrendChart.vue';
+import MuscleRepsTrendChart from '../components/MuscleRepsTrendChart.vue';
+import MusclePeriodComparisonCards from '../components/MusclePeriodComparisonCards.vue';
+import MuscleFrequencyChart from '../components/MuscleFrequencyChart.vue';
 import EquipmentTrainingChart from '../components/EquipmentTrainingChart.vue';
 
 import {
@@ -218,7 +255,16 @@ import {
   Tag,
   Toolbar,
 } from 'primevue';
-import { formatKg, formatNumber, toSqlDateTime } from '../utils/formatters';
+import {
+  type DeltaType,
+  formatItalianDateRange,
+  formatKg,
+  formatNumber,
+  formatPercentageDelta,
+  formatReps,
+  toIsoDate,
+  toSqlDateTime,
+} from '../utils/formatters';
 import useAppToast from '../services/toastService';
 
 // types
@@ -227,6 +273,8 @@ interface MuscleMetrics {
   volumeLoad: number;
   rawSets: number;
   weightedSets: number;
+  avgReps: number;
+  repSetCount: number;
   directWorkouts: number;
 }
 
@@ -260,6 +308,10 @@ const { showCustomToast } = useAppToast();
 const currentMetrics = ref<MuscleMetrics | null>(null);
 const previousMetrics = ref<MuscleMetrics | null>(null);
 const equipmentStats = ref<EquipmentStatWithExercises[]>([]);
+const weeklyFrequencySeries = ref<{ week_start: string; session_count: number }[]>([]);
+const weeklySetsSeries = ref<{ week_start: string; weighted_sets: number; raw_sets: number }[]>([]);
+const weeklyAvgRepsSeries = ref<{ week_start: string; avg_reps: number; rep_set_count: number }[]>([]);
+const weeklyVolumeSeries = ref<{ week_start: string; volume: number }[]>([]);
 
 let analysisRequest = 0;
 
@@ -304,7 +356,7 @@ const periodLabel = computed(() => {
     return '';
   }
 
-  return `${start.toLocaleDateString('it-IT')} – ${end.toLocaleDateString('it-IT')}`;
+  return formatItalianDateRange(start, end);
 });
 
 const previousPeriodLabel = computed(() => {
@@ -320,7 +372,7 @@ const previousPeriodLabel = computed(() => {
   const previousEndInclusive = new Date(period.startDate);
   previousEndInclusive.setDate(previousEndInclusive.getDate() - 1);
 
-  return `${previousStart.toLocaleDateString('it-IT')} – ${previousEndInclusive.toLocaleDateString('it-IT')}`;
+  return formatItalianDateRange(previousStart, previousEndInclusive);
 });
 
 const hasTrainingData = computed(() => {
@@ -336,7 +388,7 @@ const hasTrainingData = computed(() => {
   );
 });
 
-const weeklyMetrics = computed<MuscleMetrics>(() => {
+const weeklyMetrics = computed(() => {
   const weeks = Math.max(1 / 7, (selectedPeriod.value?.days ?? 7) / 7);
   const metrics = currentMetrics.value;
 
@@ -346,6 +398,33 @@ const weeklyMetrics = computed<MuscleMetrics>(() => {
     weightedSets: (metrics?.weightedSets ?? 0) / weeks,
     directWorkouts: (metrics?.directWorkouts ?? 0) / weeks,
   };
+});
+
+type KpiDeltaKey = 'volumeLoad' | 'weightedSets' | 'avgReps' | 'directWorkouts';
+
+const kpiDeltas = computed<Record<KpiDeltaKey, { type: DeltaType; label: string }>>(() => {
+  const weeks = Math.max(1 / 7, (selectedPeriod.value?.days ?? 7) / 7);
+  const keys: KpiDeltaKey[] = [
+    'volumeLoad',
+    'weightedSets',
+    'avgReps',
+    'directWorkouts',
+  ];
+
+  return Object.fromEntries(
+    keys.map((key) => {
+      const curr = key === 'avgReps'
+        ? (currentMetrics.value?.avgReps ?? 0)
+        : (weeklyMetrics.value[key] ?? 0);
+      const prev = previousMetrics.value
+        ? (key === 'avgReps'
+            ? previousMetrics.value.avgReps
+            : previousMetrics.value[key] / weeks)
+        : null;
+
+      return [key, formatPercentageDelta(curr, prev)];
+    }),
+  ) as Record<KpiDeltaKey, { type: DeltaType; label: string }>;
 });
 
 // page control
@@ -384,6 +463,10 @@ async function loadAnalysis(): Promise<void> {
   currentMetrics.value = null;
   previousMetrics.value = null;
   equipmentStats.value = [];
+  weeklyFrequencySeries.value = [];
+  weeklySetsSeries.value = [];
+  weeklyAvgRepsSeries.value = [];
+  weeklyVolumeSeries.value = [];
 
   const previousEnd = new Date(period.startDate);
   const previousStart = new Date(previousEnd);
@@ -405,6 +488,49 @@ async function loadAnalysis(): Promise<void> {
 
     currentMetrics.value = current;
     previousMetrics.value = previous;
+
+    const weekStarts = listWeekStarts(period.startSql, period.endSql);
+    const frequencyRows: { week_start: string; session_count: number }[] = [];
+    const setsRows: { week_start: string; weighted_sets: number; raw_sets: number }[] = [];
+    const avgRepsRows: { week_start: string; avg_reps: number; rep_set_count: number }[] = [];
+    const volumeRows: { week_start: string; volume: number }[] = [];
+
+    for (const weekStart of weekStarts) {
+      const [wy, wm, wd] = weekStart.split('-').map(Number);
+      const weekEndDate = new Date(wy, wm - 1, wd + 7);
+      const weekStartSql = `${weekStart} 00:00:00`;
+      const weekEndSql = toSqlDateTime(weekEndDate);
+
+      const boundedStart = weekStartSql > period.startSql ? weekStartSql : period.startSql;
+      const boundedEnd = weekEndSql < period.endSql ? weekEndSql : period.endSql;
+
+      const weekMetrics = await retrieveMetrics(muscleId, boundedStart, boundedEnd);
+
+      if (request !== analysisRequest) {
+        return;
+      }
+
+      frequencyRows.push({ week_start: weekStart, session_count: weekMetrics.directWorkouts });
+      setsRows.push({
+        week_start: weekStart,
+        weighted_sets: weekMetrics.weightedSets,
+        raw_sets: weekMetrics.rawSets,
+      });
+      volumeRows.push({ week_start: weekStart, volume: weekMetrics.volumeLoad });
+      if (weekMetrics.repSetCount > 0) {
+        avgRepsRows.push({
+          week_start: weekStart,
+          avg_reps: weekMetrics.avgReps,
+          rep_set_count: weekMetrics.repSetCount,
+        });
+      }
+    }
+
+    weeklyFrequencySeries.value = frequencyRows;
+    weeklySetsSeries.value = setsRows;
+    weeklyAvgRepsSeries.value = avgRepsRows;
+    weeklyVolumeSeries.value = volumeRows;
+
     await loadEquipmentStats(period, muscleId, request);
   } catch (error) {
     console.error('Error loading muscle analysis:', error);
@@ -446,6 +572,7 @@ async function retrieveMetrics(
 ): Promise<MuscleMetrics> {
   const volume = await muscleVolumeExposure(muscleId, startDate, endDate);
   const sets = await muscleSetExposure(muscleId, startDate, endDate);
+  const reps = await muscleAvgRepsExposure(muscleId, startDate, endDate);
   const frequency = await muscleFrequencyExposure(
     muscleId,
     startDate,
@@ -456,6 +583,8 @@ async function retrieveMetrics(
     volumeLoad: Number(volume?.muscle_volume ?? 0),
     rawSets: Number(sets?.raw_set_count ?? 0),
     weightedSets: Number(sets?.total_set_exposure ?? 0),
+    avgReps: Number(reps?.avg_reps ?? 0),
+    repSetCount: Number(reps?.rep_set_count ?? 0),
     directWorkouts: Number(frequency?.times_worked ?? 0),
   };
 }
@@ -478,6 +607,10 @@ function onDateRangeChanged(): void {
     currentMetrics.value = null;
     previousMetrics.value = null;
     equipmentStats.value = [];
+    weeklyFrequencySeries.value = [];
+    weeklySetsSeries.value = [];
+    weeklyAvgRepsSeries.value = [];
+    weeklyVolumeSeries.value = [];
   }
 }
 
@@ -489,6 +622,33 @@ function createDateRange(days: number): Date[] {
   start.setDate(start.getDate() - (days - 1));
 
   return [start, end];
+}
+
+function getMondayOfWeek(dateStr: string): Date {
+  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  return date;
+}
+
+function listWeekStarts(startDate: string, endDate: string): string[] {
+  if (!startDate || !endDate) return [];
+
+  const firstMonday = getMondayOfWeek(startDate);
+  const [ey, em, ed] = endDate.slice(0, 10).split('-').map(Number);
+  const lastInclusive = new Date(ey, em - 1, ed);
+  lastInclusive.setDate(lastInclusive.getDate() - 1);
+  const lastMonday = getMondayOfWeek(toIsoDate(lastInclusive));
+
+  const weeks: string[] = [];
+  const cursor = new Date(firstMonday);
+  while (cursor <= lastMonday) {
+    weeks.push(toIsoDate(cursor));
+    cursor.setDate(cursor.getDate() + 7);
+  }
+  return weeks;
 }
 </script>
 
@@ -598,20 +758,55 @@ function createDateRange(days: number): Date[] {
 
 .metric-card small {
   display: block;
-  margin-top: 0.15rem;
   font-size: 0.75rem;
   color: var(--p-text-muted-color);
   font-variant-numeric: tabular-nums;
 }
 
-.charts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+.metric-subrow {
+  margin-top: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
-.comparison-card {
-  grid-column: 1 / -1;
+.metric-delta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-delta--up::before {
+  content: '↑ ';
+}
+
+.metric-delta--down::before {
+  content: '↓ ';
+}
+
+.metric-delta--up {
+  color: var(--p-green-500);
+}
+
+.metric-delta--down {
+  color: var(--p-red-500);
+}
+
+.metric-delta--new {
+  color: var(--p-primary-color);
+}
+
+.metric-delta--same {
+  color: var(--p-text-muted-color);
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
 }
 
 .analysis-notes {
@@ -641,14 +836,12 @@ function createDateRange(days: number): Date[] {
 }
 
 @media (max-width: 899px) {
-
-  .summary-grid,
-  .charts-grid {
+  .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .comparison-card {
-    grid-column: 1 / -1;
+  .two-col-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -662,13 +855,8 @@ function createDateRange(days: number): Date[] {
   }
 
   .analysis-filters,
-  .summary-grid,
-  .charts-grid {
+  .summary-grid {
     grid-template-columns: 1fr;
-  }
-
-  .comparison-card {
-    grid-column: auto;
   }
 
   .preset-filter :deep(.p-selectbutton) {

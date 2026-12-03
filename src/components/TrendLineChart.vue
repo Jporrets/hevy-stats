@@ -16,12 +16,23 @@ import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
+import { formatNumber, formatVolume } from '../utils/formatters';
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent]);
 
-const props = defineProps<{
-  trendData: { label: string; value: number }[]
-}>();
+const props = withDefaults(
+  defineProps<{
+    trendData: { label: string; value: number }[];
+    valueType?: 'volume' | 'decimal';
+    unit?: string;
+    accentColor?: string;
+  }>(),
+  {
+    valueType: 'volume',
+    unit: 'kg',
+    accentColor: '#3b82f6',
+  },
+);
 
 /**
  * Checks whether a given label (e.g. "Nov '26") matches the current calendar month.
@@ -69,7 +80,10 @@ const option = computed(() => {
         const inProgressTag = isCurrent
           ? ' <span class="text-xs text-amber-400 font-normal">(in corso)</span>'
           : '';
-        return `${p.name}${inProgressTag}<br><strong>${(item.value / 1000).toFixed(1)}k kg</strong>`;
+        const valueLabel = props.valueType === 'volume'
+          ? `${formatVolume(item.value)} kg`
+          : `${formatNumber(item.value, 1)} ${props.unit}`;
+        return `${p.name}${inProgressTag}<br><strong>${valueLabel}</strong>`;
       }
     },
     grid: { top: 20, left: 50, right: 20, bottom: 24 },
@@ -84,29 +98,25 @@ const option = computed(() => {
       type: 'value',
       axisLabel: {
         color: '#64748b', fontSize: 11,
-        formatter: (v: number) => `${(v / 1000).toFixed(0)}k`
+        formatter: (v: number) =>
+          props.valueType === 'volume' ? formatVolume(v) : formatNumber(v, 1),
       },
       splitLine: { lineStyle: { color: '#1e293b', type: 'solid' } },
       axisLine: { show: false },
     },
     series: [
       {
-        name: 'Volume',
+        name: props.unit === 'kg' ? 'Volume' : props.unit,
         data: solidData,
         type: 'line',
         smooth: 0.4,
         symbol: 'circle',
         symbolSize: 6,
-        itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#1e293b' },
-        lineStyle: { width: 2.5, color: '#3b82f6', type: 'solid' },
+        itemStyle: { color: props.accentColor, borderWidth: 2, borderColor: '#1e293b' },
+        lineStyle: { width: 2.5, color: props.accentColor, type: 'solid' },
         areaStyle: {
-          color: {
-            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(59,130,246,0.25)' },
-              { offset: 1, color: 'rgba(59,130,246,0)' }
-            ]
-          }
+          color: props.accentColor,
+          opacity: 0.16,
         }
       },
       ...(hasInProgress ? [{
