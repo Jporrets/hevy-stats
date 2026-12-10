@@ -168,7 +168,7 @@ const data = ref({
   avgDaysBetween: 0,
 });
 const recentPRs = ref<RecentPr[]>([]);
-const trendData = ref<{ label: string, value: number }[]>([]);
+const trendData = ref<{ label: string; value: number; inProgress: boolean }[]>([]);
 const heatmapData = ref<{ day_of_week: number, time_period: number, workout_count: number }[]>([]);
 const equipmentStats = ref<DashboardStats['equipmentStats']>([]);
 const trends = ref({

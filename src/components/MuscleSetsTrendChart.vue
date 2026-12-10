@@ -23,7 +23,7 @@ import TrendLineChart from './TrendLineChart.vue';
 import { formatItalianDateShort } from '../utils/formatters';
 
 const props = defineProps<{
-  data: { week_start: string; weighted_sets: number; raw_sets: number }[];
+  data: { week_start: string; weighted_sets: number; raw_sets: number; inProgress: boolean }[];
   loading?: boolean;
 }>();
 
@@ -33,6 +33,7 @@ const trendData = computed(() =>
   props.data.map((row) => ({
     label: formatItalianDateShort(row.week_start),
     value: Number(Number(row.weighted_sets).toFixed(1)),
+    inProgress: row.inProgress,
   })),
 );
 </script>

@@ -88,7 +88,8 @@ export async function getDashboardStats(startDateObj: Date, endDateExclusiveObj:
     );
     const latestTime = (latestWorkoutRes as any)[0]?.latest_time;
 
-    const trendData: { label: string; value: number }[] = [];
+    const now = new Date();
+    const trendData: { label: string; value: number; inProgress: boolean }[] = [];
     if (latestTime) {
         const latestDate = new Date(latestTime.replace(' ', 'T'));
         const endYear = latestDate.getFullYear();
@@ -110,7 +111,8 @@ export async function getDashboardStats(startDateObj: Date, endDateExclusiveObj:
 
             trendData.push({
                 label: `${capitalizedMonth} ${yearSuffix}`,
-                value: volume
+                value: volume,
+                inProgress: mEnd > now,
             });
         }
     }

@@ -17,7 +17,7 @@ import TrendLineChart from './TrendLineChart.vue';
 import { formatItalianDateShort } from '../utils/formatters';
 
 const props = defineProps<{
-  data: { week_start: string; volume: number }[];
+  data: { week_start: string; volume: number; inProgress: boolean }[];
   loading?: boolean;
 }>();
 
@@ -27,6 +27,7 @@ const trendData = computed(() =>
   props.data.map((row) => ({
     label: formatItalianDateShort(row.week_start),
     value: Math.round(row.volume),
+    inProgress: row.inProgress,
   })),
 );
 </script>

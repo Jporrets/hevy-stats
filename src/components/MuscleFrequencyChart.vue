@@ -31,7 +31,7 @@
             :key="week.week_start"
             role="listitem"
             class="week-tile"
-            :class="tileClass(week.session_count)"
+            :class="[tileClass(week.session_count), { 'week-cell--in-progress': week.inProgress }]"
             :title="tileTooltip(week)"
             :aria-label="tileTooltip(week)"
           >
@@ -60,7 +60,7 @@ import { Card, Skeleton } from 'primevue';
 import { formatItalianDateShort, formatNumber } from '../utils/formatters';
 
 const props = defineProps<{
-  data: { week_start: string; session_count: number }[];
+  data: { week_start: string; session_count: number; inProgress?: boolean }[];
   loading?: boolean;
 }>();
 
@@ -84,13 +84,14 @@ function tileClass(count: number): string {
   return 'week-cell--2';
 }
 
-function tileTooltip(week: { week_start: string; session_count: number }): string {
+function tileTooltip(week: { week_start: string; session_count: number; inProgress?: boolean }): string {
   const dateLabel = formatItalianDateShort(week.week_start);
+  const suffix = week.inProgress ? ' (in corso)' : '';
   if (week.session_count === 0) {
-    return `Settimana del ${dateLabel}: nessun allenamento diretto`;
+    return `Settimana del ${dateLabel}${suffix}: nessun allenamento diretto`;
   }
   const unit = week.session_count === 1 ? 'sessione' : 'sessioni';
-  return `Settimana del ${dateLabel}: ${week.session_count} ${unit}`;
+  return `Settimana del ${dateLabel}${suffix}: ${week.session_count} ${unit}`;
 }
 </script>
 
@@ -191,6 +192,11 @@ function tileTooltip(week: { week_start: string; session_count: number }): strin
 
 .week-cell--2 {
   background: var(--p-primary-color);
+}
+
+.week-cell--in-progress {
+  outline: 1px dashed var(--p-text-muted-color);
+  outline-offset: -1px;
 }
 
 .frequency-strip__dates {

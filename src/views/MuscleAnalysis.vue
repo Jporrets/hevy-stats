@@ -308,10 +308,10 @@ const { showCustomToast } = useAppToast();
 const currentMetrics = ref<MuscleMetrics | null>(null);
 const previousMetrics = ref<MuscleMetrics | null>(null);
 const equipmentStats = ref<EquipmentStatWithExercises[]>([]);
-const weeklyFrequencySeries = ref<{ week_start: string; session_count: number }[]>([]);
-const weeklySetsSeries = ref<{ week_start: string; weighted_sets: number; raw_sets: number }[]>([]);
-const weeklyAvgRepsSeries = ref<{ week_start: string; avg_reps: number; rep_set_count: number }[]>([]);
-const weeklyVolumeSeries = ref<{ week_start: string; volume: number }[]>([]);
+const weeklyFrequencySeries = ref<{ week_start: string; session_count: number; inProgress: boolean }[]>([]);
+const weeklySetsSeries = ref<{ week_start: string; weighted_sets: number; raw_sets: number; inProgress: boolean }[]>([]);
+const weeklyAvgRepsSeries = ref<{ week_start: string; avg_reps: number; rep_set_count: number; inProgress: boolean }[]>([]);
+const weeklyVolumeSeries = ref<{ week_start: string; volume: number; inProgress: boolean }[]>([]);
 
 let analysisRequest = 0;
 
@@ -489,15 +489,18 @@ async function loadAnalysis(): Promise<void> {
     currentMetrics.value = current;
     previousMetrics.value = previous;
 
+    const todayIso = toIsoDate(new Date());
     const weekStarts = listWeekStarts(period.startSql, period.endSql);
-    const frequencyRows: { week_start: string; session_count: number }[] = [];
-    const setsRows: { week_start: string; weighted_sets: number; raw_sets: number }[] = [];
-    const avgRepsRows: { week_start: string; avg_reps: number; rep_set_count: number }[] = [];
-    const volumeRows: { week_start: string; volume: number }[] = [];
+    const frequencyRows: { week_start: string; session_count: number; inProgress: boolean }[] = [];
+    const setsRows: { week_start: string; weighted_sets: number; raw_sets: number; inProgress: boolean }[] = [];
+    const avgRepsRows: { week_start: string; avg_reps: number; rep_set_count: number; inProgress: boolean }[] = [];
+    const volumeRows: { week_start: string; volume: number; inProgress: boolean }[] = [];
 
     for (const weekStart of weekStarts) {
       const [wy, wm, wd] = weekStart.split('-').map(Number);
       const weekEndDate = new Date(wy, wm - 1, wd + 7);
+      const weekEndIso = toIsoDate(weekEndDate);
+      const inProgress = todayIso < weekEndIso;
       const weekStartSql = `${weekStart} 00:00:00`;
       const weekEndSql = toSqlDateTime(weekEndDate);
 
@@ -510,18 +513,20 @@ async function loadAnalysis(): Promise<void> {
         return;
       }
 
-      frequencyRows.push({ week_start: weekStart, session_count: weekMetrics.directWorkouts });
+      frequencyRows.push({ week_start: weekStart, session_count: weekMetrics.directWorkouts, inProgress });
       setsRows.push({
         week_start: weekStart,
         weighted_sets: weekMetrics.weightedSets,
         raw_sets: weekMetrics.rawSets,
+        inProgress,
       });
-      volumeRows.push({ week_start: weekStart, volume: weekMetrics.volumeLoad });
+      volumeRows.push({ week_start: weekStart, volume: weekMetrics.volumeLoad, inProgress });
       if (weekMetrics.repSetCount > 0) {
         avgRepsRows.push({
           week_start: weekStart,
           avg_reps: weekMetrics.avgReps,
           rep_set_count: weekMetrics.repSetCount,
+          inProgress,
         });
       }
     }

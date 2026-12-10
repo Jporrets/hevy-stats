@@ -13,7 +13,7 @@ Uses prime Vue for components
 
 - [x] update agents.md
 
-- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart.
+- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart. -- Moreover, of high importance, we should not handle the fact that data might not be syncronized at all. Therefore the app should not treat today as the last day of comparison for things. It should use lastdayofinsertions (or smth similar) instead. This is relevand for example in charts. They count today as the last day, for example when showing the {in corso} step: today sohuld not make this timeperiod the {in-corso} one but the last day of sync. A warning should appear in the homepage or somewhere.
 
 - [ ] Generally, audit charts
 

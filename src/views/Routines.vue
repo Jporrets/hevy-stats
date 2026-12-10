@@ -462,10 +462,11 @@ const lastPeriodTrained = computed(() => {
   return entries.length ? entries[entries.length - 1].end_time : null;
 });
 
-const routineTrendData = computed<{ label: string; value: number }[]>(() => {
+const routineTrendData = computed<{ label: string; value: number; inProgress: boolean }[]>(() => {
   const period = selectedPeriod.value;
   if (!period) return [];
 
+  const now = new Date();
   const { startDate, endExclusive } = period;
 
   // Use daily buckets for short ranges (≤ 35 days), monthly for longer ones —
@@ -483,7 +484,7 @@ const routineTrendData = computed<{ label: string; value: number }[]>(() => {
 
   if (useDaily) {
     // One point per calendar day
-    const result: { label: string; value: number }[] = [];
+    const result: { label: string; value: number; inProgress: boolean }[] = [];
     const iter = new Date(startDate);
 
     while (iter < endExclusive) {
@@ -498,6 +499,7 @@ const routineTrendData = computed<{ label: string; value: number }[]>(() => {
       result.push({
         label: iter.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }),
         value,
+        inProgress: dayEnd > now,
       });
 
       iter.setDate(iter.getDate() + 1);
@@ -507,7 +509,7 @@ const routineTrendData = computed<{ label: string; value: number }[]>(() => {
   }
 
   // One point per calendar month
-  const result: { label: string; value: number }[] = [];
+  const result: { label: string; value: number; inProgress: boolean }[] = [];
   const iter = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
 
   while (iter < endExclusive) {
@@ -520,7 +522,7 @@ const routineTrendData = computed<{ label: string; value: number }[]>(() => {
 
     const monthLabel = iter.toLocaleDateString('it-IT', { month: 'long' });
     const label = `${monthLabel.charAt(0).toUpperCase()}${monthLabel.slice(1)} '${iter.toLocaleDateString('it-IT', { year: '2-digit' })}`;
-    result.push({ label, value });
+    result.push({ label, value, inProgress: monthEnd > now });
 
     iter.setMonth(iter.getMonth() + 1);
   }
