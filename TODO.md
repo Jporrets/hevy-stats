@@ -7,9 +7,9 @@ Uses prime Vue for components
 
 - [ ] We handle more than one alias per exercise, which means we can support legacy translations or legacy names for a given exercise. This is useful because the hevy team may at any time decide to change the exercise name or translation. It adds a layer of difficulty for the user who is using custom exercises: he may not realise that he is linking it to a hevy exercise and not creating a custom one. There is no way of knowing beforehand that an exercise is actually meant to be custom. The button for a custom exercise is quite hidden actually, which reduces user chance of getting it right.
 
-- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart. -- Moreover, of high importance, we should not handle the fact that data might not be syncronized at all. Therefore the app should not treat today as the last day of comparison for things. It should use lastdayofinsertions (or smth similar) instead. This is relevand for example in charts. They count today as the last day, for example when showing the {in corso} step: today sohuld not make this timeperiod the {in-corso} one but the last day of sync. A warning should appear in the homepage or somewhere.
+- [ ] Centralize date manipulation scripts, a change in one could result in another page not working. e.g: If ever changing trendData label in Home.vue, it would break the TrendLineChart.vue chart. -- Moreover, of high importance, we should not handle the fact that data might not be syncronized at all. Therefore the app should not treat today as the last day of comparison for things. It should use lastdayofinsertions (or smth similar) instead. This is relevand for example in charts. They count today as the last day, for example when showing the {in corso} step: today sohuld not make this timeperiod the {in-corso} one but the last day of sync. A warning should appear in the homepage or somewhere. -- Moreover, the dashboard.vue file displays data for the current month as though it is finished. It should show somehow that data is partial since the month is not over yet.
 
-- [ ] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
+- [x] Should properly audit the functionality of the exercises.vue view in regard to the datatable, does it show every type of record? Is it allowing for the new types of exercise_types volume and prs. at any rate, a general audit is needed.
 
 - [ ] Centralize countwarmups -- done, now there should be a setting to count it or not and we should save this setting somewhere.
 
@@ -25,7 +25,11 @@ Uses prime Vue for components
 
 - [ ] The user may create an exercise and input the mistaken exercise_type field. This will work. It will only break during actual stats and generic queries where the expectation of an exercise_type is not met. There is no dB TRIGGER to prevent this.s
 
+- [ ] While importing data, if if fails it will show a toast saying "Your data has not been touched." This is not correct and data may be removed. What is happening? Is a transaction happening correctly?
+
 ## NEW TODO
+
+- [ ] Load the dB with more fields for better app maintanability. EG hasVolume...
 
 - [x] warn user that measurements have to be kg, cms, and km.
 

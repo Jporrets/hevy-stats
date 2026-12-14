@@ -66,6 +66,7 @@
 
       <Column header="Record" style="min-width: 16rem">
         <template #body="{ data }">
+        <!-- The following section renders possible pr types and should follow pr-rules.md directions -->
           <div v-if="data.exerciseType === 'weight_reps' && (data.prWeight != null || data.prVolume != null)" class="record-cell">
             <div v-if="data.prWeight != null" class="record-value">
               <span>Peso</span>
@@ -130,7 +131,9 @@
       <Tabs v-if="selectedExercise" value="overview">
         <TabList>
           <Tab value="overview">Panoramica</Tab>
-          <Tab value="progression">Progressione</Tab>
+          <Tab
+            v-if="selectedExercise.exerciseType !== 'duration' && selectedExercise.exerciseType !== 'distance_duration' && selectedExercise.exerciseType !== 'floors_duration' && selectedExercise.exerciseType !== 'steps_duration' && (selectedExercise.exerciseType !== 'reps_only' || selectedExercise.hundredPercentBodyweightExercise)"
+            value="progression">Progressione</Tab>
           <Tab v-if="selectedExercise.exerciseType === 'weight_reps' && selectedExercise.prWeight != null" value="reps">Miglior set per reps</Tab>
         </TabList>
 
@@ -333,7 +336,9 @@
             </div>
           </TabPanel>
 
-          <TabPanel value="progression">
+          <TabPanel
+            v-if="selectedExercise.exerciseType !== 'duration' && selectedExercise.exerciseType !== 'distance_duration' && selectedExercise.exerciseType !== 'floors_duration' && selectedExercise.exerciseType !== 'steps_duration' && (selectedExercise.exerciseType !== 'reps_only' || selectedExercise.hundredPercentBodyweightExercise)"
+            value="progression">
             <div class="pt-2 flex flex-col gap-4">
               <div class="mb-2">
                 <h3 class="font-semibold">Storico performance</h3>
@@ -509,7 +514,7 @@ async function computeExerciseData() {
   // Get all ids present
   const exerciseIds = exercises.value.map((e) => e.id);
 
-  // 
+  //
   const e1rms = await e1rm(exerciseIds);
   const prs = await prsUntil(exerciseIds);
 
@@ -584,14 +589,22 @@ function clearFilters() {
 
 // Progression Data Fetching
 async function fetchProgressionData() {
-  if (!selectedExercise.value) {
+  const ex = selectedExercise.value;
+  if (
+    !ex ||
+    ex.exerciseType === 'duration' ||
+    ex.exerciseType === 'distance_duration' ||
+    ex.exerciseType === 'floors_duration' ||
+    ex.exerciseType === 'steps_duration' ||
+    (ex.exerciseType === 'reps_only' && !ex.hundredPercentBodyweightExercise)
+  ) {
     progressionData.value = [];
     return;
   }
 
   isProgressionLoading.value = true;
   try {
-    const exerciseId = selectedExercise.value.id;
+    const exerciseId = ex.id;
     let startDateStr = '1970-01-01 00:00:00';
 
     const now = new Date();
